@@ -12,6 +12,7 @@
   <section class="stage" id="view"><p class="small">…</p></section>
 </main>
 <script src="/ui.js"></script>
+<script src="/motion.js"></script>
 <script>
 DS.add({
   eyebrow: { en: 'Your list · {name}', ar: 'قائمتك · {name}' },
@@ -66,7 +67,7 @@ function render() {
   view.innerHTML = `
     <p class="eyebrow">${DS.esc(DS.t('eyebrow', { name: M.name }))}${M.test ? ' · ' + DS.t('test') : ''}</p>
     <div class="seg" role="group" style="margin:6px 0 26px">${seg}</div>
-    <div class="figure">${DS.esc(DS.money(occ.confirmed))}</div>
+    <div class="figure" data-count="${occ.confirmed}" data-fmt="money">${DS.esc(DS.money(occ.confirmed))}</div>
     <p class="lede" style="margin-bottom:6px">${DS.esc(DS.t('confirmedFor', { occ: DS.pick(occ) }))}</p>
     <p class="small">${DS.esc(DS.t('paidLine', { m: DS.money(occ.paid), n: DS.num(occ.orders.length) }))} · ${DS.esc(occ.open ? DS.t('closes', { c: DS.date(occ.closes), s: DS.date(occ.ships) }) : DS.t('closedOcc'))}</p>
     ${!M.open ? `<p class="flag grey">${DS.t('closedNote')}</p>` : ''}
@@ -83,7 +84,7 @@ function render() {
       <div class="orow"><button class="link warn" id="del">${DS.t('del')}</button><span></span></div>
     </div>`;
 
-  view.querySelectorAll('[data-occ]').forEach((b) => b.addEventListener('click', () => { occId = b.dataset.occ; render(); }));
+  view.querySelectorAll('[data-occ]').forEach((b) => b.addEventListener('click', () => { occId = b.dataset.occ; render(); DS.refresh && DS.refresh(view); }));
   view.querySelectorAll('[data-paid]').forEach((c) => c.addEventListener('change', () => post({ action: 'paid', order: c.dataset.paid, occasion: occId, paid: c.checked })));
   document.getElementById('toggle').addEventListener('click', () => post({ action: M.open ? 'close' : 'reopen' }));
   document.getElementById('del').addEventListener('click', async () => {

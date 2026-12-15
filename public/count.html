@@ -11,6 +11,7 @@
   <section class="stage" id="view"><p class="small">…</p></section>
 </main>
 <script src="/ui.js"></script>
+<script src="/motion.js"></script>
 <script>
 DS.add({
   eyebrow: { en: 'The count, live', ar: 'العدّاد المباشر' },
@@ -40,12 +41,12 @@ function render() {
   }).join('');
   view.innerHTML = `
     <p class="eyebrow">${DS.t('eyebrow')}</p>
-    <div class="figure">${DS.esc(DS.money(g.confirmedAed))}</div>
+    <div class="figure" data-count="${g.confirmedAed}" data-fmt="money">${DS.esc(DS.money(g.confirmedAed))}</div>
     <p class="lede" style="margin-bottom:6px">${DS.t('headline')}</p>
     <p class="small">${DS.esc(DS.t('paidNote', { m: DS.money(g.paidAed) }))}</p>
     <div class="stat-row" style="margin-top:36px">
-      <div class="panel"><b>${DS.num(g.makers)}</b><span class="small">${DS.t('makers')}</span></div>
-      <div class="panel"><b>${DS.num(g.standingOrders)}</b><span class="small">${DS.t('orders')}</span></div>
+      <div class="panel"><b data-count="${g.makers}">${DS.num(g.makers)}</b><span class="small">${DS.t('makers')}</span></div>
+      <div class="panel"><b data-count="${g.standingOrders}">${DS.num(g.standingOrders)}</b><span class="small">${DS.t('orders')}</span></div>
       <div class="panel"><b>${DS.num(g.towns.length)}</b><span class="small">${DS.t('towns')}</span></div>
     </div>
     <h2 style="margin-top:44px">${DS.t('byH')}</h2>

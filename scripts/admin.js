@@ -8,7 +8,8 @@ const crypto = require('crypto');
 const store = require('../store');
 
 const [cmd, a] = process.argv.slice(2);
-const db = store.load();
+(async () => {
+const db = await store.load();
 const token = (n) => crypto.randomBytes(n).toString('base64url');
 const id = () => 'i' + token(3);
 
@@ -25,7 +26,7 @@ if (cmd === 'seed') {
     consentAt: Date.now(),
   };
   db.makers.push(m);
-  store.save(db);
+  await store.save(db);
   console.log(`made ${m.code}\n  store: /s?k=${m.k}&src=test\n  maker: /maker?e=${m.edit}\n  card:  /card?k=${m.k}`);
 } else if (cmd === 'mint') {
   const have = db.makers.filter((m) => m.code.startsWith('S')).length;
@@ -34,7 +35,7 @@ if (cmd === 'seed') {
     db.makers.push({ code, k: token(6), printed: true, self: false, claimed: false, checked: false, test: false, items: [] });
     console.log('made', code);
   }
-  store.save(db);
+  await store.save(db);
 } else if (cmd === 'list') {
   const origin = a || 'http://localhost:8972';
   for (const m of db.makers.filter((x) => !x.deleted)) {
@@ -47,8 +48,9 @@ if (cmd === 'seed') {
   if (cmd === 'uncheck') m.checked = false;
   if (cmd === 'off') m.off = true;
   if (cmd === 'on') m.off = false;
-  store.save(db);
+  await store.save(db);
   console.log(m.code, 'checked:', !!m.checked, 'closed:', !!m.off);
 } else {
   console.log('usage: seed | mint <n> | list [origin] | check|uncheck|off|on <code>');
 }
+})().catch((e) => { console.error(e.message); process.exit(1); });

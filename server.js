@@ -39,7 +39,7 @@ function cleanLink(raw) {
 
 function send(res, code, body, type) {
   const isJson = typeof body !== 'string' && !Buffer.isBuffer(body);
-  res.writeHead(code, { 'Content-Type': type || (isJson ? 'application/json; charset=utf-8' : 'text/plain; charset=utf-8'), 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' });
+  res.writeHead(code, { 'Content-Type': type || (isJson ? 'application/json; charset=utf-8' : 'text/plain; charset=utf-8'), 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'X-Robots-Tag': 'noindex', 'Referrer-Policy': 'no-referrer' });
   res.end(isJson ? JSON.stringify(body) : body);
 }
 
@@ -203,7 +203,7 @@ function profileFrom(b, existing) {
 async function api(req, res, url) {
   const q = url.searchParams;
   const route = req.method + ' ' + url.pathname;
-  const db = store.load();
+  const db = await store.load();
   const makerByK = (k) => db.makers.find((x) => x.k === k && !x.deleted);
 
   if (route === 'GET /api/store') {
@@ -237,7 +237,7 @@ async function api(req, res, url) {
       mode, city, name, wa, consentAt: Date.now(), created: Date.now(), src: ['card', 'own', 'test'].includes(b.src) ? b.src : 'card', cycles: {},
     };
     db.orders.push(o);
-    store.save(db);
+    await store.save(db);
     return send(res, 200, { t: o.t, id: o.id });
   }
 
@@ -267,7 +267,7 @@ async function api(req, res, url) {
           Object.assign(c, { status: 'confirmed', lines, at: Date.now() });
         } else return send(res, 400, { error: 'action' });
       }
-      store.save(db);
+      await store.save(db);
       return send(res, 200, orderView(db, o));
     }
   }
@@ -289,7 +289,7 @@ async function api(req, res, url) {
       db.makers.push(m);
     }
     Object.assign(m, p, { claimed: true, off: false, edit: token(12), consentAt: Date.now() });
-    store.save(db);
+    await store.save(db);
     return send(res, 200, { code: m.code, k: m.k, edit: m.edit });
   }
 
@@ -314,7 +314,7 @@ async function api(req, res, url) {
         if (p.error) return send(res, 400, p);
         Object.assign(m, p);
       } else return send(res, 400, { error: 'action' });
-      store.save(db);
+      await store.save(db);
       return send(res, 200, makerView(db, m));
     }
   }
@@ -334,7 +334,7 @@ async function api(req, res, url) {
   if (route === 'GET /api/qr') {
     const m = makerByK(q.get('k'));
     if (!m) return send(res, 404, 'unknown');
-    const origin = process.env.PUBLIC_ORIGIN || `http://${req.headers.host}`;
+    const origin = process.env.PUBLIC_ORIGIN || `${req.headers['x-forwarded-proto'] || 'http'}://${req.headers.host}`;
     const svg = await QRCode.toString(`${origin}/s?k=${m.k}&src=card`, { type: 'svg', margin: 0, errorCorrectionLevel: 'M', color: { dark: '#1c1915', light: '#ffffff' } });
     return send(res, 200, svg, 'image/svg+xml');
   }
@@ -349,7 +349,7 @@ async function api(req, res, url) {
   return send(res, 404, { error: 'not found' });
 }
 
-const server = http.createServer(async (req, res) => {
+async function handler(req, res) {
   try {
     const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
     if (url.pathname.startsWith('/api/')) return await api(req, res, url);
@@ -358,10 +358,12 @@ const server = http.createServer(async (req, res) => {
     if (!file.startsWith(PUBLIC) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) return send(res, 404, 'Not found');
     send(res, 200, fs.readFileSync(file), TYPES[path.extname(file)] || 'application/octet-stream');
   } catch (err) {
+    if (err.code === 'conflict') return send(res, 409, { error: 'busy' }); // someone saved at the same moment: try again
     console.error(err);
     send(res, 500, { error: 'server' });
   }
-});
+}
+const server = http.createServer(handler);
 
 if (require.main === module) server.listen(PORT, () => console.log(`Dhafra Share on http://localhost:${PORT}`));
-module.exports = { server, normaliseNumber, countView, goods, boxTotal };
+module.exports = { handler, server, normaliseNumber, countView, goods, boxTotal };

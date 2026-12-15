@@ -202,10 +202,10 @@ html[dir="rtl"] .switch input:checked::after { transform: translateX(-18px); }
 .switch input:disabled { opacity: .4; cursor: not-allowed; }
 
 /* ---------- story page ---------- */
-.hero { padding: 72px 0 56px; text-align: center; }
+.hero { padding-block: 72px 56px; text-align: center; }
 .hero .lede { margin-inline: auto; }
 .hero .ctas { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
-.band { padding: 64px 0; border-top: 1px solid var(--line); }
+.band { padding-block: 64px; border-top: 1px solid var(--line); }
 .three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
 .three .panel { margin: 0; }
 .three h3 { margin-top: 14px; }
@@ -214,24 +214,122 @@ html[dir="rtl"] .switch input:checked::after { transform: translateX(-18px); }
 .stat-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
 .stat-row .panel { margin: 0; }
 .stat-row b { display: block; font-size: 40px; letter-spacing: -.03em; font-weight: 700; line-height: 1.05; font-variant-numeric: tabular-nums; }
-footer { padding: 40px 0 60px; border-top: 1px solid var(--line); color: var(--faint); font-size: 13px; }
+footer { padding-block: 40px 60px; border-top: 1px solid var(--line); color: var(--faint); font-size: 13px; }
 
 /* ---------- card print ---------- */
 .stallcard { max-width: 380px; margin: 0 auto; background: var(--surface); border: 1px solid var(--line); border-radius: 28px; padding: 34px 30px 28px; text-align: center; }
 .stallcard .qr { width: 210px; margin: 22px auto 18px; }
 .stallcard .qr svg { width: 100%; height: auto; }
 
-/* ---------- motion ---------- */
+/* ---------- motion (timing lives in motion.js; these are the resting states) ---------- */
+.bar { transition: box-shadow var(--t) var(--ease), background var(--t) var(--ease); }
+.bar.scrolled { box-shadow: 0 1px 0 rgba(28, 25, 21, .04), 0 8px 24px rgba(28, 25, 21, .05); }
+.meter i { transform-origin: left center; }
+html[dir="rtl"] .meter i { transform-origin: right center; }
+.qty output { display: inline-block; }
+.summary .what b { will-change: transform; }
+.tile:active:not([disabled]) { transform: scale(.985); }
+.art { position: relative; overflow: hidden; }
+.art::before { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 50% 38%, rgba(255, 255, 255, .6), transparent 58%); pointer-events: none; }
+.art svg { position: relative; transition: transform 500ms var(--ease); }
+.product:hover .art svg, .product.on .art svg { transform: translateY(-4px) scale(1.04); }
+.art.k-bukhoor svg path:nth-child(4), .art.k-bukhoor svg path:nth-child(5) { animation: smoke 3.6s var(--ease) infinite; transform-box: fill-box; transform-origin: center bottom; }
+.art.k-bukhoor svg path:nth-child(5) { animation-delay: 1.4s; }
+@keyframes smoke { 0% { opacity: 0; transform: translateY(4px) scaleY(.7); } 35% { opacity: 1; } 100% { opacity: 0; transform: translateY(-7px) scaleY(1.15); } }
+.btn { position: relative; overflow: hidden; }
+.btn:not(.ghost):not(.line)::after {
+  content: ""; position: absolute; inset: 0; transform: translateX(-120%);
+  background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, .18) 50%, transparent 70%); transition: transform 700ms var(--ease);
+}
+.btn:not([disabled]):hover::after { transform: translateX(120%); }
+
+/* scroll reveal: only hidden when motion.js is running */
+.motion .rv > *, .motion .rv [data-stagger] > * { opacity: 0; transform: translateY(18px); transition: opacity 700ms var(--ease), transform 700ms var(--ease); }
+.motion .rv [data-stagger] { opacity: 1 !important; transform: none !important; }
+.motion .rv.in > *, .motion .rv.in [data-stagger] > * { opacity: 1; transform: none; }
+.motion .rv.in > *:nth-child(2) { transition-delay: 80ms; } .motion .rv.in > *:nth-child(3) { transition-delay: 160ms; }
+.motion .rv.in > *:nth-child(4) { transition-delay: 240ms; } .motion .rv.in > *:nth-child(5) { transition-delay: 320ms; }
+.motion .rv.in [data-stagger] > * { transition-delay: calc(200ms + var(--i, 0) * 90ms); }
+
+/* headline words rise out of a mask */
+.words .w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .08em; margin-bottom: -.08em; }
+.words .w > span { display: inline-block; animation: word 900ms var(--ease) both; animation-delay: calc(120ms + var(--i) * 55ms); }
+@keyframes word { from { transform: translateY(105%); } to { transform: none; } }
+.motion .hero .lede, .motion .hero .ctas, .motion .hero .eyebrow { animation: enter 800ms var(--ease) both; }
+.motion .hero .eyebrow { animation-delay: 40ms; } .motion .hero .lede { animation-delay: 520ms; } .motion .hero .ctas { animation-delay: 640ms; }
 .enter { animation: enter 420ms var(--ease) both; }
 @keyframes enter { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+/* drawn check on success screens */
+.check-draw { width: 64px; height: 64px; color: var(--palm); margin: 0 0 18px; }
+.check-draw circle { fill: var(--palm-soft); stroke: var(--palm); }
+
+/* ---------- story page: route map ---------- */
+.route { position: relative; margin: 46px auto 0; max-width: 860px; border-radius: 28px; overflow: hidden;
+  background: radial-gradient(120% 90% at 15% 100%, #eddfc8 0%, transparent 55%), linear-gradient(180deg, #f7f1e6, #f1e7d7); border: 1px solid var(--line); }
+.route svg { width: 100%; height: auto; }
+.route .dune { fill: #e6d4b6; } .route .dune.b { fill: #dcc6a3; }
+.route .path { fill: none; stroke: var(--date); stroke-width: 2; stroke-dasharray: 2 9; stroke-linecap: round; opacity: .75; }
+.route .city circle { fill: var(--surface); stroke: var(--palm); stroke-width: 2.2; }
+.route .city .ring { fill: none; stroke: var(--palm); stroke-width: 1.5; opacity: 0; transform-box: fill-box; transform-origin: center; }
+.route .origin circle { fill: var(--date); stroke: none; }
+.route .origin .ring { stroke: var(--date); }
+.route text { font: 600 21px var(--latin); fill: var(--ink); text-anchor: middle; }
+html[lang="ar"] .route text { font-family: var(--arabic); }
+.route text.sub { font-weight: 500; font-size: 16px; fill: var(--muted); }
+.route .parcel { fill: var(--palm); }
+.route .parcel path { fill: none; stroke: #fff; stroke-width: 1.3; stroke-linejoin: round; }
+.route .palm { fill: none; stroke: var(--palm); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.route figcaption { position: absolute; inset-inline-start: 22px; bottom: 16px; font-size: 13px; color: var(--muted); }
+.motion .route.in .ring { animation: ping 2.8s var(--ease) infinite; }
+.motion .route.in .city:nth-of-type(2) .ring { animation-delay: .9s; } .motion .route.in .city:nth-of-type(3) .ring { animation-delay: 1.8s; }
+@keyframes ping { 0% { opacity: .6; transform: scale(1); } 100% { opacity: 0; transform: scale(2.6); } }
+
+/* ---------- story page: the year ---------- */
+.year { position: relative; display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-top: 34px; padding-top: 34px; }
+.year::before { content: ""; position: absolute; top: 9px; inset-inline: 10% 10%; height: 2px; background: var(--line); }
+.year .fill { position: absolute; top: 9px; inset-inline-start: 10%; width: 80%; height: 2px; background: var(--palm); transform-origin: left; }
+html[dir="rtl"] .year .fill { transform-origin: right; }
+.year .stop { position: relative; text-align: center; }
+.year .stop::before { content: ""; position: absolute; top: -32px; left: 50%; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; background: var(--surface); border: 2px solid var(--palm); box-sizing: border-box; }
+.year .stop.start::before { background: var(--date); border-color: var(--date); }
+.year .stop b { display: block; font-size: 16px; letter-spacing: -.01em; }
+.year .stop span { font-size: 13.5px; color: var(--muted); }
+.motion .year:not(.in) .fill { transform: scaleX(0); }
+.motion .year .fill { transition: transform 1400ms var(--ease) 200ms; }
+.motion .year .stop::before { transition: transform 500ms cubic-bezier(.34,1.45,.64,1); }
+.motion .year:not(.in) .stop::before { transform: scale(0); }
+.motion .year.in .stop:nth-child(3)::before { transition-delay: 350ms; } .motion .year.in .stop:nth-child(4)::before { transition-delay: 600ms; }
+.motion .year.in .stop:nth-child(5)::before { transition-delay: 850ms; } .motion .year.in .stop:nth-child(6)::before { transition-delay: 1100ms; }
+.motion .year.in .stop:nth-child(7)::before { transition-delay: 1350ms; }
+
+/* ---------- story page: where the money goes ---------- */
+.split { display: flex; height: 14px; border-radius: 999px; overflow: hidden; background: var(--sand); margin: 4px 0 14px; }
+.split i { display: block; height: 100%; }
+.split .m { background: var(--palm); } .split .d { background: #c79a63; } .split .h { background: #e3c9a4; }
+.motion .money:not(.in) .split i { transform: scaleX(0); }
+.motion .money .split i { transform-origin: left; transition: transform 900ms var(--ease); }
+html[dir="rtl"] .motion .money .split i { transform-origin: right; }
+.motion .money.in .split .d { transition-delay: 250ms; } .motion .money.in .split .h { transition-delay: 420ms; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13.5px; color: var(--muted); margin-bottom: 18px; }
+.legend span::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-inline-end: 7px; background: var(--c); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 
 @media (max-width: 760px) {
   .three, .stat-row { grid-template-columns: 1fr; }
+  .year { grid-template-columns: 1fr; gap: 18px; padding-top: 0; padding-inline-start: 34px; }
+  .year::before, .year .fill { top: 8px; bottom: 8px; inset-inline-start: 7px; width: 2px; height: auto; }
+  .year::before { inset-inline-end: auto; }
+  .year .fill { transform-origin: top; }
+  .motion .year:not(.in) .fill { transform: scaleY(0); }
+  .year .stop { text-align: start; }
+  .year .stop::before { top: 4px; left: auto; inset-inline-start: -34px; margin-left: 0; }
+  .route text { font-size: 24px; } .route text.sub { font-size: 18px; }
+  .route figcaption { position: static; padding: 0 18px 14px; }
   .stage { padding-top: 30px; }
-  .hero { padding: 48px 0 40px; }
+  .hero { padding-block: 48px 40px; }
 }
 @media (max-width: 520px) {
   .row, .row3 { grid-template-columns: 1fr; }

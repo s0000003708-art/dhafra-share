@@ -9,61 +9,111 @@
 </head>
 <body>
 <main>
-  <section class="hero wrap enter">
+  <section class="hero wrap">
     <p class="eyebrow" data-t="ey">Tatweer Hackathon · Al Dhafra</p>
-    <h1 class="h1" data-t="h">A festival visit that keeps paying all year.</h1>
+    <h1 class="h1" id="heroH" data-t="h">A festival visit that keeps paying all year.</h1>
     <p class="lede" data-t="lede">Visitors reserve a share of a maker’s next batch for the occasions they already buy for. She sees every order, paid, before she starts.</p>
     <div class="ctas">
       <a class="btn" id="tryVisitor" data-t="tryV">Try it as a visitor</a>
       <a class="btn line" href="/count" data-t="seeCount">See the live count</a>
     </div>
+    <figure class="route" id="route" data-reveal>
+      <svg viewBox="0 0 600 400" role="img" aria-labelledby="routeCap">
+        <defs>
+          <mask id="mk1" maskUnits="userSpaceOnUse"><path class="mk" d="M130 300 Q 175 175 300 150" stroke="#fff" stroke-width="10" fill="none"/></mask>
+          <mask id="mk2" maskUnits="userSpaceOnUse"><path class="mk" d="M130 300 Q 300 100 470 72" stroke="#fff" stroke-width="10" fill="none"/></mask>
+          <mask id="mk3" maskUnits="userSpaceOnUse"><path class="mk" d="M130 300 Q 330 330 490 262" stroke="#fff" stroke-width="10" fill="none"/></mask>
+        </defs>
+        <path class="dune" d="M0 330 C 80 300 150 318 220 336 S 360 350 420 400 L 0 400 Z"/>
+        <path class="dune b" d="M0 362 C 70 342 150 348 230 372 S 330 396 360 400 L 0 400 Z"/>
+        <g class="palm" transform="translate(52 248)"><path d="M14 52V20"/><path d="M14 20c-4-8-12-11-21-9 5 2 9 6 10 12"/><path d="M14 20c4-8 12-11 21-9-5 2-9 6-10 12"/><path d="M14 20c-1-7 1-12 7-16"/><path d="M14 20c1-7-1-12-7-16"/></g>
+        <path class="path" d="M130 300 Q 175 175 300 150" mask="url(#mk1)"/>
+        <path class="path" d="M130 300 Q 300 100 470 72" mask="url(#mk2)"/>
+        <path class="path" d="M130 300 Q 330 330 490 262" mask="url(#mk3)"/>
+        <g class="origin city"><circle class="ring" cx="130" cy="300" r="9"/><circle cx="130" cy="300" r="9"/></g>
+        <g class="city"><circle class="ring" cx="300" cy="150" r="8"/><circle cx="300" cy="150" r="8"/></g>
+        <g class="city"><circle class="ring" cx="470" cy="72" r="8"/><circle cx="470" cy="72" r="8"/></g>
+        <g class="city"><circle class="ring" cx="490" cy="262" r="8"/><circle cx="490" cy="262" r="8"/></g>
+        <text x="146" y="346" data-t="mLiwa">Liwa</text>
+        <text x="146" y="370" class="sub" data-t="mLiwaS">the makers</text>
+        <text x="300" y="124" data-t="mAD">Abu Dhabi</text>
+        <text x="470" y="46" data-t="mDXB">Dubai</text>
+        <text x="490" y="300" data-t="mAA">Al Ain</text>
+        <g class="parcels"></g>
+      </svg>
+      <figcaption id="routeCap" data-t="mCap">One shipment, one day, three cities. Not to scale.</figcaption>
+    </figure>
   </section>
 
-  <section class="band wrap">
+  <section class="band wrap" data-reveal>
     <p class="eyebrow" data-t="probEy">The problem</p>
     <h2 data-t="probH">Hundreds of thousands come to Liwa. The value leaves with them.</h2>
     <p class="lede" data-t="probP">A visitor tastes a maker’s dates and trusts her. Then the festival ends. Ordering again from 300 km away means a parcel at about AED 37, twice a week, arranged one message at a time. Every repeat order is a chore, and the maker cannot plan ahead.</p>
   </section>
 
-  <section class="band wrap">
+  <section class="band wrap" data-reveal>
     <p class="eyebrow" data-t="howEy">How it works</p>
     <h2 data-t="howH">Three people, one simple loop.</h2>
-    <div class="three" style="margin-top:28px">
-      <div class="panel"><div class="icon-chip" id="i1"></div><h3 data-t="vH">The visitor</h3><p class="small" data-t="vP">Scans the card on her table, picks exactly what they want and for which occasions. Pays nothing today. Before each occasion: confirm, change or skip.</p></div>
-      <div class="panel"><div class="icon-chip" id="i2"></div><h3 data-t="mH">The maker</h3><p class="small" data-t="mP">Sets her goods, her prices and the most she can make. Sees confirmed orders before she starts. Gets paid directly, through her own link.</p></div>
-      <div class="panel"><div class="icon-chip" id="i3"></div><h3 data-t="oH">The local operator</h3><p class="small" data-t="oP">Collects every maker’s boxes on one day, packs them, and sends one shipment to the cities. Earns a small handling fee per box.</p></div>
+    <div class="three" style="margin-top:28px" data-stagger>
+      <div class="panel"><div class="icon-chip" id="i1"></div><h3 data-t="vH">The visitor</h3><p class="small" data-t="vP"></p></div>
+      <div class="panel"><div class="icon-chip" id="i2"></div><h3 data-t="mH">The maker</h3><p class="small" data-t="mP"></p></div>
+      <div class="panel"><div class="icon-chip" id="i3"></div><h3 data-t="oH">The local operator</h3><p class="small" data-t="oP"></p></div>
     </div>
   </section>
 
-  <section class="band wrap">
+  <section class="band wrap" data-reveal>
+    <p class="eyebrow" data-t="yearEy">Lasting, not seasonal</p>
+    <h2 data-t="yearH">Meet once at the festival. Orders come all year.</h2>
+    <p class="lede" id="yearP"></p>
+    <div class="year" id="year" data-reveal><span class="fill"></span></div>
+  </section>
+
+  <section class="band wrap money" data-reveal>
     <p class="eyebrow" data-t="moneyEy">Where every dirham goes</p>
     <h2 data-t="moneyH">One family’s Eid box.</h2>
     <div class="panel" style="max-width:560px;margin-top:24px">
+      <div class="split" aria-hidden="true"><i class="m" style="width:84%"></i><i class="d" style="width:9.6%"></i><i class="h" style="width:6.4%"></i></div>
+      <div class="legend"><span style="--c:var(--palm)" data-t="lgM">To the maker 84%</span><span style="--c:#c79a63" data-t="lgD">Delivery 10%</span><span style="--c:#e3c9a4" data-t="lgH">Handling 6%</span></div>
       <ul class="lines">
-        <li><span data-t="l1">Khalas dates, 1 kg · to the maker</span><span>AED 60</span></li>
-        <li><span data-t="l2">Bukhoor jar · to the maker</span><span>AED 45</span></li>
-        <li><span class="sub" data-t="l3">Delivery share, one pooled shipment · estimate</span><span class="sub">AED 12</span></li>
-        <li><span class="sub" data-t="l4">Packing and handling · to the operator · estimate</span><span class="sub">AED 8</span></li>
-        <li class="total"><span data-t="l5">The family pays</span><span>AED 125</span></li>
+        <li><span data-t="l1">Khalas dates, 1 kg · to the maker</span><span data-aed="60">AED 60</span></li>
+        <li><span data-t="l2">Bukhoor jar · to the maker</span><span data-aed="45">AED 45</span></li>
+        <li><span class="sub" data-t="l3">Delivery share, one pooled shipment · estimate</span><span class="sub" data-aed="12">AED 12</span></li>
+        <li><span class="sub" data-t="l4">Packing and handling · to the operator · estimate</span><span class="sub" data-aed="8">AED 8</span></li>
+        <li class="total"><span data-t="l5">The family pays</span><span id="total" data-aed="125">AED 125</span></li>
       </ul>
     </div>
     <p class="small" style="max-width:560px" data-t="moneyP">Illustration only. Real prices are set by each maker. Fees are pilot estimates until a courier quote is in. The app never holds money.</p>
   </section>
 
-  <section class="band wrap">
+  <section class="band wrap" data-reveal>
     <p class="eyebrow" data-t="newEy">What is new</p>
     <h2 data-t="newH">Shops sell to people who go looking. This signs people up at the moment they meet the maker.</h2>
-    <p class="lede" data-t="newP">We found no subscription for dates, bukhoor or heritage goods anywhere in the UAE or the Gulf. Existing channels sell one item at a time. Here the maker knows her next order, and its delivery cost, before she starts.</p>
+    <p class="lede" data-t="newP"></p>
     <div class="ctas" style="display:flex;gap:12px;flex-wrap:wrap">
       <a class="btn line" href="/join" data-t="joinBtn">Set up a maker list</a>
     </div>
   </section>
 
-  <footer class="wrap"><span data-t="foot">Dhafra Share · a working core for the Tatweer Hackathon, Track 2 Community. Test makers are marked “Test”.</span></footer>
+  <footer class="wrap"><span data-t="foot"></span></footer>
 </main>
 <script src="/ui.js"></script>
+<script src="/motion.js"></script>
 <script>
 DS.add({
+  mLiwa: { en: 'Liwa', ar: 'ليوا' },
+  mLiwaS: { en: 'the makers', ar: 'الصانعات' },
+  mAD: { en: 'Abu Dhabi', ar: 'أبوظبي' },
+  mDXB: { en: 'Dubai', ar: 'دبي' },
+  mAA: { en: 'Al Ain', ar: 'العين' },
+  mCap: { en: 'One shipment, one day, three cities. Not to scale.', ar: 'شحنة واحدة، يوم واحد، ثلاث مدن. الخريطة ليست بمقياس رسم.' },
+  yearEy: { en: 'Lasting, not seasonal', ar: 'دائم، لا موسمي' },
+  yearH: { en: 'Meet once at the festival. Orders come all year.', ar: 'لقاء واحد في المهرجان، وطلبات طوال العام.' },
+  yearP: { en: 'A standing order covers the occasions families already buy for. The maker hears from the same customers {n} times a year, and knows what to make before each one.', ar: 'يغطي الطلب الدائم المناسبات التي تشتري لها العائلات عادة. تسمع الصانعة من الزبائن أنفسهم {n} مرات في السنة، وتعرف ما ستصنعه قبل كل مناسبة.' },
+  fest: { en: 'Liwa Festival', ar: 'مهرجان ليوا' },
+  festWhen: { en: 'December · sign up', ar: 'ديسمبر · التسجيل' },
+  lgM: { en: 'To the maker 84%', ar: 'للصانعة ٨٤٪' },
+  lgD: { en: 'Delivery 10%', ar: 'التوصيل ١٠٪' },
+  lgH: { en: 'Handling 6%', ar: 'التجهيز ٦٪' },
   ey: { en: 'Tatweer Hackathon · Al Dhafra', ar: 'هاكاثون تطوير · الظفرة' },
   h: { en: 'A festival visit that keeps paying all year.', ar: 'زيارة مهرجان تبقى تثمر طوال العام.' },
   lede: { en: 'Visitors reserve a share of a maker’s next batch for the occasions they already buy for. She sees every order, paid, before she starts.', ar: 'يحجز الزوار حصتهم من إنتاج الصانعة القادم للمناسبات التي يشترون لها عادة. وترى كل طلب مدفوعاً قبل أن تبدأ.' },
@@ -95,10 +145,71 @@ DS.add({
   foot: { en: 'Dhafra Share · a working core for the Tatweer Hackathon, Track 2 Community. Test makers are marked “Test”.', ar: 'حصة الظفرة · نواة عاملة لهاكاثون تطوير، المسار الثاني: المجتمع. صانعات التجربة معلّمات بكلمة «تجربة».' },
 });
 DS.bar(); DS.initLang();
+DS.words(document.getElementById('heroH'));
 document.getElementById('i1').innerHTML = DS.ICON.visitor;
 document.getElementById('i2').innerHTML = DS.ICON.maker;
 document.getElementById('i3').innerHTML = DS.ICON.box;
 DS.api('/api/demo').then((r) => { const a = document.getElementById('tryVisitor'); if (r.ok && r.data.k) a.href = '/s?k=' + encodeURIComponent(r.data.k) + '&src=test'; else a.classList.add('hidden'); });
+
+// The year: the festival, then each occasion a standing order covers (from the server's config).
+let OCC = [];
+function year() {
+  const y = document.getElementById('year');
+  y.querySelectorAll('.stop').forEach((n) => n.remove());
+  const stops = [`<div class="stop start"><b>${DS.esc(DS.t('fest'))}</b><span>${DS.esc(DS.t('festWhen'))}</span></div>`]
+    .concat(OCC.map((o) => `<div class="stop"><b>${DS.esc(DS.pick(o))}</b><span>${DS.esc(DS.date(o.ships, { month: 'long' }))}</span></div>`));
+  y.insertAdjacentHTML('beforeend', stops.join(''));
+  y.style.gridTemplateColumns = innerWidth > 760 ? `repeat(${stops.length}, 1fr)` : '';
+  document.getElementById('yearP').textContent = DS.t('yearP', { n: DS.num(OCC.length) });
+}
+DS.api('/api/config').then((r) => { if (r.ok) { OCC = r.data.occasions; year(); } });
+document.addEventListener('lang', () => OCC.length && year());
+document.getElementById('total').dataset.count = 125;
+document.getElementById('total').dataset.fmt = 'money';
+const aed = () => document.querySelectorAll('[data-aed]').forEach((el) => { el.textContent = DS.money(Number(el.dataset.aed)); });
+aed(); document.addEventListener('lang', aed);
+
+// The route: dashed lines draw in, then small parcels travel from Liwa to each city.
+(function route() {
+  const fig = document.getElementById('route');
+  const svg = fig.querySelector('svg');
+  const masks = [...svg.querySelectorAll('.mk')];
+  const paths = [...svg.querySelectorAll('.path')];
+  if (!DS.motionOk()) return;
+  masks.forEach((m) => { const L = m.getTotalLength(); m.style.strokeDasharray = L; m.style.strokeDashoffset = L; });
+  const NS = 'http://www.w3.org/2000/svg';
+  const layer = svg.querySelector('.parcels');
+  const parcels = paths.map(() => {
+    const g = document.createElementNS(NS, 'g');
+    g.setAttribute('class', 'parcel');
+    g.innerHTML = '<rect x="-8" y="-7" width="16" height="14" rx="3"/><path d="M-8 -2h16M0 -7v14"/>';
+    g.style.opacity = 0;
+    layer.appendChild(g);
+    return g;
+  });
+  let t0 = null, live = false;
+  function frame(now) {
+    if (!live) return;
+    if (t0 == null) t0 = now;
+    const t = (now - t0) / 1000;
+    paths.forEach((p, i) => {
+      const L = p.getTotalLength();
+      const local = ((t - 1.6 - i * 1.1) % 4.4 + 4.4) % 4.4;
+      const k = Math.min(1, local / 3.2);
+      const e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+      const pt = p.getPointAtLength(L * e);
+      parcels[i].setAttribute('transform', `translate(${pt.x} ${pt.y})`);
+      parcels[i].style.opacity = t < 1.6 + i * 1.1 ? 0 : k < .08 ? k / .08 : k > .92 ? Math.max(0, (1 - k) / .08) : local > 3.2 ? 0 : 1;
+    });
+    requestAnimationFrame(frame);
+  }
+  fig.addEventListener('reveal', () => {
+    masks.forEach((m, i) => m.animate([{ strokeDashoffset: m.getTotalLength() }, { strokeDashoffset: 0 }], { duration: 1400, delay: 200 + i * 180, easing: DS.EASE, fill: 'forwards' }));
+    live = true; requestAnimationFrame(frame);
+  });
+  new IntersectionObserver((en) => { const was = live; live = en[0].isIntersecting && fig.classList.contains('in'); if (live && !was) requestAnimationFrame(frame); }).observe(fig);
+})();
+DS.reveal();
 </script>
 </body>
 </html>
