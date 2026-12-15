@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The count · Dhafra Share</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main class="wrap">
+  <section class="stage" id="view"><p class="small">…</p></section>
+</main>
+<script src="/ui.js"></script>
+<script>
+DS.add({
+  eyebrow: { en: 'The count, live', ar: 'العدّاد المباشر' },
+  headline: { en: 'committed to Al Dhafra makers by people who met them.', ar: 'التزم بها زوار التقوا بصانعات الظفرة.' },
+  paidNote: { en: '{m} of it marked paid by the makers themselves.', ar: 'منها {m} سجّلتها الصانعات كمدفوعة.' },
+  makers: { en: 'makers with an open list', ar: 'صانعات بقوائم مفتوحة' },
+  orders: { en: 'standing orders', ar: 'طلبات دائمة' },
+  towns: { en: 'towns', ar: 'مدن' },
+  byH: { en: 'By occasion', ar: 'حسب المناسبة' },
+  reserved: { en: '{n} boxes reserved', ar: '{n} صناديق محجوزة' },
+  confirmed: { en: '{n} confirmed · {m}', ar: '{n} مؤكدة · {m}' },
+  paid: { en: '{n} paid · {m}', ar: '{n} مدفوعة · {m}' },
+  howH: { en: 'How these numbers are kept honest', ar: 'كيف نحافظ على دقة الأرقام' },
+  how1: { en: 'Only makers we met at their stall count here. Self-registered lists and test cards are counted apart below.', ar: 'تُحسب هنا فقط الصانعات اللواتي التقينا بهن في أكشاكهن. القوائم المسجلة ذاتياً وبطاقات التجربة تُحسب منفصلة أدناه.' },
+  how2: { en: 'Dirhams count only when a customer confirms a box. "Paid" counts only when the maker marks it. The app never handles money.', ar: 'تُحسب الدراهم فقط عند تأكيد الزبون للصندوق، و«مدفوع» فقط عندما تسجله الصانعة. التطبيق لا يتعامل مع المال.' },
+  how3: { en: 'No customer names, numbers or single orders are shown.', ar: 'لا تظهر أسماء الزبائن أو أرقامهم أو أي طلب منفرد.' },
+  apart: { en: 'Counted apart: {a} self-registered makers ({am} confirmed) · {b} test makers ({bm} confirmed)', ar: 'تُحسب منفصلة: {a} صانعات مسجلات ذاتياً ({am} مؤكد) · {b} صانعات تجربة ({bm} مؤكد)' },
+  updated: { en: 'Updated {t}', ar: 'آخر تحديث {t}' },
+});
+const view = document.getElementById('view');
+let C = null;
+function render() {
+  const g = C.checked;
+  const occ = C.occasions.map((o) => {
+    const r = g.byOccasion[o.id];
+    return `<div class="panel"><h3>${DS.esc(DS.pick(o))}</h3><p class="small" style="margin:0">${DS.esc(DS.t('reserved', { n: DS.num(r.reserved) }))}<br>${DS.esc(DS.t('confirmed', { n: DS.num(r.confirmed), m: DS.money(r.confirmedAed) }))}<br>${DS.esc(DS.t('paid', { n: DS.num(r.paid), m: DS.money(r.paidAed) }))}</p></div>`;
+  }).join('');
+  view.innerHTML = `
+    <p class="eyebrow">${DS.t('eyebrow')}</p>
+    <div class="figure">${DS.esc(DS.money(g.confirmedAed))}</div>
+    <p class="lede" style="margin-bottom:6px">${DS.t('headline')}</p>
+    <p class="small">${DS.esc(DS.t('paidNote', { m: DS.money(g.paidAed) }))}</p>
+    <div class="stat-row" style="margin-top:36px">
+      <div class="panel"><b>${DS.num(g.makers)}</b><span class="small">${DS.t('makers')}</span></div>
+      <div class="panel"><b>${DS.num(g.standingOrders)}</b><span class="small">${DS.t('orders')}</span></div>
+      <div class="panel"><b>${DS.num(g.towns.length)}</b><span class="small">${DS.t('towns')}</span></div>
+    </div>
+    <h2 style="margin-top:44px">${DS.t('byH')}</h2>
+    <div class="tiles two">${occ}</div>
+    <h2 style="margin-top:44px">${DS.t('howH')}</h2>
+    <ol class="steps"><li>${DS.t('how1')}</li><li>${DS.t('how2')}</li><li>${DS.t('how3')}</li></ol>
+    <p class="tiny">${DS.esc(DS.t('apart', { a: DS.num(C.notChecked.makers), am: DS.money(C.notChecked.confirmedAed), b: DS.num(C.test.makers), bm: DS.money(C.test.confirmedAed) }))}</p>
+    <p class="tiny">${DS.esc(DS.t('updated', { t: new Date(C.updated).toLocaleString(DS.lang() === 'ar' ? 'ar-AE' : 'en-GB') }))}</p>`;
+}
+document.addEventListener('lang', () => C && render());
+(async function () {
+  DS.bar(); DS.initLang();
+  const r = await DS.api('/api/count');
+  if (!r.ok) { view.innerHTML = `<h1>${DS.t('wrong')}</h1>`; return; }
+  C = r.data; render(); DS.show(view);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Your share · Dhafra Share</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main class="narrow">
+  <section class="stage" id="view"><p class="small">…</p></section>
+</main>
+<script src="/ui.js"></script>
+<script>
+DS.add({
+  eyebrow: { en: 'Your share with {maker}', ar: 'حصتك مع {maker}' },
+  nextH: { en: 'Next: {occ}', ar: 'القادم: {occ}' },
+  allDone: { en: 'Nothing waiting right now.', ar: 'لا شيء بانتظارك الآن.' },
+  arrives: { en: 'Arrives by {d} · decide by {c}', ar: 'يصل قبل {d} · قرر قبل {c}' },
+  pending: { en: 'Waiting for you', ar: 'بانتظار قرارك' },
+  confirmed: { en: 'Confirmed', ar: 'مؤكد' },
+  skipped: { en: 'Skipped', ar: 'تم التخطي' },
+  paidF: { en: 'Paid', ar: 'مدفوع' },
+  closedF: { en: 'Closed', ar: 'أُغلق' },
+  confirmBtn: { en: 'Confirm this box', ar: 'أكّد هذا الصندوق' },
+  changeBtn: { en: 'Change', ar: 'عدّل' },
+  skipBtn: { en: 'Skip this one', ar: 'تخطَّ هذه المرة' },
+  undoBtn: { en: 'Undo', ar: 'تراجع' },
+  saveBtn: { en: 'Save and confirm', ar: 'احفظ وأكّد' },
+  cancelChange: { en: 'Cancel', ar: 'إلغاء' },
+  payH: { en: 'Pay {maker} directly', ar: 'ادفع لـ{maker} مباشرة' },
+  payP: { en: 'Your money goes straight to her. Dhafra Share never holds it.', ar: 'أموالك تذهب إليها مباشرة. حصة الظفرة لا تحتفظ بها.' },
+  payBtn: { en: 'Pay {m}', ar: 'ادفع {m}' },
+  payWa: { en: 'Ask her for a payment link', ar: 'اطلب منها رابط الدفع' },
+  noPay: { en: 'This is a test maker, so there is nothing to pay.', ar: 'هذه صانعة تجريبية، لا يوجد ما تدفعه.' },
+  paidNote: { en: '{maker} has marked this box as paid. Changes now go through her.', ar: 'سجّلت {maker} هذا الصندوق كمدفوع. أي تعديل الآن يتم عبرها.' },
+  delivery: { en: 'Delivery share, estimate', ar: 'حصة التوصيل، تقديري' },
+  handling: { en: 'Packing and handling, estimate', ar: 'التغليف والتجهيز، تقديري' },
+  total: { en: 'This box', ar: 'هذا الصندوق' },
+  laterH: { en: 'Your occasions', ar: 'مناسباتك' },
+  cancelAll: { en: 'Stop my standing order', ar: 'أوقف طلبي الدائم' },
+  forget: { en: 'Delete my details', ar: 'احذف بياناتي' },
+  sureCancel: { en: 'Stop all future boxes?', ar: 'إيقاف كل الصناديق القادمة؟' },
+  sureForget: { en: 'Stop all boxes and delete your name and number?', ar: 'إيقاف كل الصناديق وحذف اسمك ورقمك؟' },
+  stoppedH: { en: 'Your standing order is stopped.', ar: 'تم إيقاف طلبك الدائم.' },
+  stoppedP: { en: 'No more boxes will be made for you. You can always reserve again from her card.', ar: 'لن تُجهّز صناديق أخرى لك. يمكنك الحجز مجدداً من بطاقتها في أي وقت.' },
+  pickupAt: { en: 'Collect in {city}', ar: 'الاستلام في {city}' },
+  doorAt: { en: 'To your door in {city}', ar: 'إلى بابك في {city}' },
+  errFull: { en: 'Not enough left for that amount. Try a little less.', ar: 'الكمية المتبقية لا تكفي. جرّب كمية أقل.' },
+});
+
+const t = DS.qs('t');
+let O = null, editing = null, draft = {};
+const view = document.getElementById('view');
+
+const cityName = () => DS.pick((O.cities.find((c) => c.id === O.city)) || {});
+const nextOcc = () => O.occasions.find((o) => o.open && !o.paid && o.status !== 'skipped');
+const flag = (o) => !o.open ? ['grey', 'closedF'] : o.paid ? ['green', 'paidF'] : o.status === 'confirmed' ? ['green', 'confirmed'] : o.status === 'skipped' ? ['grey', 'skipped'] : ['', 'pending'];
+
+function linesHtml(o) {
+  return o.lines.map((l) => `<li><span>${DS.esc(l.name)} <span class="sub">× ${DS.num(l.qty)}</span></span><span>${DS.esc(DS.money(l.price * l.qty))}</span></li>`).join('') +
+    `<li><span class="sub">${DS.t('delivery')}</span><span class="sub">${DS.esc(DS.money(O.mode === 'door' ? O.fees.door : O.fees.pickup))}</span></li>` +
+    `<li><span class="sub">${DS.t('handling')}</span><span class="sub">${DS.esc(DS.money(O.fees.handling))}</span></li>` +
+    `<li class="total"><span>${DS.t('total')}</span><span>${DS.esc(DS.money(o.total))}</span></li>`;
+}
+
+function editorHtml() {
+  return O.items.map((i) => `
+    <div class="orow"><div><div class="who">${DS.esc(i.name)}</div><div class="small">${DS.esc(DS.money(i.price))}</div></div>
+    <div class="qty"><button type="button" data-i="${i.id}" data-d="-1" ${!(draft[i.id] > 0) ? 'disabled' : ''}>−</button><output>${DS.num(draft[i.id] || 0)}</output><button type="button" data-i="${i.id}" data-d="1">+</button></div></div>`).join('');
+}
+
+function render() {
+  if (O.cancelled) {
+    view.innerHTML = `<p class="eyebrow">${DS.esc(DS.t('eyebrow', { maker: O.maker.name }))}</p><h1>${DS.t('stoppedH')}</h1><p class="lede">${DS.t('stoppedP')}</p>`;
+    return DS.show(view);
+  }
+  const n = nextOcc();
+  const where = DS.t(O.mode === 'door' ? 'doorAt' : 'pickupAt', { city: cityName() });
+  let main = `<p class="eyebrow">${DS.esc(DS.t('eyebrow', { maker: O.maker.name }))}</p>`;
+  if (!n) {
+    main += `<h1>${DS.t('allDone')}</h1>`;
+  } else {
+    main += `<h1>${DS.esc(DS.t('nextH', { occ: DS.pick(n) }))}</h1><p class="lede">${DS.esc(DS.t('arrives', { d: DS.date(n.ships), c: DS.date(n.closes) }))} · ${DS.esc(where)}</p>`;
+    if (editing === n.id) {
+      main += `<div class="panel">${editorHtml()}</div><p class="error hidden" id="err"></p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="save">${DS.t('saveBtn')}</button><button class="btn ghost" id="stopEdit">${DS.t('cancelChange')}</button></div>`;
+    } else {
+      main += `<div class="panel"><ul class="lines">${linesHtml(n)}</ul></div>`;
+      if (n.status === 'confirmed') {
+        const pay = O.maker.payLink
+          ? `<a class="btn wide" href="${DS.esc(O.maker.payLink)}" target="_blank" rel="noopener">${DS.esc(DS.t('payBtn', { m: DS.money(n.total) }))}</a>`
+          : O.maker.wa ? `<a class="btn wide" href="https://wa.me/${DS.esc(O.maker.wa)}" target="_blank" rel="noopener">${DS.t('payWa')}</a>`
+          : `<p class="flag grey">${DS.t('noPay')}</p>`;
+        main += `<div class="panel sand"><h3>${DS.esc(DS.t('payH', { maker: O.maker.name }))}</h3><p class="small">${DS.t('payP')}</p>${pay}</div>
+          <p><button class="link" data-a="change" data-o="${n.id}">${DS.t('changeBtn')}</button> · <button class="link" data-a="undo" data-o="${n.id}">${DS.t('undoBtn')}</button></p>`;
+      } else {
+        main += `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><button class="btn" data-a="confirm" data-o="${n.id}">${DS.t('confirmBtn')}</button><button class="btn line" data-a="change" data-o="${n.id}">${DS.t('changeBtn')}</button><button class="btn ghost" data-a="skip" data-o="${n.id}">${DS.t('skipBtn')}</button></div>`;
+      }
+    }
+  }
+  const list = O.occasions.map((o) => {
+    const [cls, key] = flag(o);
+    const act = o.open && !o.paid && o.status === 'skipped' ? `<button class="link" data-a="undo" data-o="${o.id}">${DS.t('undoBtn')}</button>`
+      : o.open && !o.paid && o.status === 'pending' && (!n || n.id !== o.id) ? `<button class="link" data-a="skip" data-o="${o.id}">${DS.t('skipBtn')}</button>` : '';
+    return `<div class="orow"><div><div class="who">${DS.esc(DS.pick(o))}</div><div class="small">${DS.esc(DS.date(o.ships))} · ${DS.esc(DS.money(o.total))}</div></div><div style="text-align:end"><span class="flag ${cls}" style="margin:0">${DS.t(key)}</span><div>${act}</div></div></div>`;
+  }).join('');
+  view.innerHTML = main + (n && n.paid ? `<p class="small">${DS.esc(DS.t('paidNote', { maker: O.maker.name }))}</p>` : '') +
+    `<h2 style="margin-top:40px">${DS.t('laterH')}</h2><div class="panel">${list}</div>
+    <p style="margin-top:28px"><button class="link warn" id="cancelAll">${DS.t('cancelAll')}</button> · <button class="link warn" id="forget">${DS.t('forget')}</button></p>`;
+  bind();
+}
+
+async function act(action, occasion, lines) {
+  const r = await DS.api('/api/order?t=' + encodeURIComponent(t), { action, occasion, lines });
+  if (!r.ok) {
+    const e = document.getElementById('err');
+    if (e) { e.textContent = DS.t(r.data.error === 'full' ? 'errFull' : 'wrong'); e.classList.remove('hidden'); }
+    return false;
+  }
+  O = r.data; editing = null; render(); return true;
+}
+
+function bind() {
+  view.querySelectorAll('[data-a]').forEach((b) => b.addEventListener('click', () => {
+    const o = O.occasions.find((x) => x.id === b.dataset.o);
+    if (b.dataset.a === 'change') { editing = o.id; draft = {}; o.lines.forEach((l) => { draft[l.item] = l.qty; }); render(); return; }
+    act(b.dataset.a, o.id);
+  }));
+  view.querySelectorAll('.qty button[data-i]').forEach((b) => b.addEventListener('click', () => {
+    draft[b.dataset.i] = Math.max(0, Math.min(99, (draft[b.dataset.i] || 0) + Number(b.dataset.d))); render();
+  }));
+  const save = document.getElementById('save');
+  if (save) save.addEventListener('click', () => act('change', editing, Object.entries(draft).map(([item, qty]) => ({ item, qty }))));
+  const stop = document.getElementById('stopEdit');
+  if (stop) stop.addEventListener('click', () => { editing = null; render(); });
+  document.getElementById('cancelAll').addEventListener('click', () => { if (confirm(DS.t('sureCancel'))) act('cancel'); });
+  document.getElementById('forget').addEventListener('click', () => { if (confirm(DS.t('sureForget'))) act('forget'); });
+}
+
+document.addEventListener('lang', () => O && render());
+(async function () {
+  DS.bar();
+  DS.initLang();
+  const r = t ? await DS.api('/api/order?t=' + encodeURIComponent(t)) : { ok: false };
+  if (!r.ok) { view.innerHTML = `<h1>${DS.t('notFound')}</h1>`; return; }
+  O = r.data;
+  render();
+  DS.show(view);
+})();
+</script>
+</body>
+</html>

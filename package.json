@@ -1,0 +1,14 @@
+{
+  "name": "dhafra-share",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Visitors at Liwa Festival reserve a share of an Al Dhafra maker's next batch for the occasions they already buy for. The maker sees confirmed, paid orders before she starts. The app never holds money.",
+  "scripts": {
+    "start": "node server.js",
+    "seed": "node scripts/admin.js seed",
+    "test": "node scripts/smoke.js"
+  },
+  "dependencies": {
+    "qrcode": "^1.5.4"
+  }
+}

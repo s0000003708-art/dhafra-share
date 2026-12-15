@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Your list · Dhafra Share</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main class="narrow">
+  <section class="stage" id="view"><p class="small">…</p></section>
+</main>
+<script src="/ui.js"></script>
+<script>
+DS.add({
+  eyebrow: { en: 'Your list · {name}', ar: 'قائمتك · {name}' },
+  confirmedFor: { en: 'confirmed for {occ}', ar: 'مؤكد لـ{occ}' },
+  paidLine: { en: '{m} paid so far · boxes reserved: {n}', ar: 'تم دفع {m} حتى الآن · الصناديق المحجوزة: {n}' },
+  closes: { en: 'Orders close {c} · ships {s}', ar: 'آخر موعد للطلب {c} · الشحن {s}' },
+  closedOcc: { en: 'Orders closed', ar: 'أُغلقت الطلبات' },
+  makeH: { en: 'What to make', ar: 'ما ستجهزينه' },
+  reserved: { en: '{r} of {c} reserved', ar: '{r} من {c} محجوز' },
+  ordersH: { en: 'Orders', ar: 'الطلبات' },
+  none: { en: 'No orders for this occasion yet. Put your card on the table.', ar: 'لا طلبات لهذه المناسبة بعد. ضعي بطاقتك على الطاولة.' },
+  pending: { en: 'Waiting for customer', ar: 'بانتظار الزبون' },
+  confirmed: { en: 'Confirmed', ar: 'مؤكد' },
+  paid: { en: 'Paid', ar: 'مدفوع' },
+  pickup: { en: 'collect · {city}', ar: 'استلام · {city}' },
+  door: { en: 'door · {city}', ar: 'توصيل · {city}' },
+  manageH: { en: 'Your list', ar: 'قائمتك' },
+  edit: { en: 'Edit goods and prices', ar: 'عدّلي المنتجات والأسعار' },
+  print: { en: 'Print my card', ar: 'اطبعي بطاقتك' },
+  preview: { en: 'See what visitors see', ar: 'شاهدي ما يراه الزوار' },
+  close: { en: 'Stop new orders', ar: 'أوقفي الطلبات الجديدة' },
+  reopen: { en: 'Take new orders again', ar: 'استقبلي الطلبات مجدداً' },
+  closedNote: { en: 'New orders are stopped. Existing orders stay.', ar: 'الطلبات الجديدة متوقفة. الطلبات الحالية باقية.' },
+  del: { en: 'Delete my list', ar: 'احذفي قائمتي' },
+  sureDel: { en: 'Delete your list and your number? This cannot be undone.', ar: 'حذف قائمتك ورقمك؟ لا يمكن التراجع.' },
+  deleted: { en: 'Your list is deleted.', ar: 'تم حذف قائمتك.' },
+});
+
+const e = DS.qs('e');
+let M = null, occId = null;
+const view = document.getElementById('view');
+const city = (id) => DS.pick({ 'abu-dhabi': { en: 'Abu Dhabi', ar: 'أبوظبي' }, dubai: { en: 'Dubai', ar: 'دبي' }, 'al-ain': { en: 'Al Ain', ar: 'العين' } }[id] || { en: id });
+
+function render() {
+  const occ = M.occasions.find((o) => o.id === occId);
+  const seg = M.occasions.map((o) => `<button type="button" data-occ="${o.id}" aria-pressed="${o.id === occId}">${DS.esc(DS.pick(o))}</button>`).join('');
+  const meters = occ.items.map((i) => {
+    const pct = Math.min(100, Math.round((i.reserved / i.cap) * 100));
+    return `<div style="margin-bottom:16px"><div style="display:flex;justify-content:space-between;gap:10px"><b>${DS.esc(i.name)}${i.unit ? ` <span class="small">· ${DS.esc(i.unit)}</span>` : ''}</b><span class="small">${DS.esc(DS.t('reserved', { r: DS.num(i.reserved), c: DS.num(i.cap) }))}</span></div><div class="meter"><i style="width:${pct}%"></i></div></div>`;
+  }).join('');
+  const orders = occ.orders.length ? occ.orders.map((o) => `
+    <div class="orow">
+      <div><div class="who">${DS.esc(o.name || '—')}</div>
+        <div class="small">${o.lines.map((l) => `${DS.esc(l.name)} × ${DS.num(l.qty)}`).join(' · ')}</div>
+        <div class="tiny">${DS.esc(DS.t(o.mode === 'door' ? 'door' : 'pickup', { city: city(o.city) }))} · ${DS.esc(DS.money(o.goods))}</div></div>
+      <div style="text-align:end">
+        <span class="flag ${o.status === 'confirmed' ? 'green' : ''}" style="margin:0 0 8px">${DS.t(o.status === 'confirmed' ? 'confirmed' : 'pending')}</span>
+        <label class="switch"><input type="checkbox" data-paid="${o.id}" ${o.paid ? 'checked' : ''} ${o.status !== 'confirmed' ? 'disabled' : ''}>${DS.t('paid')}</label>
+      </div>
+    </div>`).join('') : `<p class="small" style="margin:0">${DS.t('none')}</p>`;
+
+  view.innerHTML = `
+    <p class="eyebrow">${DS.esc(DS.t('eyebrow', { name: M.name }))}${M.test ? ' · ' + DS.t('test') : ''}</p>
+    <div class="seg" role="group" style="margin:6px 0 26px">${seg}</div>
+    <div class="figure">${DS.esc(DS.money(occ.confirmed))}</div>
+    <p class="lede" style="margin-bottom:6px">${DS.esc(DS.t('confirmedFor', { occ: DS.pick(occ) }))}</p>
+    <p class="small">${DS.esc(DS.t('paidLine', { m: DS.money(occ.paid), n: DS.num(occ.orders.length) }))} · ${DS.esc(occ.open ? DS.t('closes', { c: DS.date(occ.closes), s: DS.date(occ.ships) }) : DS.t('closedOcc'))}</p>
+    ${!M.open ? `<p class="flag grey">${DS.t('closedNote')}</p>` : ''}
+    <h2 style="margin-top:38px">${DS.t('makeH')}</h2>
+    <div class="panel">${meters}</div>
+    <h2 style="margin-top:38px">${DS.t('ordersH')}</h2>
+    <div class="panel">${orders}</div>
+    <h2 style="margin-top:38px">${DS.t('manageH')}</h2>
+    <div class="panel">
+      <div class="orow"><a class="link" href="/join?e=${encodeURIComponent(e)}">${DS.t('edit')}</a><span></span></div>
+      <div class="orow"><a class="link" href="/card?k=${encodeURIComponent(M.k)}">${DS.t('print')}</a><span></span></div>
+      <div class="orow"><a class="link" href="/s?k=${encodeURIComponent(M.k)}&src=test" target="_blank" rel="noopener">${DS.t('preview')}</a><span></span></div>
+      <div class="orow"><button class="link" id="toggle">${DS.t(M.open ? 'close' : 'reopen')}</button><span></span></div>
+      <div class="orow"><button class="link warn" id="del">${DS.t('del')}</button><span></span></div>
+    </div>`;
+
+  view.querySelectorAll('[data-occ]').forEach((b) => b.addEventListener('click', () => { occId = b.dataset.occ; render(); }));
+  view.querySelectorAll('[data-paid]').forEach((c) => c.addEventListener('change', () => post({ action: 'paid', order: c.dataset.paid, occasion: occId, paid: c.checked })));
+  document.getElementById('toggle').addEventListener('click', () => post({ action: M.open ? 'close' : 'reopen' }));
+  document.getElementById('del').addEventListener('click', async () => {
+    if (!confirm(DS.t('sureDel'))) return;
+    await DS.api('/api/maker?e=' + encodeURIComponent(e), { action: 'delete' });
+    view.innerHTML = `<h1>${DS.t('deleted')}</h1>`;
+  });
+}
+
+async function post(body) {
+  const r = await DS.api('/api/maker?e=' + encodeURIComponent(e), body);
+  if (r.ok) { M = r.data; render(); }
+}
+
+document.addEventListener('lang', () => M && render());
+(async function () {
+  DS.bar();
+  DS.initLang();
+  const r = e ? await DS.api('/api/maker?e=' + encodeURIComponent(e)) : { ok: false };
+  if (!r.ok) { view.innerHTML = `<h1>${DS.t('notFound')}</h1>`; return; }
+  M = r.data;
+  occId = (M.occasions.find((o) => o.open) || M.occasions[0]).id;
+  render();
+  DS.show(view);
+})();
+</script>
+</body>
+</html>

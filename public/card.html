@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Stall card · Dhafra Share</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main class="narrow">
+  <section class="stage" style="padding-bottom:60px">
+    <div class="stallcard" id="card">
+      <p class="eyebrow" id="who"></p>
+      <h2 data-t="cardH">Reserve your share of my next batch.</h2>
+      <p class="small" data-t="cardP">For Ramadan, Eid and National Day. Delivered to your city.</p>
+      <div class="qr" id="qr"></div>
+      <p class="small" style="margin:0"><b data-t="scan">Scan with your phone camera</b></p>
+      <p class="tiny" style="margin-top:14px" data-t="foot">Pay nothing today. You confirm before each occasion.</p>
+    </div>
+    <p style="text-align:center;margin-top:26px" class="noprint"><button class="btn" onclick="print()" data-t="printBtn">Print</button></p>
+  </section>
+</main>
+<script src="/ui.js"></script>
+<script>
+DS.add({
+  cardH: { en: 'Reserve your share of my next batch.', ar: 'احجز حصتك من إنتاجي القادم.' },
+  cardP: { en: 'For Ramadan, Eid and National Day. Delivered to your city.', ar: 'لرمضان والعيد واليوم الوطني. يصلك إلى مدينتك.' },
+  scan: { en: 'Scan with your phone camera', ar: 'امسح الرمز بكاميرا هاتفك' },
+  foot: { en: 'Pay nothing today. You confirm before each occasion.', ar: 'لا تدفع شيئاً اليوم. تؤكد قبل كل مناسبة.' },
+  printBtn: { en: 'Print', ar: 'اطبع' },
+});
+(async function () {
+  DS.bar();
+  DS.initLang();
+  const k = DS.qs('k');
+  const r = k ? await DS.api('/api/store?k=' + encodeURIComponent(k)) : { ok: false };
+  if (!r.ok) { document.getElementById('card').innerHTML = `<h2>${DS.t('notFound')}</h2>`; return; }
+  const who = () => { document.getElementById('who').textContent = r.data.unclaimed ? r.data.code : [r.data.name, r.data.town].filter(Boolean).join(' · '); };
+  who(); document.addEventListener('lang', who);
+  document.getElementById('qr').innerHTML = await (await fetch('/api/qr?k=' + encodeURIComponent(k))).text();
+})();
+</script>
+</body>
+</html>

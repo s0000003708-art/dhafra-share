@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dhafra Share</title>
+<meta name="description" content="Turn a Liwa Festival visit into standing orders for Al Dhafra makers, all year.">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main>
+  <section class="hero wrap enter">
+    <p class="eyebrow" data-t="ey">Tatweer Hackathon · Al Dhafra</p>
+    <h1 class="h1" data-t="h">A festival visit that keeps paying all year.</h1>
+    <p class="lede" data-t="lede">Visitors reserve a share of a maker’s next batch for the occasions they already buy for. She sees every order, paid, before she starts.</p>
+    <div class="ctas">
+      <a class="btn" id="tryVisitor" data-t="tryV">Try it as a visitor</a>
+      <a class="btn line" href="/count" data-t="seeCount">See the live count</a>
+    </div>
+  </section>
+
+  <section class="band wrap">
+    <p class="eyebrow" data-t="probEy">The problem</p>
+    <h2 data-t="probH">Hundreds of thousands come to Liwa. The value leaves with them.</h2>
+    <p class="lede" data-t="probP">A visitor tastes a maker’s dates and trusts her. Then the festival ends. Ordering again from 300 km away means a parcel at about AED 37, twice a week, arranged one message at a time. Every repeat order is a chore, and the maker cannot plan ahead.</p>
+  </section>
+
+  <section class="band wrap">
+    <p class="eyebrow" data-t="howEy">How it works</p>
+    <h2 data-t="howH">Three people, one simple loop.</h2>
+    <div class="three" style="margin-top:28px">
+      <div class="panel"><div class="icon-chip" id="i1"></div><h3 data-t="vH">The visitor</h3><p class="small" data-t="vP">Scans the card on her table, picks exactly what they want and for which occasions. Pays nothing today. Before each occasion: confirm, change or skip.</p></div>
+      <div class="panel"><div class="icon-chip" id="i2"></div><h3 data-t="mH">The maker</h3><p class="small" data-t="mP">Sets her goods, her prices and the most she can make. Sees confirmed orders before she starts. Gets paid directly, through her own link.</p></div>
+      <div class="panel"><div class="icon-chip" id="i3"></div><h3 data-t="oH">The local operator</h3><p class="small" data-t="oP">Collects every maker’s boxes on one day, packs them, and sends one shipment to the cities. Earns a small handling fee per box.</p></div>
+    </div>
+  </section>
+
+  <section class="band wrap">
+    <p class="eyebrow" data-t="moneyEy">Where every dirham goes</p>
+    <h2 data-t="moneyH">One family’s Eid box.</h2>
+    <div class="panel" style="max-width:560px;margin-top:24px">
+      <ul class="lines">
+        <li><span data-t="l1">Khalas dates, 1 kg · to the maker</span><span>AED 60</span></li>
+        <li><span data-t="l2">Bukhoor jar · to the maker</span><span>AED 45</span></li>
+        <li><span class="sub" data-t="l3">Delivery share, one pooled shipment · estimate</span><span class="sub">AED 12</span></li>
+        <li><span class="sub" data-t="l4">Packing and handling · to the operator · estimate</span><span class="sub">AED 8</span></li>
+        <li class="total"><span data-t="l5">The family pays</span><span>AED 125</span></li>
+      </ul>
+    </div>
+    <p class="small" style="max-width:560px" data-t="moneyP">Illustration only. Real prices are set by each maker. Fees are pilot estimates until a courier quote is in. The app never holds money.</p>
+  </section>
+
+  <section class="band wrap">
+    <p class="eyebrow" data-t="newEy">What is new</p>
+    <h2 data-t="newH">Shops sell to people who go looking. This signs people up at the moment they meet the maker.</h2>
+    <p class="lede" data-t="newP">We found no subscription for dates, bukhoor or heritage goods anywhere in the UAE or the Gulf. Existing channels sell one item at a time. Here the maker knows her next order, and its delivery cost, before she starts.</p>
+    <div class="ctas" style="display:flex;gap:12px;flex-wrap:wrap">
+      <a class="btn line" href="/join" data-t="joinBtn">Set up a maker list</a>
+    </div>
+  </section>
+
+  <footer class="wrap"><span data-t="foot">Dhafra Share · a working core for the Tatweer Hackathon, Track 2 Community. Test makers are marked “Test”.</span></footer>
+</main>
+<script src="/ui.js"></script>
+<script>
+DS.add({
+  ey: { en: 'Tatweer Hackathon · Al Dhafra', ar: 'هاكاثون تطوير · الظفرة' },
+  h: { en: 'A festival visit that keeps paying all year.', ar: 'زيارة مهرجان تبقى تثمر طوال العام.' },
+  lede: { en: 'Visitors reserve a share of a maker’s next batch for the occasions they already buy for. She sees every order, paid, before she starts.', ar: 'يحجز الزوار حصتهم من إنتاج الصانعة القادم للمناسبات التي يشترون لها عادة. وترى كل طلب مدفوعاً قبل أن تبدأ.' },
+  tryV: { en: 'Try it as a visitor', ar: 'جرّبها كزائر' },
+  seeCount: { en: 'See the live count', ar: 'شاهد العدّاد المباشر' },
+  probEy: { en: 'The problem', ar: 'المشكلة' },
+  probH: { en: 'Hundreds of thousands come to Liwa. The value leaves with them.', ar: 'مئات الآلاف يزورون ليوا، والقيمة ترحل معهم.' },
+  probP: { en: 'A visitor tastes a maker’s dates and trusts her. Then the festival ends. Ordering again from 300 km away means a parcel at about AED 37, twice a week, arranged one message at a time. Every repeat order is a chore, and the maker cannot plan ahead.', ar: 'يتذوق الزائر تمر الصانعة ويثق بها، ثم ينتهي المهرجان. الطلب من جديد من مسافة ٣٠٠ كم يعني طرداً بنحو ٣٧ درهماً، مرتين في الأسبوع، يُرتب برسالة تلو الأخرى. كل طلب متكرر يصبح عناءً، ولا تستطيع الصانعة التخطيط مسبقاً.' },
+  howEy: { en: 'How it works', ar: 'كيف تعمل' },
+  howH: { en: 'Three people, one simple loop.', ar: 'ثلاثة أشخاص، دورة واحدة بسيطة.' },
+  vH: { en: 'The visitor', ar: 'الزائر' },
+  vP: { en: 'Scans the card on her table, picks exactly what they want and for which occasions. Pays nothing today. Before each occasion: confirm, change or skip.', ar: 'يمسح البطاقة على طاولتها، ويختار ما يريده بالضبط ولأي مناسبة. لا يدفع شيئاً اليوم. وقبل كل مناسبة: يؤكد أو يعدّل أو يتخطى.' },
+  mH: { en: 'The maker', ar: 'الصانعة' },
+  mP: { en: 'Sets her goods, her prices and the most she can make. Sees confirmed orders before she starts. Gets paid directly, through her own link.', ar: 'تحدد منتجاتها وأسعارها وأقصى ما تستطيع صنعه. ترى الطلبات المؤكدة قبل أن تبدأ. وتستلم أموالها مباشرة عبر رابطها.' },
+  oH: { en: 'The local operator', ar: 'المشغّل المحلي' },
+  oP: { en: 'Collects every maker’s boxes on one day, packs them, and sends one shipment to the cities. Earns a small handling fee per box.', ar: 'يجمع صناديق كل الصانعات في يوم واحد، ويغلفها، ويرسل شحنة واحدة إلى المدن. ويحصل على رسوم تجهيز صغيرة عن كل صندوق.' },
+  moneyEy: { en: 'Where every dirham goes', ar: 'أين يذهب كل درهم' },
+  moneyH: { en: 'One family’s Eid box.', ar: 'صندوق عيد لعائلة واحدة.' },
+  l1: { en: 'Khalas dates, 1 kg · to the maker', ar: 'تمر خلاص، ١ كغ · للصانعة' },
+  l2: { en: 'Bukhoor jar · to the maker', ar: 'علبة بخور · للصانعة' },
+  l3: { en: 'Delivery share, one pooled shipment · estimate', ar: 'حصة التوصيل، شحنة مشتركة · تقديري' },
+  l4: { en: 'Packing and handling · to the operator · estimate', ar: 'التغليف والتجهيز · للمشغّل · تقديري' },
+  l5: { en: 'The family pays', ar: 'تدفع العائلة' },
+  moneyP: { en: 'Illustration only. Real prices are set by each maker. Fees are pilot estimates until a courier quote is in. The app never holds money.', ar: 'للتوضيح فقط. الأسعار الحقيقية تحددها كل صانعة. الرسوم تقديرية حتى يصل عرض سعر من شركة الشحن. التطبيق لا يحتفظ بالمال أبداً.' },
+  newEy: { en: 'What is new', ar: 'ما الجديد' },
+  newH: { en: 'Shops sell to people who go looking. This signs people up at the moment they meet the maker.', ar: 'المتاجر تبيع لمن يبحث. هذه تسجّل الناس لحظة لقائهم بالصانعة.' },
+  newP: { en: 'We found no subscription for dates, bukhoor or heritage goods anywhere in the UAE or the Gulf. Existing channels sell one item at a time. Here the maker knows her next order, and its delivery cost, before she starts.', ar: 'لم نجد اشتراكاً للتمور أو البخور أو المنتجات التراثية في الإمارات أو الخليج. القنوات الحالية تبيع قطعة واحدة في كل مرة. هنا تعرف الصانعة طلبها القادم وتكلفة توصيله قبل أن تبدأ.' },
+  joinBtn: { en: 'Set up a maker list', ar: 'أنشئ قائمة صانعة' },
+  foot: { en: 'Dhafra Share · a working core for the Tatweer Hackathon, Track 2 Community. Test makers are marked “Test”.', ar: 'حصة الظفرة · نواة عاملة لهاكاثون تطوير، المسار الثاني: المجتمع. صانعات التجربة معلّمات بكلمة «تجربة».' },
+});
+DS.bar(); DS.initLang();
+document.getElementById('i1').innerHTML = DS.ICON.visitor;
+document.getElementById('i2').innerHTML = DS.ICON.maker;
+document.getElementById('i3').innerHTML = DS.ICON.box;
+DS.api('/api/demo').then((r) => { const a = document.getElementById('tryVisitor'); if (r.ok && r.data.k) a.href = '/s?k=' + encodeURIComponent(r.data.k) + '&src=test'; else a.classList.add('hidden'); });
+</script>
+</body>
+</html>
