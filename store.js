@@ -19,7 +19,8 @@ async function load(doc) {
     const r = await blob().get(doc + '.json', { access: 'private', useCache: false });
     if (!r) return Object.defineProperty(base, '_etag', { value: null });
     const data = JSON.parse(await new Response(r.stream).text());
-    return Object.defineProperty(Object.assign(base, data), '_etag', { value: r.blob.etag });
+    // a compressed read reports a weak ETag (W/"..."); the write check needs the strong form
+    return Object.defineProperty(Object.assign(base, data), '_etag', { value: String(r.blob.etag || '').replace(/^W\//, '') || null });
   }
   try { return Object.assign(base, JSON.parse(fs.readFileSync(path.join(DIR, doc + '.json'), 'utf8'))); } catch { return base; }
 }
