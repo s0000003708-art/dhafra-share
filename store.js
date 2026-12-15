@@ -1,48 +1,70 @@
-// The whole store is one JSON document.
-// Locally it is a file (data/db.json). When hosted, it is one private Vercel Blob,
-// written only if nobody else changed it since it was read (ETag check), so two
-// writers can never silently overwrite each other. Nothing else touches storage.
+// Storage. Two JSON documents ("db" for records, "stats" for anonymous view counts) and product photos.
+// Locally: files under data/. Hosted: private Vercel Blob objects, written only if nobody changed
+// them since they were read (ETag check). tx() retries a change a few times on a clash, so two
+// people saving at the same moment never overwrite each other.
 const fs = require('fs');
 const path = require('path');
 
-const FILE = process.env.DATA_FILE || path.join(__dirname, 'data', 'db.json');
-const HOSTED = !!process.env.BLOB_READ_WRITE_TOKEN && !process.env.DATA_FILE;
-const KEY = 'db.json';
-const empty = () => ({ makers: [], orders: [] });
-const shape = (db) => ({ makers: db.makers || [], orders: db.orders || [] });
+const DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
+const HOSTED = !!process.env.BLOB_READ_WRITE_TOKEN && !process.env.DATA_DIR;
+const SHAPES = {
+  db: () => ({ makers: [], products: [], orders: [], threads: [], follows: [], reviews: [], seq: {} }),
+  stats: () => ({ days: {} }),
+};
+const blob = () => require('@vercel/blob');
 
-async function load() {
+async function load(doc) {
+  const base = SHAPES[doc]();
   if (HOSTED) {
-    const { get } = require('@vercel/blob');
-    const r = await get(KEY, { access: 'private', useCache: false });
-    if (!r) return Object.defineProperty(empty(), '_etag', { value: null });
-    const text = await new Response(r.stream).text();
-    return Object.defineProperty(shape(JSON.parse(text)), '_etag', { value: r.blob.etag });
+    const r = await blob().get(doc + '.json', { access: 'private', useCache: false });
+    if (!r) return Object.defineProperty(base, '_etag', { value: null });
+    const data = JSON.parse(await new Response(r.stream).text());
+    return Object.defineProperty(Object.assign(base, data), '_etag', { value: r.blob.etag });
   }
-  try {
-    return shape(JSON.parse(fs.readFileSync(FILE, 'utf8')));
-  } catch {
-    return empty();
-  }
+  try { return Object.assign(base, JSON.parse(fs.readFileSync(path.join(DIR, doc + '.json'), 'utf8'))); } catch { return base; }
 }
 
-async function save(db) {
+async function save(doc, data) {
   if (HOSTED) {
-    const { put } = require('@vercel/blob');
     try {
-      await put(KEY, JSON.stringify(db), {
+      await blob().put(doc + '.json', JSON.stringify(data), {
         access: 'private', addRandomSuffix: false, contentType: 'application/json',
-        ...(db._etag ? { ifMatch: db._etag } : { allowOverwrite: false }),
+        ...(data._etag ? { ifMatch: data._etag } : { allowOverwrite: false }),
       });
-    } catch (e) {
-      const err = new Error('conflict'); err.code = 'conflict'; err.cause = e; throw err;
-    }
+    } catch (e) { const err = new Error('conflict'); err.code = 'conflict'; err.cause = e; throw err; }
     return;
   }
-  fs.mkdirSync(path.dirname(FILE), { recursive: true });
-  const tmp = FILE + '.tmp';
-  fs.writeFileSync(tmp, JSON.stringify(db, null, 1));
-  fs.renameSync(tmp, FILE); // write then swap, so a crash never leaves half a file
+  fs.mkdirSync(DIR, { recursive: true });
+  const file = path.join(DIR, doc + '.json');
+  fs.writeFileSync(file + '.tmp', JSON.stringify(data, null, 1));
+  fs.renameSync(file + '.tmp', file);
 }
 
-module.exports = { load, save, FILE, HOSTED };
+// Load, change, save; on a clash, start again from fresh data. fn returns the reply value.
+async function tx(doc, fn, tries = 4) {
+  for (let i = 0; ; i++) {
+    const data = await load(doc);
+    const out = await fn(data);
+    if (out && out.noSave) return out.value;
+    try { await save(doc, data); return out; } catch (e) {
+      if (e.code !== 'conflict' || i >= tries - 1) throw e;
+      await new Promise((r) => setTimeout(r, 60 + Math.random() * 140));
+    }
+  }
+}
+
+async function putImage(id, buf) {
+  if (HOSTED) { await blob().put('img/' + id + '.jpg', buf, { access: 'private', addRandomSuffix: false, contentType: 'image/jpeg' }); return; }
+  fs.mkdirSync(path.join(DIR, 'img'), { recursive: true });
+  fs.writeFileSync(path.join(DIR, 'img', id + '.jpg'), buf);
+}
+
+async function getImage(id) {
+  if (HOSTED) {
+    const r = await blob().get('img/' + id + '.jpg', { access: 'private' });
+    return r ? Buffer.from(await new Response(r.stream).arrayBuffer()) : null;
+  }
+  try { return fs.readFileSync(path.join(DIR, 'img', id + '.jpg')); } catch { return null; }
+}
+
+module.exports = { load, save, tx, putImage, getImage, HOSTED, DIR };

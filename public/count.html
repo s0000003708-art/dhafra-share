@@ -2,67 +2,206 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The count · Dhafra Share</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Dhafra Share · The live count</title>
 <link rel="stylesheet" href="/style.css">
+<style>
+  .hero { text-align: center; padding-block: 64px 18px; }
+  .hero .lede { margin: 16px auto 0; }
+  .updated { display: inline-flex; align-items: center; gap: 8px; margin-top: 18px; }
+  .lead { text-align: center; padding-block: 26px 8px; }
+  .lead .figure { margin: 0; }
+  .lead .split-line { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+  .figs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .fig { background: var(--surface); border-radius: var(--r-l); box-shadow: var(--shadow-1); padding: 24px 24px 22px; }
+  .fig .v { font-size: clamp(34px, 4.4vw, 48px); font-weight: 700; letter-spacing: -.035em; line-height: 1.05; font-variant-numeric: tabular-nums; }
+  html[lang="ar"] .fig .v { letter-spacing: 0; }
+  .fig .k { font-size: 15px; color: var(--ink-2); margin-top: 6px; font-weight: 550; }
+  .fig.money { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .fig.money .k { color: var(--muted); font-weight: 500; }
+  .occs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .occs .card { padding: 20px; }
+  .occs b { display: block; font-size: 17px; }
+  .occs .nums { display: flex; gap: 18px; margin: 12px 0 10px; font-variant-numeric: tabular-nums; }
+  .occs .nums span { display: block; font-size: 26px; font-weight: 700; letter-spacing: -.02em; line-height: 1.1; }
+  .occs .nums small { font-size: 13px; color: var(--muted); }
+  .test { background: transparent; border: 1px dashed var(--line-2); border-radius: var(--r-l); padding: 22px; color: var(--muted); }
+  .test h3 { color: var(--ink-2); display: flex; gap: 8px; align-items: center; }
+  .test dl { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px 14px; margin: 14px 0 0; }
+  .test dt { font-size: 12.5px; }
+  .test dd { margin: 2px 0 0; font-size: 18px; font-weight: 650; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+  .how { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 40px; }
+  .how li { padding: 14px 0; border-bottom: 1px solid var(--line); font-size: 15px; color: var(--ink-2); }
+  .how b { display: block; color: var(--ink); font-size: 15.5px; margin-bottom: 2px; }
+  .zero { text-align: center; padding: 30px 22px 10px; }
+  .zero .mk { width: 64px; height: 64px; margin: 0 auto 18px; color: var(--palm); }
+  .zero .lede { margin-inline: auto; }
+  @media (max-width: 900px) { .figs { grid-template-columns: 1fr 1fr; } .occs { grid-template-columns: repeat(2, 1fr); } .test dl { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 560px) {
+    .hero { padding-top: 44px; }
+    .figs { grid-template-columns: 1fr 1fr; }
+    .fig { padding: 18px; }
+    .fig.money { grid-template-columns: 1fr; gap: 18px; }
+    .occs { grid-template-columns: 1fr 1fr; }
+    .how { grid-template-columns: 1fr; }
+    .test dl { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
 </head>
 <body>
-<main class="wrap">
-  <section class="stage" id="view"><p class="small">…</p></section>
+<main>
+  <section class="hero wrap">
+    <p class="eyebrow" data-t="ey">The live count</p>
+    <h1 class="display" data-t="h">What the pilot has done so far.</h1>
+    <p class="lede" data-t="lede">Counted straight from the orders in the app. No names, no phone numbers, nothing estimated.</p>
+    <span class="pill updated" id="updated"></span>
+  </section>
+  <div id="body"></div>
 </main>
 <script src="/ui.js"></script>
 <script src="/motion.js"></script>
 <script>
 DS.add({
-  eyebrow: { en: 'The count, live', ar: 'العدّاد المباشر' },
-  headline: { en: 'committed to Al Dhafra makers by people who met them.', ar: 'التزم بها زوار التقوا بصانعات الظفرة.' },
-  paidNote: { en: '{m} of it marked paid by the makers themselves.', ar: 'منها {m} سجّلتها الصانعات كمدفوعة.' },
-  makers: { en: 'makers with an open list', ar: 'صانعات بقوائم مفتوحة' },
-  orders: { en: 'standing orders', ar: 'طلبات دائمة' },
-  towns: { en: 'towns', ar: 'مدن' },
-  byH: { en: 'By occasion', ar: 'حسب المناسبة' },
-  reserved: { en: '{n} boxes reserved', ar: '{n} صناديق محجوزة' },
-  confirmed: { en: '{n} confirmed · {m}', ar: '{n} مؤكدة · {m}' },
-  paid: { en: '{n} paid · {m}', ar: '{n} مدفوعة · {m}' },
-  howH: { en: 'How these numbers are kept honest', ar: 'كيف نحافظ على دقة الأرقام' },
-  how1: { en: 'Only makers we met at their stall count here. Self-registered lists and test cards are counted apart below.', ar: 'تُحسب هنا فقط الصانعات اللواتي التقينا بهن في أكشاكهن. القوائم المسجلة ذاتياً وبطاقات التجربة تُحسب منفصلة أدناه.' },
-  how2: { en: 'Dirhams count only when a customer confirms a box. "Paid" counts only when the maker marks it. The app never handles money.', ar: 'تُحسب الدراهم فقط عند تأكيد الزبون للصندوق، و«مدفوع» فقط عندما تسجله الصانعة. التطبيق لا يتعامل مع المال.' },
-  how3: { en: 'No customer names, numbers or single orders are shown.', ar: 'لا تظهر أسماء الزبائن أو أرقامهم أو أي طلب منفرد.' },
-  apart: { en: 'Counted apart: {a} self-registered makers ({am} confirmed) · {b} test makers ({bm} confirmed)', ar: 'تُحسب منفصلة: {a} صانعات مسجلات ذاتياً ({am} مؤكد) · {b} صانعات تجربة ({bm} مؤكد)' },
-  updated: { en: 'Updated {t}', ar: 'آخر تحديث {t}' },
+  ey: { en: 'The live count', ar: 'العدّاد المباشر' },
+  h: { en: 'What the pilot has done so far.', ar: 'ما أنجزته التجربة حتى الآن.' },
+  lede: { en: 'Counted straight from the orders in the app. No names, no phone numbers, nothing estimated.', ar: 'محسوب مباشرة من الطلبات في التطبيق. بلا أسماء ولا أرقام هواتف ولا تقديرات.' },
+  updated: { en: 'Updated {d}', ar: 'آخر تحديث {d}' },
+  makersK: { en: 'makers selling here', ar: 'صانعات يبعن هنا' },
+  metN: { en: '{n} met at their stall', ar: 'قابلناهن في أكشاكهن: {n}' },
+  selfN: { en: '{n} joined online', ar: 'انضممن عبر الإنترنت: {n}' },
+  towns: { en: 'towns they make in', ar: 'بلدات يصنعن فيها' },
+  townsMin: { en: 'towns they make in, at least', ar: 'بلدات يصنعن فيها، على الأقل' },
+  products: { en: 'products listed', ar: 'منتجات معروضة' },
+  orders: { en: 'one-off orders', ar: 'طلبات فردية' },
+  standing: { en: 'standing orders', ar: 'طلبات دائمة' },
+  committed: { en: 'committed by buyers', ar: 'التزم بها المشترون' },
+  paidK: { en: 'paid to makers, directly', ar: 'دُفعت للصانعات مباشرة' },
+  occEy: { en: 'Occasions', ar: 'المناسبات' },
+  occH: { en: 'Reserved and confirmed.', ar: 'محجوز ومؤكَّد.' },
+  reserved: { en: 'reserved', ar: 'محجوز' },
+  confirmed: { en: 'confirmed', ar: 'مؤكَّد' },
+  testH: { en: 'Test samples', ar: 'نماذج تجريبية' },
+  testP: { en: 'Activity on makers marked Test. Shown for transparency and never added to the figures above.', ar: 'نشاط الصانعات المعلّمات «تجربة». يُعرض للشفافية ولا يُضاف أبداً إلى الأرقام أعلاه.' },
+  tMakers: { en: 'Makers', ar: 'صانعات' },
+  tProducts: { en: 'Products', ar: 'منتجات' },
+  tOrders: { en: 'One-off orders', ar: 'طلبات فردية' },
+  tStanding: { en: 'Standing orders', ar: 'طلبات دائمة' },
+  tCommitted: { en: 'Committed', ar: 'ملتزم به' },
+  tPaid: { en: 'Paid', ar: 'مدفوع' },
+  howEy: { en: 'How we count', ar: 'كيف نحسب' },
+  howH: { en: 'Every number, explained.', ar: 'كل رقم، مع شرحه.' },
+  hMakersB: { en: 'Makers', ar: 'الصانعات' },
+  hMakers: { en: 'Shops that are set up and not deleted. “Met at their stall” means our team met her in person and marked her verified. Makers marked Test are left out.', ar: 'المتاجر المجهّزة وغير المحذوفة. «التقينا بها في كشكها» تعني أن فريقنا قابلها شخصياً ووثّقها. الصانعات المعلّمات «تجربة» مستبعدات.' },
+  hTownsB: { en: 'Towns', ar: 'البلدات' },
+  hTowns: { en: 'Different towns the makers wrote on their profile.', ar: 'البلدات المختلفة التي كتبتها الصانعات في ملفاتهن.' },
+  hProductsB: { en: 'Products listed', ar: 'المنتجات المعروضة' },
+  hProducts: { en: 'Products a maker has switched on for sale right now.', ar: 'المنتجات التي فعّلتها الصانعة للبيع الآن.' },
+  hOrdersB: { en: 'One-off orders', ar: 'الطلبات الفردية' },
+  hOrders: { en: 'Every order placed, minus the ones cancelled or declined.', ar: 'كل الطلبات المقدَّمة، ما عدا الملغاة أو المرفوضة.' },
+  hStandingB: { en: 'Standing orders', ar: 'الطلبات الدائمة' },
+  hStanding: { en: 'Reservations for one or more occasions that the buyer has not cancelled.', ar: 'حجوزات لمناسبة أو أكثر لم يلغها المشتري.' },
+  hCommittedB: { en: 'Committed', ar: 'الملتزم به' },
+  hCommitted: { en: 'The value of goods in one-off orders the maker accepted, plus occasion boxes the buyer confirmed. Delivery and handling fees are not included.', ar: 'قيمة البضائع في الطلبات الفردية التي قبلتها الصانعة، مع صناديق المناسبات التي أكدها المشتري. لا تشمل رسوم التوصيل والمناولة.' },
+  hPaidB: { en: 'Paid to makers', ar: 'المدفوع للصانعات' },
+  hPaid: { en: 'Goods the maker marked as paid. Buyers pay her directly; the app never holds the money.', ar: 'البضائع التي سجّلت الصانعة أنها دُفعت. يدفع المشترون لها مباشرة، والتطبيق لا يحتفظ بالمال.' },
+  hOccB: { en: 'Reserved and confirmed', ar: 'المحجوز والمؤكَّد' },
+  hOcc: { en: 'Reserved counts standing orders that include the occasion and were not skipped. Confirmed counts those the buyer said yes to.', ar: 'المحجوز يعدّ الطلبات الدائمة التي تشمل المناسبة ولم يتخطَّها المشتري. المؤكَّد يعدّ ما وافق عليه المشتري.' },
+  zeroH: { en: 'The pilot starts with the first makers in Liwa.', ar: 'تبدأ التجربة مع أول الصانعات في ليوا.' },
+  zeroP: { en: 'Nothing has been counted yet. As makers set up their shops and buyers place orders, the figures will appear here on their own.', ar: 'لم يُحسب شيء بعد. عندما تجهّز الصانعات متاجرهن ويطلب المشترون، ستظهر الأرقام هنا تلقائياً.' },
+  zeroCta: { en: 'Sell here', ar: 'بيعي هنا' },
 });
-const view = document.getElementById('view');
-let C = null;
-function render() {
-  const g = C.checked;
-  const occ = C.occasions.map((o) => {
-    const r = g.byOccasion[o.id];
-    return `<div class="panel"><h3>${DS.esc(DS.pick(o))}</h3><p class="small" style="margin:0">${DS.esc(DS.t('reserved', { n: DS.num(r.reserved) }))}<br>${DS.esc(DS.t('confirmed', { n: DS.num(r.confirmed), m: DS.money(r.confirmedAed) }))}<br>${DS.esc(DS.t('paid', { n: DS.num(r.paid), m: DS.money(r.paidAed) }))}</p></div>`;
-  }).join('');
-  view.innerHTML = `
-    <p class="eyebrow">${DS.t('eyebrow')}</p>
-    <div class="figure" data-count="${g.confirmedAed}" data-fmt="money">${DS.esc(DS.money(g.confirmedAed))}</div>
-    <p class="lede" style="margin-bottom:6px">${DS.t('headline')}</p>
-    <p class="small">${DS.esc(DS.t('paidNote', { m: DS.money(g.paidAed) }))}</p>
-    <div class="stat-row" style="margin-top:36px">
-      <div class="panel"><b data-count="${g.makers}">${DS.num(g.makers)}</b><span class="small">${DS.t('makers')}</span></div>
-      <div class="panel"><b data-count="${g.standingOrders}">${DS.num(g.standingOrders)}</b><span class="small">${DS.t('orders')}</span></div>
-      <div class="panel"><b>${DS.num(g.towns.length)}</b><span class="small">${DS.t('towns')}</span></div>
-    </div>
-    <h2 style="margin-top:44px">${DS.t('byH')}</h2>
-    <div class="tiles two">${occ}</div>
-    <h2 style="margin-top:44px">${DS.t('howH')}</h2>
-    <ol class="steps"><li>${DS.t('how1')}</li><li>${DS.t('how2')}</li><li>${DS.t('how3')}</li></ol>
-    <p class="tiny">${DS.esc(DS.t('apart', { a: DS.num(C.notChecked.makers), am: DS.money(C.notChecked.confirmedAed), b: DS.num(C.test.makers), bm: DS.money(C.test.confirmedAed) }))}</p>
-    <p class="tiny">${DS.esc(DS.t('updated', { t: new Date(C.updated).toLocaleString(DS.lang() === 'ar' ? 'ar-AE' : 'en-GB') }))}</p>`;
+DS.nav(); DS.initLang(); DS.footer(); DSM.arrive();
+
+let D = null;
+const body = DS.$('#body');
+const SUM = ['makers', 'products', 'orders', 'standing', 'committed', 'paid'];
+
+// real figures = makers met in person + makers who joined online. Test is never added in.
+function realOf(d) {
+  if (d.real) return { ...d.real, townsExact: true };
+  const r = {};
+  SUM.forEach((k) => { r[k] = (d.verified[k] || 0) + (d.other[k] || 0); });
+  // towns cannot be added across groups (the same town can appear in both); show the larger as a floor
+  r.towns = Math.max(d.verified.towns || 0, d.other.towns || 0);
+  r.townsExact = !(d.verified.towns && d.other.towns);
+  r.byOccasion = {};
+  d.occasions.forEach((o) => {
+    const a = d.verified.byOccasion[o.id] || {}, b = d.other.byOccasion[o.id] || {};
+    r.byOccasion[o.id] = { reserved: (a.reserved || 0) + (b.reserved || 0), confirmed: (a.confirmed || 0) + (b.confirmed || 0) };
+  });
+  return r;
 }
-document.addEventListener('lang', () => C && render());
-(async function () {
-  DS.bar(); DS.initLang();
-  const r = await DS.api('/api/count');
-  if (!r.ok) { view.innerHTML = `<h1>${DS.t('wrong')}</h1>`; return; }
-  C = r.data; render(); DS.show(view);
-})();
+const n = (v, money) => `<span data-count="${Number(v) || 0}"${money ? ' data-fmt="money"' : ''}>${DS.esc(money ? DS.money(v) : DS.num(v))}</span>`;
+const isZero = (g) => !g || SUM.every((k) => !g[k]);
+
+function testBlock(t) {
+  if (isZero(t)) return '';
+  const items = [['tMakers', t.makers], ['tProducts', t.products], ['tOrders', t.orders], ['tStanding', t.standing], ['tCommitted', t.committed, 1], ['tPaid', t.paid, 1]];
+  return `<section class="section tight wrap" data-reveal><div class="test">
+    <h3><span class="pill">${DS.t('test')}</span>${DS.t('testH')}</h3><p class="small" style="margin:4px 0 0">${DS.t('testP')}</p>
+    <dl>${items.map(([k, v, m]) => `<div><dt>${DS.t(k)}</dt><dd>${DS.esc(m ? DS.money(v) : DS.num(v))}</dd></div>`).join('')}</dl>
+  </div></section>`;
+}
+
+function howBlock() {
+  const items = ['Makers', 'Towns', 'Products', 'Orders', 'Standing', 'Committed', 'Paid', 'Occ'];
+  return `<section class="section wrap" data-reveal>
+    <p class="eyebrow">${DS.t('howEy')}</p><h2>${DS.t('howH')}</h2>
+    <ul class="how" style="margin-top:18px">${items.map((k) => `<li><b>${DS.t('h' + k + 'B')}</b>${DS.t('h' + k)}</li>`).join('')}</ul>
+  </section>`;
+}
+
+function render() {
+  if (!D) return;
+  DS.$('#updated').textContent = DS.t('updated', { d: DS.date(new Date(D.updated).toISOString(), { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) });
+  const r = realOf(D);
+  if (isZero(r)) {
+    body.innerHTML = `<section class="section wrap"><div class="zero card pad-l" data-reveal>
+        <div class="mk">${DS.ICON.mark}</div><h2>${DS.t('zeroH')}</h2><p class="lede">${DS.t('zeroP')}</p>
+        <a class="btn" href="/join">${DS.t('zeroCta')}</a></div></section>
+      ${testBlock(D.test)}${howBlock()}`;
+    DSM.reveal(body);
+    return;
+  }
+  const occ = D.occasions.map((o) => {
+    const x = r.byOccasion[o.id] || { reserved: 0, confirmed: 0 };
+    const pct = x.reserved ? Math.round((x.confirmed / x.reserved) * 100) : 0;
+    return `<div class="card flat" data-reveal><b>${DS.esc(DS.pick(o))}</b><span class="small">${DS.esc(DS.date(o.ships, { month: 'long', year: 'numeric' }))}</span>
+      <div class="nums"><div><span>${DS.num(x.reserved)}</span><small>${DS.t('reserved')}</small></div><div><span>${DS.num(x.confirmed)}</span><small>${DS.t('confirmed')}</small></div></div>
+      <div class="meter"><i style="width:${pct}%"></i></div></div>`;
+  }).join('');
+  body.innerHTML = `
+    <section class="lead wrap" data-reveal>
+      <div class="figure">${n(r.makers)}</div>
+      <p class="h3" style="font-weight:550">${DS.t('makersK')}</p>
+      <div class="split-line"><span class="pill green">${DS.esc(DS.t('metN', { n: DS.num(D.verified.makers) }))}</span><span class="pill">${DS.esc(DS.t('selfN', { n: DS.num(D.other.makers) }))}</span></div>
+    </section>
+    <section class="section wrap">
+      <div class="figs">
+        <div class="fig" data-reveal><div class="v">${n(r.towns)}</div><div class="k">${DS.t(r.townsExact ? 'towns' : 'townsMin')}</div></div>
+        <div class="fig" data-reveal><div class="v">${n(r.products)}</div><div class="k">${DS.t('products')}</div></div>
+        <div class="fig" data-reveal><div class="v">${n(r.orders)}</div><div class="k">${DS.t('orders')}</div></div>
+        <div class="fig" data-reveal><div class="v">${n(r.standing)}</div><div class="k">${DS.t('standing')}</div></div>
+        <div class="fig money" data-reveal>
+          <div><div class="v">${n(r.committed, 1)}</div><div class="k">${DS.t('committed')}</div></div>
+          <div><div class="v">${n(r.paid, 1)}</div><div class="k">${DS.t('paidK')}</div></div>
+        </div>
+      </div>
+    </section>
+    <section class="section wrap"><p class="eyebrow">${DS.t('occEy')}</p><h2>${DS.t('occH')}</h2><div class="occs" style="margin-top:18px">${occ}</div></section>
+    ${testBlock(D.test)}${howBlock()}`;
+  DSM.reveal(body);
+  DSM.count(body);
+  DSM.bars(body);
+}
+
+body.innerHTML = `<section class="lead wrap"><div class="skel title" style="margin:0 auto;width:30%"></div></section><section class="section wrap">${'<div class="skel line"></div>'.repeat(3)}</section>`;
+DS.api('/api/count').then((res) => {
+  if (!res.ok) { body.innerHTML = `<div class="empty">${DS.t('wrong')}</div>`; return; }
+  D = res.data; render();
+});
+document.addEventListener('lang', render);
 </script>
 </body>
 </html>

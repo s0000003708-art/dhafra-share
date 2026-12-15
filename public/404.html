@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Dhafra Share · Page not found</title>
+<link rel="stylesheet" href="/style.css">
+<style>
+  .lost { text-align: center; padding-block: 96px 40px; }
+  .lost .mk { width: 64px; height: 64px; margin: 0 auto 22px; color: var(--palm); }
+  .lost .lede { margin-inline: auto; }
+  .lost .ctas { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 8px; }
+  @media (max-width: 560px) { .lost { padding-block-start: 64px; } }
+</style>
+</head>
+<body>
+<main>
+  <section class="lost narrow">
+    <div class="mk" id="mk"></div>
+    <p class="eyebrow" data-t="nfEy">Page not found</p>
+    <h1 data-t="nfH">This page is not here.</h1>
+    <p class="lede" data-t="nfP">The link may be old or mistyped. The makers and their goods are still a tap away.</p>
+    <div class="ctas">
+      <a class="btn lg" href="/#catalog" data-t="nfShop">Shop the catalog</a>
+      <a class="btn lg line" href="/about" data-t="howItWorks">How it works</a>
+    </div>
+  </section>
+</main>
+<script src="/ui.js"></script>
+<script src="/motion.js"></script>
+<script>
+DS.add({
+  nfEy: { en: 'Page not found', ar: 'الصفحة غير موجودة' },
+  nfH: { en: 'This page is not here.', ar: 'هذه الصفحة غير موجودة.' },
+  nfP: { en: 'The link may be old or mistyped. The makers and their goods are still a tap away.', ar: 'ربما الرابط قديم أو فيه خطأ. الصانعات ومنتجاتهن على بُعد لمسة.' },
+  nfShop: { en: 'Shop the catalog', ar: 'تسوّق الآن' },
+});
+DS.nav(); DS.initLang(); DS.footer(); DSM.arrive();
+DS.$('#mk').innerHTML = DS.ICON.mark;
+</script>
+</body>
+</html>

@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>My orders · Dhafra Share</title>
+<link rel="stylesheet" href="/style.css">
+<style>
+  .top { padding-top: 40px; }
+  .device { display: flex; gap: 12px; align-items: flex-start; margin: 6px 0 26px; }
+  .device #devIcon { flex: none; width: 20px; height: 20px; color: var(--palm); margin-top: 2px; }
+  .device #devIcon svg { width: 20px; height: 20px; }
+  .tabs { margin-bottom: 18px; }
+  .item { display: flex; gap: 14px; align-items: center; }
+  .item + .item { margin-top: 12px; }
+  .item a.n { color: var(--ink); font-weight: 650; }
+  .item .meta { font-size: 14px; color: var(--muted); margin-top: 2px; }
+  .item .side { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+  .item .unread { background: var(--palm); color: #fff; font-size: 12px; font-weight: 700; border-radius: 999px; padding: 2px 8px; font-variant-numeric: tabular-nums; }
+  .item.gone { opacity: .7; }
+  a.card.item { color: inherit; transition: box-shadow var(--d-slow) var(--ease-out); }
+  a.card.item:hover { text-decoration: none; box-shadow: var(--shadow-2); }
+  html[dir="rtl"] .item .side svg { transform: scaleX(-1); }
+  .row-acts { display: flex; gap: 16px; margin-top: 8px; }
+  @media (max-width: 560px) { .item { align-items: flex-start; } }
+  .empty h2 { color: var(--ink); }
+</style>
+</head>
+<body>
+<main>
+  <div class="narrow top">
+    <h1 data-t="h">My orders</h1>
+    <div class="device small"><span id="devIcon"></span><span data-t="device">These are saved on this device only. There is no account, so keep your order links somewhere safe.</span></div>
+    <div class="tabs" role="tablist" id="tabs"></div>
+    <div id="list" role="tabpanel"></div>
+  </div>
+</main>
+<script src="/ui.js"></script>
+<script src="/motion.js"></script>
+<script>
+DS.add({
+  h: { en: 'My orders', ar: 'طلباتي' },
+  device: { en: 'These are saved on this device only. There is no account, so keep your order links somewhere safe.', ar: 'هذه محفوظة على هذا الجهاز فقط. لا يوجد حساب، لذا احتفظ بروابط طلباتك في مكان آمن.' },
+  tOrders: { en: 'Orders', ar: 'الطلبات' },
+  tMsgs: { en: 'Messages', ar: 'الرسائل' },
+  orderN: { en: 'Order {id}', ar: 'طلب {id}' },
+  standingN: { en: 'Standing order {id}', ar: 'طلب دائم {id}' },
+  sNew: { en: 'Waiting for her to accept', ar: 'بانتظار قبولها' },
+  sAccepted: { en: 'Accepted', ar: 'تم القبول' },
+  sPaid: { en: 'Paid, being prepared', ar: 'مدفوع، قيد التجهيز' },
+  sSent: { en: 'On its way', ar: 'في الطريق' },
+  sReceived: { en: 'Received', ar: 'تم الاستلام' },
+  sDeclined: { en: 'Declined', ar: 'اعتذرت الصانعة' },
+  sCancelled: { en: 'Cancelled', ar: 'أُلغي' },
+  stNext: { en: '{o}: decide by {d}', ar: '{o}: قرّر قبل {d}' },
+  stConfirmed: { en: '{o}: confirmed', ar: '{o}: مؤكد' },
+  stSkipped: { en: '{o}: skipped', ar: '{o}: متخطّى' },
+  stDone: { en: 'No open occasions', ar: 'لا مناسبات مفتوحة' },
+  question: { en: 'Question', ar: 'سؤال' },
+  about: { en: 'About {p}', ar: 'بخصوص {p}' },
+  waitingReply: { en: 'Waiting for her reply', ar: 'بانتظار ردها' },
+  lastMsg: { en: 'Last message {t}', ar: 'آخر رسالة {t}' },
+  newN: { en: '{n} new', ar: '{n} جديدة' },
+  copy: { en: 'Copy link', ar: 'نسخ الرابط' },
+  copied: { en: 'Link copied', ar: 'تم نسخ الرابط' },
+  copyFail: { en: 'Could not copy. Open it and copy the address.', ar: 'تعذّر النسخ. افتحه وانسخ العنوان.' },
+  remove: { en: 'Remove from this device', ar: 'إزالة من هذا الجهاز' },
+  gone: { en: 'This link no longer works.', ar: 'هذا الرابط لم يعد يعمل.' },
+  offline: { en: 'Could not load the latest status.', ar: 'تعذّر تحميل آخر حالة.' },
+  emptyH: { en: 'Nothing here yet.', ar: 'لا شيء هنا بعد.' },
+  emptyOrders: { en: 'Orders you place on this device appear here, with their live status.', ar: 'تظهر هنا الطلبات التي ترسلها من هذا الجهاز، مع حالتها أولاً بأول.' },
+  emptyMsgs: { en: 'Questions you ask a maker from this device appear here.', ar: 'تظهر هنا الأسئلة التي ترسلها لصانعة من هذا الجهاز.' },
+  browse: { en: 'Browse the catalog', ar: 'تصفّح المنتجات' },
+});
+DS.nav(); DS.initLang(); DS.footer(); DSM.arrive();
+DS.$('#devIcon').innerHTML = DS.ICON.pin;
+
+const list = DS.$('#list'), tabs = DS.$('#tabs');
+let tab = 'orders', items = DS.mine.list().map((e) => ({ e, d: null, state: 'loading' }));
+const isMsg = (x) => x.e.type === 'thread';
+const linkOf = (e) => (e.type === 'thread' ? '/q?t=' : '/o?t=') + encodeURIComponent(e.t);
+const unreadOf = (x) => !x.d ? 0 : isMsg(x) ? x.d.unread || 0 : (x.d.thread && x.d.thread.unread) || 0;
+
+function statusLine(x) {
+  const d = x.d;
+  if (isMsg(x)) {
+    const theirs = d.msgs.some((m) => m.from === 'm');
+    const last = d.msgs.at(-1);
+    return [d.product ? DS.t('about', { p: d.product }) : DS.t('question'), theirs && last ? DS.t('lastMsg', { t: DS.ago(last.at) }) : DS.t('waitingReply')].join(' · ');
+  }
+  if (d.type === 'once') return DS.t('s' + d.status[0].toUpperCase() + d.status.slice(1));
+  if (d.cancelled) return DS.t('sCancelled');
+  const open = d.occasions.filter((o) => o.open);
+  const o = open.find((x2) => x2.status === 'pending') || open[0];
+  if (!o) return DS.t('stDone');
+  if (o.status === 'pending') return DS.t('stNext', { o: DS.pick(o), d: DS.date(o.closes) });
+  return DS.t(o.status === 'confirmed' ? 'stConfirmed' : 'stSkipped', { o: DS.pick(o) });
+}
+function row(x) {
+  const e = x.e;
+  const href = linkOf(e);
+  const title = isMsg(x) ? (x.d ? x.d.maker.name : e.maker) : (x.d ? x.d.maker.name : e.maker);
+  const sub = isMsg(x) ? '' : DS.t(e.type === 'standing' || (x.d && x.d.type === 'standing') ? 'standingN' : 'orderN', { id: (x.d && x.d.id) || e.id || '' });
+  let meta;
+  if (x.state === 'loading') meta = `<span class="skel line" style="display:block;width:60%;height:12px"></span>`;
+  else if (x.state === 'gone') meta = DS.esc(DS.t('gone'));
+  else if (x.state === 'error') meta = DS.esc(DS.t('offline'));
+  else meta = DS.esc(statusLine(x));
+  const n = unreadOf(x);
+  return `<div class="card item ${x.state === 'gone' ? 'gone' : ''}" data-tok="${DS.esc(e.t)}">
+    <span class="avatar sm">${DS.initial(title)}</span>
+    <div class="grow">
+      <a class="n" href="${href}">${DS.esc(title || '')}</a>${sub ? ` <span class="small">· ${DS.esc(sub)}</span>` : ''}
+      <div class="meta">${meta}</div>
+      <div class="row-acts small">${x.state === 'gone' ? `<button class="textbtn warn" type="button" data-rm>${DS.t('remove')}</button>` : `<button class="textbtn" type="button" data-copy>${DS.t('copy')}</button>`}</div>
+    </div>
+    <div class="side">${n ? `<span class="unread" aria-label="${DS.esc(DS.t('newN', { n: DS.num(n) }))}">${DS.esc(DS.t('newN', { n: DS.num(n) }))}</span>` : ''}${x.state === 'gone' ? '' : `<a class="btn sm line" href="${href}" aria-label="${DS.esc(title || '')}">${DS.ICON.next}</a>`}</div>
+  </div>`;
+}
+
+function renderTabs() {
+  const ordersN = items.filter((x) => !isMsg(x)).reduce((s, x) => s + unreadOf(x), 0);
+  const msgsN = items.filter(isMsg).reduce((s, x) => s + unreadOf(x), 0);
+  tabs.innerHTML = [['orders', 'tOrders', ordersN], ['msgs', 'tMsgs', msgsN]].map(([id, k, n]) => `<button type="button" role="tab" data-tab="${id}" aria-selected="${tab === id}">${DS.t(k)}${n ? `<span class="count">${DS.num(n)}</span>` : ''}</button>`).join('');
+  DS.$$('[data-tab]', tabs).forEach((b) => b.addEventListener('click', () => { if (tab === b.dataset.tab) return; tab = b.dataset.tab; renderTabs(); renderList(true); }));
+  DSM.tabInk(tabs);
+}
+function renderList(changed) {
+  const shown = items.filter((x) => (tab === 'msgs' ? isMsg(x) : !isMsg(x)));
+  list.innerHTML = shown.length ? shown.map(row).join('') : `<div class="empty">${tab === 'msgs' ? DS.ICON.chat : DS.ICON.bag}<h2>${DS.t('emptyH')}</h2><p>${DS.t(tab === 'msgs' ? 'emptyMsgs' : 'emptyOrders')}</p><p style="margin-top:20px"><a class="btn" href="/#catalog">${DS.t('browse')}</a></p></div>`;
+  if (changed) DSM.swap(list);
+  DS.$$('[data-copy]', list).forEach((b) => b.addEventListener('click', async () => {
+    const e = items.find((x) => x.e.t === b.closest('[data-tok]').dataset.tok).e;
+    const url = location.origin + linkOf(e);
+    try { await navigator.clipboard.writeText(url); DS.toast(DS.esc(DS.t('copied'))); }
+    catch { DS.toast(DS.esc(DS.t('copyFail'))); }
+  }));
+  DS.$$('[data-rm]', list).forEach((b) => b.addEventListener('click', () => {
+    const t = b.closest('[data-tok]').dataset.tok;
+    DS.LS.set('ds-mine', DS.mine.list().filter((x) => x.t !== t));
+    items = items.filter((x) => x.e.t !== t);
+    renderTabs(); renderList(true);
+  }));
+}
+const render = (changed) => { renderTabs(); renderList(changed); };
+
+// show messages first when the only things here are questions
+if (items.length && items.every(isMsg)) tab = 'msgs';
+render();
+items.forEach(async (x) => {
+  const r = await DS.api((isMsg(x) ? '/api/thread?t=' : '/api/order?t=') + encodeURIComponent(x.e.t));
+  x.state = r.ok ? 'ok' : r.status === 404 ? 'gone' : 'error';
+  x.d = r.ok ? r.data : null;
+  renderTabs(); renderList();
+});
+document.addEventListener('lang', () => render());
+</script>
+</body>
+</html>

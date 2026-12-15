@@ -4,152 +4,424 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>Your share · Dhafra Share</title>
+<meta name="referrer" content="no-referrer">
+<title>Your order · Dhafra Share</title>
 <link rel="stylesheet" href="/style.css">
+<style>
+  .top { padding-top: 40px; }
+  .sec { margin-top: 34px; }
+  .sec > h2 { font-size: 21px; margin-bottom: 12px; }
+  .maker { display: flex; align-items: center; gap: 14px; }
+  .maker a.n { color: var(--ink); font-weight: 650; }
+  @media (max-width: 560px) { .maker { flex-wrap: wrap; } .maker .btn { flex: 1 1 100%; min-height: 44px; } }
+  .timeline li.stop .dot { background: var(--warn); box-shadow: none; }
+  .timeline li.stop .dot svg { width: 11px; height: 11px; color: #fff; }
+  .timeline li.todo b { color: var(--faint); font-weight: 550; }
+  .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .fact .k { font-size: 13px; color: var(--muted); }
+  .fact .v { font-weight: 620; }
+  .occ-h { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  .occ-h .pills { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+  .acts { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+  .edit-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .edit-row:last-of-type { border-bottom: 0; }
+  .stars-in { display: flex; gap: 6px; margin: 8px 0 16px; }
+  .stars-in button { width: 44px; height: 44px; border: 0; background: var(--bg-2); border-radius: 12px; cursor: pointer; color: var(--line-2); display: grid; place-items: center; transition: color var(--d-fast), background var(--d-fast); }
+  .stars-in button svg { width: 24px; height: 24px; }
+  .stars-in button.on { color: var(--gold); background: var(--date-soft); }
+  .chat-card { padding-bottom: 18px; }
+  .chat-empty { color: var(--muted); font-size: 15px; text-align: center; padding: 18px 0 6px; }
+  .quiet { margin-top: 40px; text-align: center; }
+  .notice { display: flex; gap: 12px; align-items: flex-start; }
+  .notice svg { flex: none; width: 22px; height: 22px; color: var(--palm); margin-top: 2px; }
+  .composer .btn { flex: none; }
+  @media (max-width: 560px) { .facts { grid-template-columns: 1fr; } .acts .btn { flex: 1; } }
+  .empty h2 { color: var(--ink); }
+</style>
 </head>
 <body>
-<main class="narrow">
-  <section class="stage" id="view"><p class="small">…</p></section>
+<main>
+  <div class="narrow top" id="app"></div>
 </main>
 <script src="/ui.js"></script>
 <script src="/motion.js"></script>
 <script>
 DS.add({
-  eyebrow: { en: 'Your share with {maker}', ar: 'حصتك مع {maker}' },
-  nextH: { en: 'Next: {occ}', ar: 'القادم: {occ}' },
-  allDone: { en: 'Nothing waiting right now.', ar: 'لا شيء بانتظارك الآن.' },
-  arrives: { en: 'Arrives by {d} · decide by {c}', ar: 'يصل قبل {d} · قرر قبل {c}' },
-  pending: { en: 'Waiting for you', ar: 'بانتظار قرارك' },
-  confirmed: { en: 'Confirmed', ar: 'مؤكد' },
-  skipped: { en: 'Skipped', ar: 'تم التخطي' },
-  paidF: { en: 'Paid', ar: 'مدفوع' },
-  closedF: { en: 'Closed', ar: 'أُغلق' },
-  confirmBtn: { en: 'Confirm this box', ar: 'أكّد هذا الصندوق' },
-  changeBtn: { en: 'Change', ar: 'عدّل' },
-  skipBtn: { en: 'Skip this one', ar: 'تخطَّ هذه المرة' },
-  undoBtn: { en: 'Undo', ar: 'تراجع' },
-  saveBtn: { en: 'Save and confirm', ar: 'احفظ وأكّد' },
-  cancelChange: { en: 'Cancel', ar: 'إلغاء' },
-  payH: { en: 'Pay {maker} directly', ar: 'ادفع لـ{maker} مباشرة' },
-  payP: { en: 'Your money goes straight to her. Dhafra Share never holds it.', ar: 'أموالك تذهب إليها مباشرة. حصة الظفرة لا تحتفظ بها.' },
-  payBtn: { en: 'Pay {m}', ar: 'ادفع {m}' },
-  payWa: { en: 'Ask her for a payment link', ar: 'اطلب منها رابط الدفع' },
-  noPay: { en: 'This is a test maker, so there is nothing to pay.', ar: 'هذه صانعة تجريبية، لا يوجد ما تدفعه.' },
-  paidNote: { en: '{maker} has marked this box as paid. Changes now go through her.', ar: 'سجّلت {maker} هذا الصندوق كمدفوع. أي تعديل الآن يتم عبرها.' },
-  delivery: { en: 'Delivery share, estimate', ar: 'حصة التوصيل، تقديري' },
-  handling: { en: 'Packing and handling, estimate', ar: 'التغليف والتجهيز، تقديري' },
-  total: { en: 'This box', ar: 'هذا الصندوق' },
-  laterH: { en: 'Your occasions', ar: 'مناسباتك' },
-  cancelAll: { en: 'Stop my standing order', ar: 'أوقف طلبي الدائم' },
+  orderN: { en: 'Order {id}', ar: 'طلب {id}' },
+  standingN: { en: 'Standing order {id}', ar: 'طلب دائم {id}' },
+  placedOn: { en: 'Placed {d}', ar: 'أُرسل في {d}' },
+  hNew: { en: 'Waiting for {m} to accept.', ar: 'بانتظار قبول {m}.' },
+  hAccepted: { en: '{m} accepted your order.', ar: 'قبلت {m} طلبك.' },
+  hPaid: { en: 'Paid. {m} is getting it ready.', ar: 'تم الدفع. {m} تجهّز طلبك.' },
+  hSent: { en: 'Your order is on its way.', ar: 'طلبك في الطريق.' },
+  hSentCollect: { en: 'Your order is ready to collect.', ar: 'طلبك جاهز للاستلام.' },
+  hReceived: { en: 'Received. Enjoy it.', ar: 'تم الاستلام. بالهناء.' },
+  hDeclined: { en: '{m} could not take this order.', ar: 'لم تتمكن {m} من قبول هذا الطلب.' },
+  hCancelled: { en: 'This order was cancelled.', ar: 'تم إلغاء هذا الطلب.' },
+  hStanding: { en: 'Your share with {m}.', ar: 'حصتك لدى {m}.' },
+  hStandingOff: { en: 'This standing order was cancelled.', ar: 'تم إلغاء هذا الطلب الدائم.' },
+  tNew: { en: 'Order placed', ar: 'أُرسل الطلب' },
+  tAccepted: { en: 'Accepted by the maker', ar: 'قبلته الصانعة' },
+  tPaid: { en: 'Paid', ar: 'تم الدفع' },
+  tSent: { en: 'Sent', ar: 'أُرسل' },
+  tSentCollect: { en: 'Ready to collect', ar: 'جاهز للاستلام' },
+  tReceived: { en: 'Received', ar: 'تم الاستلام' },
+  tDeclined: { en: 'Declined', ar: 'اعتذرت الصانعة' },
+  tCancelled: { en: 'Cancelled', ar: 'أُلغي' },
+  readyBy: { en: 'Expected ready', ar: 'موعد الجاهزية المتوقع' },
+  deliveryK: { en: 'Delivery', ar: 'الاستلام' },
+  reason: { en: 'Her note: {r}', ar: 'ملاحظتها: {r}' },
+  sentNote: { en: 'Her note: {r}', ar: 'ملاحظتها: {r}' },
+  makerH: { en: 'Your maker', ar: 'الصانعة' },
+  waBtn: { en: 'WhatsApp', ar: 'واتساب' },
+  waText: { en: 'Hello, this is about my Dhafra Share order {id}.', ar: 'مرحباً، بخصوص طلبي {id} في حصة الظفرة.' },
+  payH: { en: 'Paying', ar: 'الدفع' },
+  payLink: { en: 'Pay {m} by her link', ar: 'ادفع لـ{m} عبر رابطها' },
+  payCash: { en: 'Or pay in cash when you collect or receive it.', ar: 'أو ادفع نقداً عند الاستلام.' },
+  payCashOnly: { en: 'Pay {m} in cash when you collect or receive it.', ar: 'ادفع لـ{m} نقداً عند الاستلام.' },
+  payNone: { en: 'Ask {m} on WhatsApp how she prefers to be paid.', ar: 'اسأل {m} عبر واتساب عن طريقة الدفع التي تفضلها.' },
+  payWait: { en: 'Wait until she accepts, then pay her directly. The app never takes or holds money.', ar: 'انتظر حتى تقبل الطلب، ثم ادفع لها مباشرة. التطبيق لا يأخذ المال ولا يحتفظ به.' },
+  payNow: { en: 'Pay her directly. The app never takes or holds money.', ar: 'ادفع لها مباشرة. التطبيق لا يأخذ المال ولا يحتفظ به.' },
+  payDone: { en: '{m} marked this order as paid.', ar: 'سجّلت {m} أن الطلب مدفوع.' },
+  payStanding: { en: 'Pay {m} directly for each occasion you confirm. Nothing is charged by the app.', ar: 'ادفع لـ{m} مباشرة عن كل مناسبة تؤكدها. التطبيق لا يخصم شيئاً.' },
+  receipt: { en: 'Receipt', ar: 'الفاتورة' },
+  goods: { en: 'Goods', ar: 'المنتجات' },
+  delivery: { en: 'Delivery', ar: 'التوصيل' },
+  handling: { en: 'Handling', ar: 'التجهيز' },
+  total: { en: 'Total', ar: 'المجموع' },
+  free: { en: 'Free', ar: 'مجاناً' },
+  estNote: { en: 'Delivery and handling are pilot estimates.', ar: 'رسوم التوصيل والتجهيز تقديرية خلال التجربة.' },
+  cancel: { en: 'Cancel order', ar: 'إلغاء الطلب' },
+  cancelQ: { en: 'Cancel this order?', ar: 'إلغاء هذا الطلب؟' },
+  cancelP: { en: '{m} has not accepted it yet, so nothing is lost. You can always order again.', ar: 'لم تقبله {m} بعد، فلا خسارة. يمكنك الطلب مرة أخرى في أي وقت.' },
+  cancelYes: { en: 'Yes, cancel it', ar: 'نعم، ألغِه' },
+  keep: { en: 'Keep it', ar: 'إبقاء الطلب' },
+  cancelled: { en: 'Order cancelled', ar: 'تم إلغاء الطلب' },
+  gotIt: { en: 'I received it', ar: 'استلمت الطلب' },
+  gotItP: { en: 'Let {m} know it arrived.', ar: 'أخبر {m} أن الطلب وصل.' },
+  thanks: { en: 'Thank you. {m} will see it arrived.', ar: 'شكراً لك. ستعرف {m} أن الطلب وصل.' },
+  revH: { en: 'How was it?', ar: 'كيف كانت تجربتك؟' },
+  revP: { en: 'Your first name and stars appear on her shop. Your number never does.', ar: 'يظهر اسمك الأول وتقييمك في متجرها. رقمك لا يظهر أبداً.' },
+  revText: { en: 'A few words (optional)', ar: 'بضع كلمات (اختياري)' },
+  revSend: { en: 'Post review', ar: 'نشر التقييم' },
+  revDone: { en: 'Thanks for your review.', ar: 'شكراً على تقييمك.' },
+  starN: { en: '{n} stars', ar: '{n} نجوم' },
+  promiseH: { en: 'How your share works', ar: 'كيف تعمل حصتك' },
+  promise: { en: 'Before each occasion closes, confirm, change or skip it here. Nothing is charged now or later by the app. You pay {m} directly, by her link or in cash.', ar: 'قبل إغلاق كل مناسبة، أكّد أو عدّل أو تخطَّ من هنا. التطبيق لا يخصم شيئاً الآن ولا لاحقاً. تدفع لـ{m} مباشرة عبر رابطها أو نقداً.' },
+  sPending: { en: 'Waiting for you', ar: 'بانتظارك' },
+  sConfirmed: { en: 'Confirmed', ar: 'مؤكد' },
+  sSkipped: { en: 'Skipped', ar: 'متخطّى' },
+  sPaid: { en: 'Paid', ar: 'مدفوع' },
+  sSent: { en: 'Sent', ar: 'أُرسل' },
+  sClosed: { en: 'Closed', ar: 'مغلق' },
+  closesOn: { en: 'Decide by {d}', ar: 'قرّر قبل {d}' },
+  shipsOn: { en: 'Arrives by {d}', ar: 'يصل قبل {d}' },
+  confirm: { en: 'Confirm', ar: 'تأكيد' },
+  change: { en: 'Change', ar: 'تعديل' },
+  skip: { en: 'Skip this one', ar: 'تخطَّ هذه' },
+  undo: { en: 'Undo', ar: 'تراجع' },
+  save: { en: 'Save', ar: 'حفظ' },
+  less: { en: 'Fewer', ar: 'أقل' },
+  more: { en: 'More', ar: 'أكثر' },
+  doneConfirm: { en: 'Confirmed. {m} will make it for you.', ar: 'تم التأكيد. ستجهّزه {m} لك.' },
+  doneSkip: { en: 'Skipped. You keep your place for the next one.', ar: 'تم التخطي. يبقى مكانك للمناسبة القادمة.' },
+  doneUndo: { en: 'Back to waiting for you.', ar: 'عاد إلى انتظار قرارك.' },
+  doneChange: { en: 'Saved and confirmed.', ar: 'تم الحفظ والتأكيد.' },
+  closedNote: { en: 'Orders for this one have closed.', ar: 'أُغلق الحجز لهذه المناسبة.' },
+  paidNote: { en: 'Paid, so it can no longer change.', ar: 'مدفوعة، فلا يمكن تعديلها.' },
+  cancelAll: { en: 'Cancel the whole standing order', ar: 'إلغاء الطلب الدائم كاملاً' },
+  cancelAllQ: { en: 'Cancel your standing order?', ar: 'إلغاء طلبك الدائم؟' },
+  cancelAllP: { en: 'Every occasion in it is cancelled and {m} will stop making your share. This cannot be undone.', ar: 'تُلغى كل المناسبات فيه وتتوقف {m} عن تجهيز حصتك. لا يمكن التراجع عن ذلك.' },
+  msgsH: { en: 'Messages with {m}', ar: 'الرسائل مع {m}' },
+  noMsgs: { en: 'No messages yet. Ask her anything about your order.', ar: 'لا رسائل بعد. اسألها عن أي شيء يخص طلبك.' },
+  write: { en: 'Write a message…', ar: 'اكتب رسالة…' },
+  send: { en: 'Send', ar: 'إرسال' },
+  you: { en: 'You', ar: 'أنت' },
   forget: { en: 'Delete my details', ar: 'احذف بياناتي' },
-  sureCancel: { en: 'Stop all future boxes?', ar: 'إيقاف كل الصناديق القادمة؟' },
-  sureForget: { en: 'Stop all boxes and delete your name and number?', ar: 'إيقاف كل الصناديق وحذف اسمك ورقمك؟' },
-  stoppedH: { en: 'Your standing order is stopped.', ar: 'تم إيقاف طلبك الدائم.' },
-  stoppedP: { en: 'No more boxes will be made for you. You can always reserve again from her card.', ar: 'لن تُجهّز صناديق أخرى لك. يمكنك الحجز مجدداً من بطاقتها في أي وقت.' },
-  pickupAt: { en: 'Collect in {city}', ar: 'الاستلام في {city}' },
-  doorAt: { en: 'To your door in {city}', ar: 'إلى بابك في {city}' },
-  errFull: { en: 'Not enough left for that amount. Try a little less.', ar: 'الكمية المتبقية لا تكفي. جرّب كمية أقل.' },
+  forgetQ: { en: 'Delete your details from this order?', ar: 'حذف بياناتك من هذا الطلب؟' },
+  forgetP: { en: 'Your name, number and note are removed from this order, and the order is cancelled unless it is already paid or on its way. This cannot be undone.', ar: 'يُحذف اسمك ورقمك وملاحظتك من هذا الطلب، ويُلغى الطلب ما لم يكن مدفوعاً أو في الطريق. لا يمكن التراجع عن ذلك.' },
+  forgetYes: { en: 'Delete my details', ar: 'احذف بياناتي' },
+  forgotten: { en: 'Your details were deleted from this order.', ar: 'حُذفت بياناتك من هذا الطلب.' },
+  nfH: { en: 'We could not find this order.', ar: 'لم نجد هذا الطلب.' },
+  nfP: { en: 'The link may be cut short. Open it again from your message, or check My orders on the device you ordered from.', ar: 'ربما الرابط ناقص. افتحه مرة أخرى من رسالتك، أو راجع «طلباتي» على الجهاز الذي طلبت منه.' },
+  home: { en: 'Back to the shop', ar: 'العودة إلى المتجر' },
+  eState: { en: 'This order has moved on. We refreshed it.', ar: 'تغيّرت حالة الطلب. حدّثنا الصفحة.' },
+  eText: { en: 'Please write a message.', ar: 'اكتب رسالة من فضلك.' },
+  eStars: { en: 'Please choose from 1 to 5 stars.', ar: 'اختر من نجمة إلى ٥ نجوم.' },
+  eClosed: { en: 'Orders for this occasion have closed.', ar: 'أُغلق الحجز لهذه المناسبة.' },
+  ePaid: { en: 'This occasion is already paid, so it cannot change.', ar: 'هذه المناسبة مدفوعة، فلا يمكن تعديلها.' },
+  eCancelled: { en: 'This standing order was cancelled.', ar: 'تم إلغاء هذا الطلب الدائم.' },
+  eFull: { en: 'Not enough left for that occasion. Try a smaller number.', ar: 'الكمية المتبقية لهذه المناسبة لا تكفي. جرّب عدداً أقل.' },
+  eItem: { en: 'Keep at least one item, or skip this occasion instead.', ar: 'أبقِ قطعة واحدة على الأقل، أو تخطَّ هذه المناسبة.' },
 });
+DS.nav(); DS.initLang(); DS.footer(); DSM.arrive();
 
-const t = DS.qs('t');
-let O = null, editing = null, draft = {};
-const view = document.getElementById('view');
+const ERR = { state: 'eState', text: 'eText', stars: 'eStars', closed: 'eClosed', paid: 'ePaid', cancelled: 'eCancelled', full: 'eFull', item: 'eItem', occasion: 'eState', action: 'eState' };
+const T = DS.qs('t') || '';
+const app = DS.$('#app');
+let O = null, editing = null, stars = 0, draft = '', poll = null;
+const H = '/api/order?t=' + encodeURIComponent(T);
+const fmtTime = (ms) => new Date(ms).toLocaleString(DS.lang() === 'ar' ? 'ar-AE' : 'en-GB', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+const mName = () => O.maker.name || '';
+const tName = (key, name, vars) => DS.esc(DS.t(key, { ...(vars || {}), m: '\u0001' })).replace('\u0001', `<bdi>${DS.esc(name)}</bdi>`);
 
-const cityName = () => DS.pick((O.cities.find((c) => c.id === O.city)) || {});
-const nextOcc = () => O.occasions.find((o) => o.open && !o.paid && o.status !== 'skipped');
-const flag = (o) => !o.open ? ['grey', 'closedF'] : o.paid ? ['green', 'paidF'] : o.status === 'confirmed' ? ['green', 'confirmed'] : o.status === 'skipped' ? ['grey', 'skipped'] : ['', 'pending'];
+const collect = () => O.delivery === 'collect';
+const forgotten = () => O.cancelled && !O.name;
 
-function linesHtml(o) {
-  return o.lines.map((l) => `<li><span>${DS.esc(l.name)} <span class="sub">× ${DS.num(l.qty)}</span></span><span>${DS.esc(DS.money(l.price * l.qty))}</span></li>`).join('') +
-    `<li><span class="sub">${DS.t('delivery')}</span><span class="sub">${DS.esc(DS.money(O.mode === 'door' ? O.fees.door : O.fees.pickup))}</span></li>` +
-    `<li><span class="sub">${DS.t('handling')}</span><span class="sub">${DS.esc(DS.money(O.fees.handling))}</span></li>` +
-    `<li class="total"><span>${DS.t('total')}</span><span>${DS.esc(DS.money(o.total))}</span></li>`;
+async function act(body, okKey) {
+  const r = await DS.api(H, body);
+  if (r.ok) { O = r.data; render(); if (okKey) DS.toast(DS.esc(DS.t(okKey, { m: mName() }))); return true; }
+  const code = r.data && r.data.error;
+  DS.toast(DS.esc(code === 'busy' ? DS.t('busy') : ERR[code] ? DS.t(ERR[code]) : DS.t('wrong')));
+  if (['state', 'closed', 'paid', 'cancelled', 'occasion'].includes(code)) await load(true);
+  return false;
 }
 
-function editorHtml() {
-  return O.items.map((i) => `
-    <div class="orow"><div><div class="who">${DS.esc(i.name)}</div><div class="small">${DS.esc(DS.money(i.price))}</div></div>
-    <div class="qty"><button type="button" data-i="${i.id}" data-d="-1" ${!(draft[i.id] > 0) ? 'disabled' : ''}>−</button><output>${DS.num(draft[i.id] || 0)}</output><button type="button" data-i="${i.id}" data-d="1">+</button></div></div>`).join('');
+function confirmSheet(title, text, yes, onYes) {
+  const s = DS.sheet(`<h2 style="margin-top:8px">${DS.esc(title)}</h2><p class="body" style="margin-bottom:22px">${DS.esc(text)}</p>
+    <div class="stack"><button class="btn wide danger" type="button" data-yes>${DS.esc(yes)}</button><button class="btn wide line" type="button" data-no>${DS.t('keep')}</button></div>`);
+  DS.$('[data-no]', s.el).addEventListener('click', s.close);
+  DS.$('[data-yes]', s.el).addEventListener('click', async (e) => { e.target.disabled = true; await onYes(); s.close(); });
 }
+
+// ---------- once ----------
+const STEPS = ['new', 'accepted', 'paid', 'sent', 'received'];
+function headline() {
+  if (O.type === 'standing') return O.cancelled ? DS.esc(DS.t('hStandingOff')) : tName('hStanding', mName());
+  if (O.status === 'sent' && collect()) return DS.esc(DS.t('hSentCollect'));
+  return tName('h' + O.status[0].toUpperCase() + O.status.slice(1), mName());
+}
+function timeline() {
+  const at = {}; (O.history || []).forEach((h) => { at[h.s] = h.at; });
+  const stop = ['declined', 'cancelled'].includes(O.status);
+  // a maker paid in cash goes straight from accepted to sent: leave the paid step out then
+  const steps = STEPS.filter((s) => s !== 'paid' || at.paid || STEPS.indexOf(O.status) < 3 || stop);
+  const lastIdx = Math.max(...(O.history || []).map((h) => steps.indexOf(h.s)));
+  const reached = stop ? lastIdx : steps.indexOf(O.status);
+  const label = (s) => DS.t(s === 'sent' && collect() ? 'tSentCollect' : 't' + s[0].toUpperCase() + s.slice(1));
+  const shown = stop ? steps.slice(0, reached + 1) : steps;
+  let html = shown.map((s, i) => {
+    const cls = i <= reached ? 'done' : i === reached + 1 ? 'now' : 'todo';
+    return `<li class="${cls}"><span class="dot">${i <= reached ? DS.ICON.tick : ''}</span><b>${label(s)}</b>${at[s] ? `<span class="small">${DS.esc(fmtTime(at[s]))}</span>` : ''}</li>`;
+  }).join('');
+  if (stop) html += `<li class="stop"><span class="dot">${DS.ICON.x}</span><b>${label(O.status)}</b>${at[O.status] ? `<span class="small">${DS.esc(fmtTime(at[O.status]))}</span>` : ''}${O.declineReason ? `<span class="small">${DS.esc(DS.t('reason', { r: O.declineReason }))}</span>` : ''}</li>`;
+  return `<ol class="timeline">${html}</ol>`;
+}
+function facts() {
+  const city = (O.cities || []).find((c) => c.id === O.city);
+  const live = ['new', 'accepted', 'paid'].includes(O.status);
+  return `<div class="facts" style="margin-top:6px">
+    ${live && O.ready ? `<div class="fact"><div class="k">${DS.t('readyBy')}</div><div class="v">${DS.esc(DS.date(O.ready, { weekday: 'long', day: 'numeric', month: 'long' }))}</div></div>` : ''}
+    <div class="fact"><div class="k">${DS.t('deliveryK')}</div><div class="v">${DS.esc(DS.pick(O.deliveryInfo) || '')}${!collect() && city ? ' · ' + DS.esc(DS.pick(city)) : ''}</div></div>
+  </div>${O.sentNote && ['sent', 'received'].includes(O.status) ? `<p class="small" style="margin:14px 0 0">${DS.esc(DS.t('sentNote', { r: O.sentNote }))}</p>` : ''}`;
+}
+function makerCard() {
+  const m = O.maker;
+  const wa = m.wa ? DS.waLink(m.wa, DS.t('waText', { id: O.id })) : '';
+  return `<section class="sec"><h2>${DS.t('makerH')}</h2><div class="card"><div class="maker">
+    ${DS.avatar(m)}
+    <div class="grow"><div class="row" style="gap:6px"><a class="n" href="/m/${encodeURIComponent(m.slug || '')}">${DS.esc(m.name)}</a>${DS.verifiedTag(m)}${DS.testTag(m)}</div><div class="small">${DS.esc(m.town || '')}</div></div>
+    ${wa ? `<a class="btn sm soft" href="${DS.esc(wa)}" target="_blank" rel="noopener noreferrer">${DS.ICON.wa}${DS.t('waBtn')}</a>` : ''}
+  </div></div></section>`;
+}
+function payBlock() {
+  const m = O.maker;
+  if (O.type === 'once' && ['declined', 'cancelled'].includes(O.status)) return '';
+  if (O.type === 'standing' && O.cancelled) return '';
+  const paid = O.type === 'once' && (O.history || []).some((h) => h.s === 'paid');
+  const waiting = O.type === 'once' && O.status === 'new';
+  let body;
+  if (paid) body = `<div class="notice">${DS.ICON.tick}<p class="body" style="margin:0">${DS.esc(DS.t('payDone', { m: m.name }))}</p></div>`;
+  else {
+    const link = m.payLink ? `<a class="btn wide ${waiting ? 'line' : ''}" href="${DS.esc(m.payLink)}" target="_blank" rel="noopener noreferrer">${DS.esc(DS.t('payLink', { m: m.name }))}</a>` : '';
+    const cash = m.cash ? `<p class="small" style="margin:${link ? '12px' : '0'} 0 0">${DS.esc(m.payLink ? DS.t('payCash') : DS.t('payCashOnly', { m: m.name }))}</p>` : '';
+    const none = !m.payLink && !m.cash ? `<p class="small" style="margin:0">${DS.esc(DS.t('payNone', { m: m.name }))}</p>` : '';
+    const lead = O.type === 'standing' ? DS.t('payStanding', { m: m.name }) : waiting ? DS.t('payWait') : DS.t('payNow');
+    body = `<p class="body">${DS.esc(lead)}</p>${link}${cash}${none}`;
+  }
+  return `<section class="sec"><h2>${DS.t('payH')}</h2><div class="card">${body}</div></section>`;
+}
+function receipt() {
+  const f = O.fees || { delivery: 0, handling: 0 };
+  return `<section class="sec"><h2>${DS.t('receipt')}</h2><div class="card"><ul class="lines">
+    ${O.lines.map((l) => `<li><span>${DS.esc(l.name)} <span class="sub">× ${DS.num(l.qty)}</span></span><span>${DS.esc(DS.money(l.price * l.qty))}</span></li>`).join('')}
+    <li class="sub"><span>${DS.t('delivery')}</span><span>${DS.esc(f.delivery ? DS.money(f.delivery) : DS.t('free'))}</span></li>
+    <li class="sub"><span>${DS.t('handling')}</span><span>${DS.esc(f.handling ? DS.money(f.handling) : DS.t('free'))}</span></li>
+    <li class="total"><span>${DS.t('total')}</span><span>${DS.esc(DS.money(O.total))}</span></li></ul>
+    ${f.delivery || f.handling ? `<p class="tiny" style="margin:8px 0 0">${DS.t('estNote')}</p>` : ''}</div></section>`;
+}
+function onceActions() {
+  if (O.status === 'sent') return `<section class="sec"><div class="card"><h3>${DS.esc(DS.t('gotItP', { m: mName() }))}</h3><button class="btn wide lg" type="button" data-act="received" style="margin-top:14px">${DS.t('gotIt')}</button></div></section>`;
+  if (O.status === 'received' && !O.reviewed && !forgotten()) return `<section class="sec"><div class="card" id="review"><h3>${DS.t('revH')}</h3><p class="small">${DS.t('revP')}</p>
+    <div class="stars-in" role="radiogroup" aria-label="${DS.esc(DS.t('revH'))}">${[1, 2, 3, 4, 5].map((n) => `<button type="button" role="radio" aria-checked="${stars === n}" aria-label="${DS.esc(DS.t('starN', { n: DS.num(n) }))}" data-star="${n}" class="${n <= stars ? 'on' : ''}">${DS.ICON.star}</button>`).join('')}</div>
+    <label class="field"><span class="label">${DS.t('revText')}</span><textarea id="revText" maxlength="500">${DS.esc(draft)}</textarea></label>
+    <button class="btn wide" type="button" data-act="review">${DS.t('revSend')}</button></div></section>`;
+  if (O.reviewed) return `<section class="sec"><div class="card sand notice">${DS.ICON.heart}<p class="body" style="margin:0">${DS.t('revDone')}</p></div></section>`;
+  return '';
+}
+
+// ---------- standing ----------
+function occCard(o) {
+  const st = o.status;
+  const pill = { pending: 'amber', confirmed: 'green', skipped: '' }[st];
+  const can = !O.cancelled && o.open && !o.paid;
+  let acts = '';
+  if (editing === o.id) {
+    const q = {}; o.lines.forEach((l) => { q[l.product] = l.qty; });
+    acts = `<div style="margin-top:14px" data-editor="${DS.esc(o.id)}">${O.products.map((p) => `<div class="edit-row" data-pid="${DS.esc(p.id)}"><span class="thumb" style="width:44px;height:44px">${DS.media(p.photo, p.kind, '')}</span><div class="grow"><b>${DS.esc(p.name)}</b><div class="small">${DS.esc(DS.money(p.price))}${p.unit ? ' · ' + DS.esc(p.unit) : ''}</div></div>
+      <div class="qty"><button type="button" data-dec aria-label="${DS.esc(DS.t('less'))}">−</button><output>${DS.num(q[p.id] || 0)}</output><button type="button" data-inc aria-label="${DS.esc(DS.t('more'))}">+</button></div></div>`).join('')}
+      <div class="acts"><button class="btn" type="button" data-save="${DS.esc(o.id)}">${DS.t('save')}</button><button class="btn line" type="button" data-cancel-edit>${DS.t('close')}</button></div></div>`;
+  } else if (can) {
+    acts = `<div class="acts">${st === 'pending' ? `<button class="btn" type="button" data-occ="confirm" data-id="${DS.esc(o.id)}">${DS.t('confirm')}</button>` : ''}
+      ${st !== 'skipped' ? `<button class="btn line" type="button" data-edit="${DS.esc(o.id)}">${DS.t('change')}</button>` : ''}
+      ${st === 'pending' ? `<button class="btn ghost" type="button" data-occ="skip" data-id="${DS.esc(o.id)}">${DS.t('skip')}</button>` : `<button class="btn ghost" type="button" data-occ="undo" data-id="${DS.esc(o.id)}">${DS.t('undo')}</button>`}</div>`;
+  } else if (!O.cancelled) {
+    acts = `<p class="small" style="margin:12px 0 0">${DS.t(o.paid ? 'paidNote' : 'closedNote')}</p>`;
+  }
+  return `<div class="card" data-occard="${DS.esc(o.id)}">
+    <div class="occ-h"><div><h3>${DS.esc(DS.pick(o))}</h3><div class="small">${DS.esc(DS.t('closesOn', { d: DS.date(o.closes) }))} · ${DS.esc(DS.t('shipsOn', { d: DS.date(o.ships) }))}</div></div>
+      <div class="pills">${!o.open && st === 'pending' ? `<span class="pill">${DS.t('sClosed')}</span>` : `<span class="pill ${pill}">${DS.t('s' + st[0].toUpperCase() + st.slice(1))}</span>`}${o.paid ? `<span class="pill green">${DS.t('sPaid')}</span>` : ''}${o.sent ? `<span class="pill dark">${DS.t('sSent')}</span>` : ''}</div></div>
+    ${st === 'skipped' ? '' : `<ul class="lines" style="margin-top:8px">${o.lines.map((l) => `<li><span>${DS.esc(l.name)} <span class="sub">× ${DS.num(l.qty)}</span></span><span>${DS.esc(DS.money(l.price * l.qty))}</span></li>`).join('')}
+      <li class="total"><span>${DS.t('total')}</span><span>${DS.esc(DS.money(o.total))}</span></li></ul>`}
+    ${acts}</div>`;
+}
+
+// ---------- messages ----------
+function chatHtml() {
+  const msgs = (O.thread && O.thread.msgs) || [];
+  return msgs.length ? msgs.map((m) => `<div class="bubble ${m.from === 'c' ? 'me' : 'them'}"><bdi>${DS.esc(m.text)}</bdi><time>${DS.esc(DS.ago(m.at))}</time></div>`).join('') : `<p class="chat-empty">${DS.t('noMsgs')}</p>`;
+}
+function messages() {
+  if (!O.thread) return '';
+  return `<section class="sec" id="msgs"><h2>${tName('msgsH', mName())}</h2><div class="card chat-card">
+    <div class="chat" id="chat" aria-live="polite">${chatHtml()}</div>
+    <form class="composer" id="composer"><label class="sr" for="msg">${DS.t('write')}</label><textarea id="msg" dir="auto" maxlength="1000" placeholder="${DS.esc(DS.t('write'))}" rows="1">${DS.esc(draftMsg)}</textarea><button class="btn" type="submit">${DS.t('send')}</button></form>
+  </div></section>`;
+}
+let draftMsg = '';
 
 function render() {
-  if (O.cancelled) {
-    view.innerHTML = `<p class="eyebrow">${DS.esc(DS.t('eyebrow', { maker: O.maker.name }))}</p><h1>${DS.t('stoppedH')}</h1><p class="lede">${DS.t('stoppedP')}</p>`;
-    return DS.show(view);
-  }
-  const n = nextOcc();
-  const where = DS.t(O.mode === 'door' ? 'doorAt' : 'pickupAt', { city: cityName() });
-  let main = `<p class="eyebrow">${DS.esc(DS.t('eyebrow', { maker: O.maker.name }))}</p>`;
-  if (!n) {
-    main += `<h1>${DS.t('allDone')}</h1>`;
-  } else {
-    main += `<h1>${DS.esc(DS.t('nextH', { occ: DS.pick(n) }))}</h1><p class="lede">${DS.esc(DS.t('arrives', { d: DS.date(n.ships), c: DS.date(n.closes) }))} · ${DS.esc(where)}</p>`;
-    if (editing === n.id) {
-      main += `<div class="panel">${editorHtml()}</div><p class="error hidden" id="err"></p>
-        <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="save">${DS.t('saveBtn')}</button><button class="btn ghost" id="stopEdit">${DS.t('cancelChange')}</button></div>`;
-    } else {
-      main += `<div class="panel"><ul class="lines">${linesHtml(n)}</ul></div>`;
-      if (n.status === 'confirmed') {
-        const pay = O.maker.payLink
-          ? `<a class="btn wide" href="${DS.esc(O.maker.payLink)}" target="_blank" rel="noopener">${DS.esc(DS.t('payBtn', { m: DS.money(n.total) }))}</a>`
-          : O.maker.wa ? `<a class="btn wide" href="https://wa.me/${DS.esc(O.maker.wa)}" target="_blank" rel="noopener">${DS.t('payWa')}</a>`
-          : `<p class="flag grey">${DS.t('noPay')}</p>`;
-        main += `<div class="panel sand"><h3>${DS.esc(DS.t('payH', { maker: O.maker.name }))}</h3><p class="small">${DS.t('payP')}</p>${pay}</div>
-          <p><button class="link" data-a="change" data-o="${n.id}">${DS.t('changeBtn')}</button> · <button class="link" data-a="undo" data-o="${n.id}">${DS.t('undoBtn')}</button></p>`;
-      } else {
-        main += `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><button class="btn" data-a="confirm" data-o="${n.id}">${DS.t('confirmBtn')}</button><button class="btn line" data-a="change" data-o="${n.id}">${DS.t('changeBtn')}</button><button class="btn ghost" data-a="skip" data-o="${n.id}">${DS.t('skipBtn')}</button></div>`;
-      }
-    }
-  }
-  const list = O.occasions.map((o) => {
-    const [cls, key] = flag(o);
-    const act = o.open && !o.paid && o.status === 'skipped' ? `<button class="link" data-a="undo" data-o="${o.id}">${DS.t('undoBtn')}</button>`
-      : o.open && !o.paid && o.status === 'pending' && (!n || n.id !== o.id) ? `<button class="link" data-a="skip" data-o="${o.id}">${DS.t('skipBtn')}</button>` : '';
-    return `<div class="orow"><div><div class="who">${DS.esc(DS.pick(o))}</div><div class="small">${DS.esc(DS.date(o.ships))} · ${DS.esc(DS.money(o.total))}</div></div><div style="text-align:end"><span class="flag ${cls}" style="margin:0">${DS.t(key)}</span><div>${act}</div></div></div>`;
-  }).join('');
-  view.innerHTML = main + (n && n.paid ? `<p class="small">${DS.esc(DS.t('paidNote', { maker: O.maker.name }))}</p>` : '') +
-    `<h2 style="margin-top:40px">${DS.t('laterH')}</h2><div class="panel">${list}</div>
-    <p style="margin-top:28px"><button class="link warn" id="cancelAll">${DS.t('cancelAll')}</button> · <button class="link warn" id="forget">${DS.t('forget')}</button></p>`;
-  bind();
+  const once = O.type === 'once';
+  app.innerHTML = `<div>
+    <p class="eyebrow">${DS.esc(DS.t(once ? 'orderN' : 'standingN', { id: O.id }))}</p>
+    <h1>${headline()}</h1>
+    <p class="small">${DS.esc(DS.t('placedOn', { d: DS.date(new Date(O.created).toISOString()) }))}</p>
+    ${forgotten() ? `<div class="card sand notice" style="margin-top:18px">${DS.ICON.tick}<p class="body" style="margin:0">${DS.t('forgotten')}</p></div>` : ''}
+    ${once ? `<div class="card" style="margin-top:22px">${timeline()}${facts()}</div>`
+      : `${O.cancelled ? '' : `<div class="card sand" style="margin-top:22px"><h3>${DS.t('promiseH')}</h3><p class="body" style="margin:0">${DS.esc(DS.t('promise', { m: mName() }))}</p></div>`}
+         <section class="sec">${O.occasions.map(occCard).join('')}</section>`}
+    ${once ? onceActions() : ''}
+    ${makerCard()}
+    ${payBlock()}
+    ${once ? receipt() : ''}
+    ${messages()}
+    <div class="quiet">
+      ${!once && !O.cancelled ? `<p><button class="textbtn warn" type="button" data-cancel-all>${DS.t('cancelAll')}</button></p>` : ''}
+      ${once && O.status === 'new' ? `<p><button class="textbtn warn" type="button" data-cancel>${DS.t('cancel')}</button></p>` : ''}
+      ${!forgotten() ? `<p><button class="textbtn warn small" type="button" data-forget>${DS.t('forget')}</button></p>` : ''}
+    </div></div>`;
+  wire();
 }
 
-async function act(action, occasion, lines) {
-  const r = await DS.api('/api/order?t=' + encodeURIComponent(t), { action, occasion, lines });
+function wire() {
+  const on = (sel, fn) => DS.$$(sel, app).forEach((b) => b.addEventListener('click', (e) => fn(b, e)));
+  on('[data-act="received"]', async (b) => { b.disabled = true; await act({ action: 'received' }, 'thanks'); });
+  on('[data-star]', (b) => { stars = Number(b.dataset.star); DS.$$('[data-star]', app).forEach((x) => { const n = Number(x.dataset.star); x.classList.toggle('on', n <= stars); x.setAttribute('aria-checked', String(n === stars)); }); DSM.pop(b); });
+  const rt = DS.$('#revText', app); rt && rt.addEventListener('input', () => { draft = rt.value; });
+  on('[data-act="review"]', async (b) => {
+    if (!stars) { DS.toast(DS.esc(DS.t('eStars'))); DSM.nudge(DS.$('.stars-in', app)); return; }
+    b.disabled = true; if (await act({ action: 'review', stars, text: draft }, 'revDone')) { draft = ''; } else b.disabled = false;
+  });
+  on('[data-cancel]', () => confirmSheet(DS.t('cancelQ'), DS.t('cancelP', { m: mName() }), DS.t('cancelYes'), () => act({ action: 'cancel' }, 'cancelled')));
+  on('[data-cancel-all]', () => confirmSheet(DS.t('cancelAllQ'), DS.t('cancelAllP', { m: mName() }), DS.t('cancelYes'), () => act({ action: 'cancel' }, 'cancelled')));
+  on('[data-forget]', () => confirmSheet(DS.t('forgetQ'), DS.t('forgetP'), DS.t('forgetYes'), () => act({ action: 'forget' }, 'forgotten')));
+  on('[data-occ]', async (b) => {
+    b.disabled = true;
+    const a = b.dataset.occ;
+    const ok = await act({ action: a, occasion: b.dataset.id }, { confirm: 'doneConfirm', skip: 'doneSkip', undo: 'doneUndo' }[a]);
+    if (ok) DSM.swap(DS.$(`[data-occard="${CSS.escape(b.dataset.id)}"]`, app));
+  });
+  on('[data-edit]', (b) => { editing = b.dataset.edit; render(); DSM.swap(DS.$('[data-editor]', app)); });
+  on('[data-cancel-edit]', () => { editing = null; render(); });
+  DS.$$('[data-editor] .edit-row', app).forEach((row) => {
+    const out = DS.$('output', row);
+    const val = () => Number(out.dataset.v != null ? out.dataset.v : (O.occasions.find((x) => x.id === editing).lines.find((l) => l.product === row.dataset.pid) || { qty: 0 }).qty);
+    const set = (n) => { n = Math.max(0, Math.min(99, n)); const up = n > val(); out.dataset.v = n; out.textContent = DS.num(n); DSM.roll(out, up); DS.$('[data-dec]', row).disabled = n <= 0; };
+    DS.$('[data-dec]', row).disabled = val() <= 0;
+    DS.$('[data-dec]', row).addEventListener('click', () => set(val() - 1));
+    DS.$('[data-inc]', row).addEventListener('click', () => set(val() + 1));
+  });
+  on('[data-save]', async (b) => {
+    const occ = b.dataset.save;
+    const lines = DS.$$('[data-editor] .edit-row', app).map((row) => {
+      const out = DS.$('output', row);
+      const cur = (O.occasions.find((x) => x.id === occ).lines.find((l) => l.product === row.dataset.pid) || { qty: 0 }).qty;
+      return { product: row.dataset.pid, qty: out.dataset.v != null ? Number(out.dataset.v) : cur };
+    });
+    b.disabled = true;
+    const id = occ;
+    editing = null;
+    if (!(await act({ action: 'change', occasion: occ, lines }, 'doneChange'))) { editing = id; render(); return; }
+    DSM.swap(DS.$(`[data-occard="${CSS.escape(id)}"]`, app));
+  });
+  const f = DS.$('#composer', app);
+  if (f) {
+    const ta = DS.$('#msg', f);
+    ta.addEventListener('input', () => { draftMsg = ta.value; });
+    ta.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); f.requestSubmit(); } });
+    f.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const text = ta.value.trim();
+      if (!text) { DSM.nudge(ta); return; }
+      const btn = DS.$('button', f); btn.disabled = true;
+      const r = await DS.api(H, { action: 'message', text });
+      btn.disabled = false;
+      if (!r.ok) { DS.toast(DS.esc(DS.errText(r, ERR))); return; }
+      O = r.data; draftMsg = ''; ta.value = '';
+      paintChat(true);
+    });
+  }
+}
+
+function paintChat(sent) {
+  const c = DS.$('#chat', app); if (!c) return;
+  c.innerHTML = chatHtml();
+  const last = c.lastElementChild;
+  if (sent && last) DSM.swap(last);
+}
+
+async function load(quiet) {
+  const r = await DS.api(H);
   if (!r.ok) {
-    const e = document.getElementById('err');
-    if (e) { e.textContent = DS.t(r.data.error === 'full' ? 'errFull' : 'wrong'); e.classList.remove('hidden'); }
-    return false;
+    if (quiet) return;
+    app.innerHTML = `<div class="empty" style="padding-top:64px">${DS.ICON.box}<h2>${DS.t(r.status === 404 ? 'nfH' : 'wrong')}</h2>${r.status === 404 ? `<p>${DS.t('nfP')}</p>` : ''}<p style="margin-top:22px"><a class="btn" href="/">${DS.t('home')}</a></p></div>`;
+    return;
   }
-  O = r.data; editing = null; render(); return true;
-}
-
-function bind() {
-  view.querySelectorAll('[data-a]').forEach((b) => b.addEventListener('click', () => {
-    const o = O.occasions.find((x) => x.id === b.dataset.o);
-    if (b.dataset.a === 'change') { editing = o.id; draft = {}; o.lines.forEach((l) => { draft[l.item] = l.qty; }); render(); return; }
-    act(b.dataset.a, o.id);
-  }));
-  view.querySelectorAll('.qty button[data-i]').forEach((b) => b.addEventListener('click', () => {
-    draft[b.dataset.i] = Math.max(0, Math.min(99, (draft[b.dataset.i] || 0) + Number(b.dataset.d))); render();
-  }));
-  const save = document.getElementById('save');
-  if (save) save.addEventListener('click', () => act('change', editing, Object.entries(draft).map(([item, qty]) => ({ item, qty }))));
-  const stop = document.getElementById('stopEdit');
-  if (stop) stop.addEventListener('click', () => { editing = null; render(); });
-  document.getElementById('cancelAll').addEventListener('click', () => { if (confirm(DS.t('sureCancel'))) act('cancel'); });
-  document.getElementById('forget').addEventListener('click', () => { if (confirm(DS.t('sureForget'))) act('forget'); });
-}
-
-document.addEventListener('lang', () => O && render());
-(async function () {
-  DS.bar();
-  DS.initLang();
-  const r = t ? await DS.api('/api/order?t=' + encodeURIComponent(t)) : { ok: false };
-  if (!r.ok) { view.innerHTML = `<h1>${DS.t('notFound')}</h1>`; return; }
   O = r.data;
   render();
-  DS.show(view);
-})();
+}
+
+// poll gently while the page is open, so replies and status changes appear
+function startPoll() { stopPoll(); poll = setInterval(async () => {
+  if (!O) return;
+  const r = await DS.api(H); if (!r.ok) return;
+  const before = O; O = r.data;
+  const typing = document.activeElement && app.contains(document.activeElement) && /TEXTAREA|INPUT/.test(document.activeElement.tagName);
+  if (!editing && !typing && (before.status !== O.status || JSON.stringify(before.occasions) !== JSON.stringify(O.occasions))) render();
+  else if (((before.thread || {}).msgs || []).length !== ((O.thread || {}).msgs || []).length) { paintChat(true); DS.api(H, { action: 'read' }); }
+}, 20000); }
+function stopPoll() { clearInterval(poll); poll = null; }
+document.addEventListener('visibilitychange', () => { if (document.hidden) stopPoll(); else if (O) { load(true); startPoll(); } });
+
+app.innerHTML = `<div class="skel line" style="width:30%"></div><div class="skel title"></div><div class="skel" style="height:260px;margin-top:22px;border-radius:var(--r-l)"></div><div class="skel" style="height:120px;margin-top:14px;border-radius:var(--r-l)"></div>`;
+if (!T) load();
+else load().then(() => {
+  if (!O) return;
+  DS.mine.add({ t: T, id: O.id, maker: O.maker.name, type: O.type });
+  if (O.thread && O.thread.unread) DS.api(H, { action: 'read' });
+  startPoll();
+});
+document.addEventListener('lang', () => { if (O) render(); });
 </script>
 </body>
 </html>

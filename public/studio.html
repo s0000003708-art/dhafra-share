@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>My studio · Dhafra Share</title>
+<link rel="stylesheet" href="/style.css">
+<style>
+  .st { max-width: 880px; padding-top: 22px; }
+  .shead { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+  .shead h1 { font-size: 24px; margin: 0; letter-spacing: -.02em; }
+  html[lang="ar"] .shead h1 { letter-spacing: 0; }
+  .st .tabs { position: sticky; top: 56px; z-index: 20; background: rgba(246, 243, 238, .94); -webkit-backdrop-filter: saturate(180%) blur(16px); backdrop-filter: saturate(180%) blur(16px); margin-inline: -22px; padding-inline: 16px; }
+  .st .tabs button { min-height: 48px; }
+  #panel { padding-top: 22px; }
+  .sec { margin: 30px 0 12px; }
+  .sec:first-child { margin-top: 0; }
+  .sec h2 { font-size: 20px; margin: 0; }
+  .sec p { margin: 4px 0 0; }
+  .todo { display: grid; grid-template-columns: 44px 1fr 20px; gap: 14px; align-items: center; width: 100%; text-align: start; border: 0; background: var(--surface); padding: 14px 16px; border-radius: var(--r-m); box-shadow: var(--shadow-1); cursor: pointer; color: inherit; font: inherit; margin-bottom: 10px; }
+  .todo:hover { box-shadow: var(--shadow-2); }
+  .todo .ic { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; background: var(--palm-soft); color: var(--palm-2); }
+  .todo .ic.amber { background: var(--date-soft); color: var(--date); }
+  .todo .ic.red { background: var(--warn-soft); color: var(--warn); }
+  .todo .ic svg { width: 22px; height: 22px; }
+  .todo b { display: block; font-weight: 630; }
+  .todo span.small { display: block; }
+  .chev { color: var(--faint); width: 20px; height: 20px; }
+  html[dir="rtl"] .chev, html[dir="rtl"] .flip { transform: scaleX(-1); }
+  .quick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .quick .btn { min-height: 52px; padding: 0 12px; }
+  .st .kpis { grid-template-columns: repeat(3, 1fr); }
+  .kpi .d { color: var(--muted); }
+  .chartcard .bars { height: 150px; }
+  .mbars { display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px; align-items: end; }
+  .mbars .col { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+  .mbars .bars { height: 90px; width: 100%; max-width: 44px; }
+  .mbars .bars i { border-radius: 6px 6px 2px 2px; }
+  .mbars .v { font-size: 12px; color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .note { font-size: 13.5px; color: var(--muted); background: var(--bg-2); border-radius: var(--r-m); padding: 14px 16px; display: flex; gap: 10px; align-items: flex-start; }
+  .note svg { width: 18px; height: 18px; flex: none; margin-top: 2px; color: var(--muted); }
+  .modes3 { display: grid; gap: 8px; margin: 0 0 18px; }
+  .modes3 div { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: baseline; font-size: 14px; color: var(--muted); }
+  .modes3 .pill { justify-self: start; }
+  .prow { display: grid; grid-template-columns: 56px 1fr auto; gap: 14px; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--line); }
+  .prow:last-child { border-bottom: 0; }
+  .prow .info { border: 0; background: none; padding: 0; text-align: start; cursor: pointer; font: inherit; color: inherit; min-width: 0; }
+  .prow .info b { display: block; font-weight: 620; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .prow .meta { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; margin-top: 4px; font-size: 14px; color: var(--muted); }
+  .editl { color: var(--palm); font-weight: 600; }
+  .prow .sub { grid-column: 2 / -1; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 14px; color: var(--muted); }
+  .qty button { width: 40px; height: 40px; }
+  .ocard { padding: 18px; }
+  .ocard .top { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+  .ocard .lines li { padding: 9px 0; font-size: 15px; }
+  .ocard .acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .ocard .acts .btn { flex: 1 1 auto; }
+  .ocard.hl { box-shadow: inset 0 0 0 2px var(--palm), var(--shadow-1); }
+  .meta-l { font-size: 13.5px; color: var(--muted); margin-top: 3px; }
+  .info-l { font-size: 14px; color: var(--ink-2); background: var(--bg-2); border-radius: var(--r-s); padding: 10px 12px; margin-top: 10px; }
+  .st .btn svg { flex: none; }
+  .mkr { padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .mkr:last-of-type { border-bottom: 0; }
+  .meter.two { position: relative; margin-top: 8px; }
+  .meter.two i { position: absolute; inset-block: 0; inset-inline-start: 0; }
+  .meter.two i.r { background: var(--palm); opacity: .28; }
+  .key { display: inline-block; width: 10px; height: 10px; border-radius: 3px; background: var(--palm); margin-inline: 8px 5px; vertical-align: -1px; }
+  .key:first-child { margin-inline-start: 0; }
+  .key.r { opacity: .28; }
+  .occmini { padding: 16px 18px; margin-bottom: 10px; }
+  .occmini + .card { margin-top: 0; }
+  .cyc { display: flex; gap: 18px; flex-wrap: wrap; margin-top: 10px; }
+  .cyc .switch { min-height: 40px; color: var(--ink-2); }
+  .switch input:disabled { opacity: .45; cursor: not-allowed; }
+  .thr { display: grid; grid-template-columns: 44px 1fr auto; gap: 12px; align-items: center; width: 100%; padding: 14px 4px; border: 0; border-bottom: 1px solid var(--line); background: none; text-align: start; cursor: pointer; font: inherit; color: inherit; }
+  .thr .avatar { width: 44px; height: 44px; font-size: 17px; }
+  .thr .last { font-size: 14px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .thr b { font-weight: 620; }
+  .thr .nm { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .thr .tag { display: block; font-size: 12.5px; color: var(--date); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .thr .side { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; font-size: 12.5px; color: var(--faint); }
+  .udot { width: 10px; height: 10px; border-radius: 50%; background: var(--palm); }
+  .thr.unread b, .thr.unread .last { color: var(--ink); font-weight: 650; }
+  .chatwrap { background: var(--surface); border-radius: var(--r-l); box-shadow: var(--shadow-1); padding: 18px; }
+  .chat { min-height: 120px; max-height: 52vh; overflow-y: auto; padding: 4px 2px; }
+  .composer textarea { flex: 1; }
+  .composer .btn { min-height: 48px; }
+  .stars-l { font-size: 15px; }
+  .rev { padding: 14px 0; border-bottom: 1px solid var(--line); }
+  .rev:last-child { border-bottom: 0; }
+  .ph { display: flex; flex-wrap: wrap; gap: 10px; }
+  .pt { position: relative; width: 76px; height: 76px; border-radius: var(--r-s); overflow: hidden; background: var(--bg-2); flex: none; }
+  .pt img { width: 100%; height: 100%; object-fit: cover; }
+  .pt button { position: absolute; top: 4px; inset-inline-end: 4px; width: 26px; height: 26px; border-radius: 50%; border: 0; background: rgba(29,27,24,.66); color: #fff; display: grid; place-items: center; cursor: pointer; padding: 0; }
+  .pt button svg { width: 14px; height: 14px; }
+  .pt.add { display: grid; place-items: center; align-content: center; gap: 2px; cursor: pointer; color: var(--muted); font-size: 12px; box-shadow: inset 0 0 0 1.5px var(--line-2); background: var(--surface); }
+  .pt.add svg { width: 22px; height: 22px; }
+  .pt.busy { opacity: .55; pointer-events: none; }
+  .monthsg { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .monthsg .chip { padding: 10px 4px; text-align: center; min-height: 42px; }
+  .switchrow { display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 14px 16px; border-radius: var(--r-m); background: var(--surface); box-shadow: inset 0 0 0 1px var(--line-2); margin: 0 0 18px; cursor: pointer; }
+  .switchrow b { display: block; font-weight: 600; font-size: 15.5px; }
+  .switchrow span.small { display: block; font-size: 13.5px; }
+  .keybox { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; background: var(--bg-2); border-radius: var(--r-s); padding: 12px 14px; word-break: break-all; direction: ltr; text-align: left; margin: 10px 0 14px; }
+  .btnrow { display: flex; flex-wrap: wrap; gap: 10px; }
+  .btnrow .btn { flex: 1 1 auto; }
+  .confirm { background: var(--warn-soft); border-radius: var(--r-m); padding: 16px; text-align: start; }
+  .confirm p { color: var(--warn); font-weight: 600; font-size: 15px; }
+  .bigstate { text-align: center; padding: 60px 10px; }
+  .bigstate svg.ic { width: 48px; height: 48px; color: var(--faint); margin: 0 auto 16px; }
+  .avatar.pick { width: 72px; height: 72px; font-size: 28px; }
+  @media (max-width: 560px) {
+    .st .kpis { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .kpi { padding: 14px 16px; }
+    .quick { grid-template-columns: 1fr; }
+    .mbars { gap: 8px; }
+    .ocard .acts .btn { flex: 1 1 40%; }
+  }
+</style>
+</head>
+<body>
+<main class="wrap st" id="main">
+  <div id="head"></div>
+  <nav class="tabs hidden" id="tabs" role="tablist"></nav>
+  <section id="panel" role="tabpanel" aria-live="polite"></section>
+</main>
+<script src="/ui.js"></script>
+<script src="/motion.js"></script>
+<script>
+DS.add({
+  s_title: { en: 'My studio', ar: 'الاستوديو الخاص بي' },
+  s_studio: { en: 'Your studio', ar: 'الاستوديو الخاص بك' },
+  s_open: { en: 'Open', ar: 'مفتوح' },
+  s_closed: { en: 'Closed', ar: 'مغلق' },
+  s_tab_today: { en: 'Today', ar: 'اليوم' },
+  s_tab_insights: { en: 'Insights', ar: 'الإحصاءات' },
+  s_tab_products: { en: 'Products', ar: 'المنتجات' },
+  s_tab_orders: { en: 'Orders', ar: 'الطلبات' },
+  s_tab_messages: { en: 'Messages', ar: 'الرسائل' },
+  s_tab_people: { en: 'Followers & reviews', ar: 'المتابعون والتقييمات' },
+  s_tab_settings: { en: 'Shop settings', ar: 'إعدادات المتجر' },
+  // states
+  s_badH: { en: 'This studio link is not valid', ar: 'رابط الاستوديو هذا غير صالح' },
+  s_badP: { en: 'Check that you opened the full private link you saved when you set up your shop. If you have not set up a shop yet, you can start now.', ar: 'تأكدي أنك فتحتِ الرابط الخاص كاملاً الذي حفظتِه عند إنشاء متجرك. إن لم يكن لديك متجر بعد، يمكنك البدء الآن.' },
+  s_noKeyH: { en: 'Open your studio from your private link', ar: 'افتحي الاستوديو من رابطك الخاص' },
+  s_noKeyP: { en: 'Your studio opens from the private link you saved when you set up your shop. On this device we do not have it yet.', ar: 'يُفتح الاستوديو من الرابط الخاص الذي حفظتِه عند إنشاء متجرك. هذا الجهاز لا يحتفظ به بعد.' },
+  s_setup: { en: 'Set up a shop', ar: 'أنشئي متجراً' },
+  s_err: { en: 'Could not load your studio. Check your connection and try again.', ar: 'تعذّر تحميل الاستوديو. تحققي من الاتصال وحاولي مرة أخرى.' },
+  s_retry: { en: 'Try again', ar: 'حاولي مرة أخرى' },
+  // today
+  s_morning: { en: 'Good morning, {n}', ar: 'صباح الخير يا {n}' },
+  s_evening: { en: 'Good evening, {n}', ar: 'مساء الخير يا {n}' },
+  s_afternoon: { en: 'Good afternoon, {n}', ar: 'مساء الخير يا {n}' },
+  s_actNow: { en: 'To do now', ar: 'مهام الآن' },
+  s_allDone: { en: 'You are all caught up.', ar: 'لا توجد مهام الآن.' },
+  s_allDoneP: { en: 'New orders, messages and low stock will show up here.', ar: 'ستظهر هنا الطلبات الجديدة والرسائل والمخزون القليل.' },
+  s_tNew: { en: '{n} new orders to accept', ar: '{n} طلبات جديدة بانتظار قبولك' },
+  s_tNew1: { en: '1 new order to accept', ar: 'طلب جديد بانتظار قبولك' },
+  s_tNewD: { en: 'Accept or decline so the buyer knows.', ar: 'اقبلي أو اعتذري ليعرف المشتري.' },
+  s_tSend: { en: '{n} orders to send', ar: '{n} طلبات بانتظار الإرسال' },
+  s_tSend1: { en: '1 order to send', ar: 'طلب واحد بانتظار الإرسال' },
+  s_tSendD: { en: 'Mark them paid and sent as you go.', ar: 'علّمي الدفع والإرسال أولاً بأول.' },
+  s_tMsg: { en: '{n} unread messages', ar: '{n} رسائل غير مقروءة' },
+  s_tMsg1: { en: '1 unread message', ar: 'رسالة واحدة غير مقروءة' },
+  s_tMsgD: { en: 'Buyers are waiting for your reply.', ar: 'المشترون بانتظار ردّك.' },
+  s_tLow: { en: '{p}: {n} left', ar: '{p}: متبقٍ {n}' },
+  s_tOut: { en: '{p} is sold out', ar: 'نفدت كمية {p}' },
+  s_tLowD: { en: 'Update the stock or switch it to made to order.', ar: 'حدّثي المخزون أو حوّليه إلى حسب الطلب.' },
+  s_tOcc: { en: '{o} closes in {n} days', ar: 'يُغلق حجز {o} خلال {n} أيام' },
+  s_tOcc0: { en: '{o} closes today', ar: 'يُغلق حجز {o} اليوم' },
+  s_tOccD: { en: '{r} reserved, {c} confirmed so far.', ar: 'محجوز {r}، ومؤكد {c} حتى الآن.' },
+  s_week: { en: 'Last 7 days', ar: 'آخر ٧ أيام' },
+  s_weekViews: { en: '{n} views of your shop and products', ar: '{n} مشاهدة لمتجرك ومنتجاتك' },
+  s_seeIns: { en: 'See insights', ar: 'عرض الإحصاءات' },
+  s_nextOcc: { en: 'Next occasion', ar: 'المناسبة القادمة' },
+  s_occLine: { en: 'Orders close {d} · ships by {s}', ar: 'يُغلق الحجز {d} · يُشحن قبل {s}' },
+  s_occRes: { en: '{r} of {c} reserved across your occasion products', ar: 'محجوز {r} من {c} في منتجات المناسبات' },
+  s_occNone: { en: 'Turn on “Also offer for occasions” on a product so families can reserve a share of your batch.', ar: 'فعّلي «متاح أيضاً للمناسبات» في أحد المنتجات لتتمكن العائلات من حجز حصة من إنتاجك.' },
+  s_viewShop: { en: 'View my shop', ar: 'متجري' },
+  s_myCard: { en: 'My stall card', ar: 'بطاقة كشكي' },
+  s_share: { en: 'Share my shop', ar: 'شاركي متجري' },
+  s_linkCopied: { en: 'Link copied', ar: 'نُسخ الرابط' },
+  s_offBanner: { en: 'Your shop is closed. Nobody can order until you reopen it.', ar: 'متجرك مغلق. لا يمكن لأحد الطلب حتى تعيدي فتحه.' },
+  s_reopen: { en: 'Reopen my shop', ar: 'أعيدي فتح المتجر' },
+  // insights
+  s_k_views: { en: 'Views', ar: 'المشاهدات' },
+  s_k_visitors: { en: 'Visitors', ar: 'الزوار' },
+  s_k_orders: { en: 'Orders', ar: 'الطلبات' },
+  s_k_conv: { en: 'Conversion', ar: 'نسبة الشراء' },
+  s_k_followers: { en: 'Followers', ar: 'المتابعون' },
+  s_k_paid: { en: 'Paid to you', ar: 'وصلك' },
+  s_d_views: { en: '{n} from your stall QR', ar: '{n} من رمز كشكك' },
+  s_d_visitors: { en: 'One device, once a day', ar: 'جهاز واحد، مرة في اليوم' },
+  s_d_orders: { en: '{n} added to a bag', ar: '{n} إضافة إلى السلة' },
+  s_d_conv: { en: 'Orders per 100 visitors', ar: 'طلبات لكل ١٠٠ زائر' },
+  s_d_followers: { en: 'Can hear from you first', ar: 'يسمعون منك أولاً' },
+  s_d_paid: { en: '{m} agreed in total', ar: '{m} متفق عليه إجمالاً' },
+  s_last30: { en: 'Last 30 days', ar: 'آخر ٣٠ يوماً' },
+  s_viewsDay: { en: 'Views per day', ar: 'المشاهدات يومياً' },
+  s_barT: { en: '{d}: {v} views, {u} visitors', ar: '{d}: {v} مشاهدة، {u} زائر' },
+  s_today: { en: 'Today', ar: 'اليوم' },
+  s_src: { en: 'Where visitors came from', ar: 'من أين جاء الزوار' },
+  s_src_qr: { en: 'QR code at your stall', ar: 'رمز QR في كشكك' },
+  s_src_link: { en: 'Links you or others shared', ar: 'روابط شاركتِها أنتِ أو غيرك' },
+  s_src_market: { en: 'Dhafra Share marketplace', ar: 'سوق حصة الظفرة' },
+  s_top: { en: 'Your products, most viewed first', ar: 'منتجاتك، الأكثر مشاهدة أولاً' },
+  s_nViews: { en: '{n} views', ar: '{n} مشاهدة' },
+  s_nView1: { en: '1 view', ar: 'مشاهدة واحدة' },
+  s_nOrders: { en: '{n} orders', ar: '{n} طلبات' },
+  s_nOrder1: { en: '1 order', ar: 'طلب واحد' },
+  s_repeat: { en: 'Customers who came back', ar: 'عملاء عادوا للشراء' },
+  s_repeatP: { en: '{r} of your {c} customers ordered more than once.', ar: '{r} من أصل {c} عملاء طلبوا أكثر من مرة.' },
+  s_repeat0: { en: 'No customers yet. Your first order will show here.', ar: 'لا يوجد عملاء بعد. سيظهر أول طلب هنا.' },
+  s_months: { en: 'Paid to you, by month', ar: 'ما وصلك، حسب الشهر' },
+  s_cities: { en: 'Orders by city', ar: 'الطلبات حسب المدينة' },
+  s_cities0: { en: 'No orders yet.', ar: 'لا توجد طلبات بعد.' },
+  s_noCity: { en: 'Not given', ar: 'غير محدد' },
+  s_how: { en: 'How we count: a view is each time someone opens your shop or one of your products. A visitor is one device, counted once a day. Counting is anonymous: we store no names, numbers or other personal data.', ar: 'كيف نحسب: المشاهدة هي كل مرة يفتح فيها شخص متجرك أو أحد منتجاتك. الزائر هو جهاز واحد يُحسب مرة واحدة في اليوم. الحساب مجهول الهوية: لا نحفظ أسماء أو أرقاماً أو أي بيانات شخصية.' },
+  s_noViews: { en: 'No views yet. Share your shop link, or put your stall card where buyers can scan it. Views appear here the same day.', ar: 'لا مشاهدات بعد. شاركي رابط متجرك، أو ضعي بطاقة كشكك حيث يمكن للمشترين مسحها. تظهر المشاهدات هنا في اليوم نفسه.' },
+  // products
+  s_addProduct: { en: 'Add product', ar: 'أضيفي منتجاً' },
+  s_editProduct: { en: 'Edit product', ar: 'تعديل المنتج' },
+  s_pCount: { en: '{n} of {m} products', ar: '{n} من {m} منتجاً' },
+  s_m_ready: { en: 'Ready now', ar: 'جاهز الآن' },
+  s_m_made: { en: 'Made to order', ar: 'حسب الطلب' },
+  s_m_season: { en: 'Seasonal', ar: 'موسمي' },
+  s_mx_ready: { en: 'You have it at home. Buyers order up to your stock, which goes down by itself.', ar: 'موجود لديك في البيت. يطلب المشترون حتى حدّ مخزونك، وينقص تلقائياً.' },
+  s_mx_made: { en: 'You make it after the order. Always open; buyers see how many days it takes.', ar: 'تصنعينه بعد الطلب. متاح دائماً، ويرى المشتري عدد أيام التجهيز.' },
+  s_mx_season: { en: 'Only in the months you pick. Out of season, buyers can ask to be told when it is back.', ar: 'فقط في الأشهر التي تختارينها. خارج الموسم يطلب المشترون إبلاغهم عند عودته.' },
+  s_pEmpty: { en: 'No products yet. Add your first one: a photo, a price and how it is available.', ar: 'لا منتجات بعد. أضيفي أول منتج: صورة وسعر وطريقة التوفر.' },
+  s_active: { en: 'Show in my shop', ar: 'إظهار في المتجر' },
+  s_stock: { en: 'In stock', ar: 'المخزون' },
+  s_occCap: { en: 'Occasions: up to {n} each', ar: 'المناسبات: حتى {n} لكل مناسبة' },
+  s_edit: { en: 'Edit', ar: 'تعديل' },
+  s_pfIntro: { en: 'Buyers see exactly what you enter here.', ar: 'يرى المشترون ما تُدخلينه هنا كما هو.' },
+  s_photos: { en: 'Photos', ar: 'الصور' },
+  s_photosH: { en: 'Up to {n}. The first one is the cover. Your own photos sell best.', ar: 'حتى {n}. الأولى هي الغلاف. صورك الحقيقية تبيع أكثر.' },
+  s_addPhoto: { en: 'Add', ar: 'إضافة' },
+  s_removePhoto: { en: 'Remove photo', ar: 'حذف الصورة' },
+  s_uploading: { en: 'Uploading…', ar: 'جارٍ الرفع…' },
+  s_upErr: { en: 'That photo could not be uploaded. Try another one.', ar: 'تعذّر رفع الصورة. جرّبي صورة أخرى.' },
+  s_pname: { en: 'Name', ar: 'الاسم' },
+  s_kind: { en: 'Type', ar: 'النوع' },
+  s_price: { en: 'Price (AED)', ar: 'السعر (درهم)' },
+  s_unit: { en: 'Per', ar: 'لكل' },
+  s_unitP: { en: '1 kg box, jar, piece', ar: 'علبة ١ كغ، برطمان، قطعة' },
+  s_desc: { en: 'Description', ar: 'الوصف' },
+  s_availQ: { en: 'How is it available?', ar: 'كيف يتوفر؟' },
+  s_stockQ: { en: 'How many do you have?', ar: 'كم لديك منه؟' },
+  s_leadQ: { en: 'Days to make it', ar: 'أيام التجهيز' },
+  s_leadH: { en: 'Between 1 and 60 days.', ar: 'بين ١ و٦٠ يوماً.' },
+  s_monthsQ: { en: 'Months it is available', ar: 'أشهر توفره' },
+  s_seasonStock: { en: 'How many this season (optional)', ar: 'الكمية لهذا الموسم (اختياري)' },
+  s_seasonStockH: { en: 'Leave at 0 for no limit.', ar: 'اتركيها ٠ لعدم وضع حد.' },
+  s_standing: { en: 'Also offer for occasions', ar: 'متاح أيضاً للمناسبات' },
+  s_standingD: { en: 'Families reserve a share for Ramadan, Eid and National Day.', ar: 'تحجز العائلات حصة لرمضان والعيد واليوم الوطني.' },
+  s_cap: { en: 'Most you can make per occasion', ar: 'أقصى ما يمكنك صنعه لكل مناسبة' },
+  s_capH: { en: 'Reservations stop at this number, so you never promise more than you can make.', ar: 'يتوقف الحجز عند هذا الرقم، فلا تعدين بأكثر مما تستطيعين.' },
+  s_save: { en: 'Save', ar: 'حفظ' },
+  s_saved: { en: 'Saved', ar: 'تم الحفظ' },
+  s_delete: { en: 'Delete this product', ar: 'حذف هذا المنتج' },
+  s_delQ: { en: 'Delete {p}? It leaves your shop for good. Past orders keep their details.', ar: 'حذف {p}؟ سيختفي من متجرك نهائياً. تبقى تفاصيل الطلبات السابقة.' },
+  s_keep: { en: 'Keep it', ar: 'إبقاؤه' },
+  s_delYes: { en: 'Delete', ar: 'حذف' },
+  s_deleted: { en: 'Product deleted', ar: 'حُذف المنتج' },
+  s_errPName: { en: 'Please add a product name.', ar: 'أضيفي اسم المنتج من فضلك.' },
+  s_errPrice: { en: 'Please enter a price from 1 to 20,000.', ar: 'أدخلي سعراً من ١ إلى ٢٠٬٠٠٠.' },
+  s_errMonths: { en: 'Pick at least one month.', ar: 'اختاري شهراً واحداً على الأقل.' },
+  s_errMax: { en: 'You have reached the product limit.', ar: 'وصلتِ إلى الحد الأقصى للمنتجات.' },
+  s_errStock: { en: 'Please enter a stock number.', ar: 'أدخلي رقم المخزون.' },
+  s_errState: { en: 'This order has already moved on. The list is now up to date.', ar: 'تغيّرت حالة هذا الطلب. القائمة محدّثة الآن.' },
+  s_errLink: { en: 'The pay link must be a full address starting with https://', ar: 'يجب أن يكون رابط الدفع عنواناً كاملاً يبدأ بـ https://' },
+  // orders
+  s_once: { en: 'Orders', ar: 'الطلبات' },
+  s_standingT: { en: 'Occasions', ar: 'المناسبات' },
+  s_f_new: { en: 'New', ar: 'جديدة' },
+  s_f_send: { en: 'To send', ar: 'للإرسال' },
+  s_f_done: { en: 'Done', ar: 'منتهية' },
+  s_oEmpty_new: { en: 'No new orders right now.', ar: 'لا طلبات جديدة الآن.' },
+  s_oEmpty_send: { en: 'Nothing waiting to be sent.', ar: 'لا شيء بانتظار الإرسال.' },
+  s_oEmpty_done: { en: 'Finished orders will be kept here.', ar: 'ستُحفظ الطلبات المنتهية هنا.' },
+  s_st_new: { en: 'New', ar: 'جديد' },
+  s_st_accepted: { en: 'Accepted', ar: 'مقبول' },
+  s_st_paid: { en: 'Paid', ar: 'مدفوع' },
+  s_st_sent: { en: 'Sent', ar: 'أُرسل' },
+  s_st_received: { en: 'Received', ar: 'استُلم' },
+  s_st_declined: { en: 'Declined', ar: 'مرفوض' },
+  s_st_cancelled: { en: 'Cancelled by buyer', ar: 'ألغاه المشتري' },
+  s_goods: { en: 'Your goods', ar: 'منتجاتك' },
+  s_buyerTotal: { en: 'Buyer total with delivery estimate', ar: 'إجمالي المشتري مع التوصيل التقديري' },
+  s_readyBy: { en: 'Ready by {d}', ar: 'جاهز قبل {d}' },
+  s_buyerNote: { en: 'Note from buyer: {t}', ar: 'ملاحظة المشتري: {t}' },
+  s_sentNote: { en: 'Sent: {t}', ar: 'الإرسال: {t}' },
+  s_declineR: { en: 'Reason: {t}', ar: 'السبب: {t}' },
+  s_waitBuyer: { en: 'Waiting for the buyer to confirm it arrived.', ar: 'بانتظار تأكيد المشتري للاستلام.' },
+  s_accept: { en: 'Accept', ar: 'قبول' },
+  s_decline: { en: 'Decline', ar: 'اعتذار' },
+  s_markPaid: { en: 'Mark paid', ar: 'تم الدفع' },
+  s_markSent: { en: 'Mark sent', ar: 'تم الإرسال' },
+  s_whatsapp: { en: 'WhatsApp', ar: 'واتساب' },
+  s_message: { en: 'Message', ar: 'مراسلة' },
+  s_acceptH: { en: 'Accept order {id}', ar: 'قبول الطلب {id}' },
+  s_acceptP: { en: 'The buyer sees that you accepted, and the date it will be ready. Then they pay you by your link or in cash.', ar: 'يرى المشتري أنك قبلتِ الطلب وموعد تجهيزه. ثم يدفع لك عبر رابطك أو نقداً.' },
+  s_readyQ: { en: 'Ready by (optional)', ar: 'جاهز قبل (اختياري)' },
+  s_declineH: { en: 'Decline order {id}', ar: 'الاعتذار عن الطلب {id}' },
+  s_declineP: { en: 'The buyer sees a short reason. Any ready stock goes back to your shop.', ar: 'يرى المشتري سبباً مختصراً. يعود أي مخزون جاهز إلى متجرك.' },
+  s_reasonQ: { en: 'Reason (optional)', ar: 'السبب (اختياري)' },
+  s_reasonP: { en: 'For example, sold out at the stall', ar: 'مثلاً: نفد في الكشك' },
+  s_sentH: { en: 'Mark order {id} as sent', ar: 'تعليم الطلب {id} كمُرسل' },
+  s_sentP: { en: 'Tell the buyer how it is coming.', ar: 'أخبري المشتري كيف سيصله.' },
+  s_noteQ: { en: 'Note (optional)', ar: 'ملاحظة (اختياري)' },
+  s_noteP: { en: 'For example, with the Wednesday shipment', ar: 'مثلاً: مع شحنة الأربعاء' },
+  s_done_accepted: { en: 'Order accepted', ar: 'قُبل الطلب' },
+  s_done_declined: { en: 'Order declined', ar: 'تم الاعتذار عن الطلب' },
+  s_done_paid: { en: 'Marked as paid', ar: 'عُلّم كمدفوع' },
+  s_done_sent: { en: 'Marked as sent', ar: 'عُلّم كمُرسل' },
+  s_makeList: { en: 'What to make', ar: 'ما تحتاجين صنعه' },
+  s_col_p: { en: 'Product', ar: 'المنتج' },
+  s_col_c: { en: 'Confirmed', ar: 'مؤكد' },
+  s_col_r: { en: 'Reserved', ar: 'محجوز' },
+  s_col_cap: { en: 'Your cap', ar: 'حدّك' },
+  s_mkLine: { en: '{c} confirmed · {r} reserved of {cap}', ar: '{c} مؤكد · {r} محجوز من {cap}' },
+  s_buyers: { en: 'Buyers', ar: 'المشترون' },
+  s_occClosed: { en: 'Closed for changes', ar: 'مغلق للتعديل' },
+  s_occCloses: { en: 'Closes {d}', ar: 'يُغلق {d}' },
+  s_ships: { en: 'Ships by {d}', ar: 'يُشحن قبل {d}' },
+  s_cy_pending: { en: 'Waiting for buyer to confirm', ar: 'بانتظار تأكيد المشتري' },
+  s_cy_confirmed: { en: 'Confirmed', ar: 'مؤكد' },
+  s_cy_skipped: { en: 'Skipping this one', ar: 'تخطّى هذه المناسبة' },
+  s_cy_cancelled: { en: 'Cancelled', ar: 'ملغى' },
+  s_cyPaid: { en: 'Paid', ar: 'مدفوع' },
+  s_cySent: { en: 'Sent', ar: 'أُرسل' },
+  s_cyHint: { en: 'Paid can be ticked once the buyer confirms. Nothing is charged automatically.', ar: 'يمكن تعليم «مدفوع» بعد تأكيد المشتري. لا يُخصم شيء تلقائياً.' },
+  s_stEmpty: { en: 'No standing orders yet. When a product is offered for occasions, families can reserve a share of your next batch, and the list of what to make appears here.', ar: 'لا طلبات دائمة بعد. عندما يكون المنتج متاحاً للمناسبات، تحجز العائلات حصة من إنتاجك القادم، وتظهر هنا قائمة ما تحتاجين صنعه.' },
+  s_noBuyers: { en: 'No reservations for this occasion yet.', ar: 'لا حجوزات لهذه المناسبة بعد.' },
+  // messages
+  s_mEmpty: { en: 'No messages yet. Questions from buyers and notes on orders appear here.', ar: 'لا رسائل بعد. تظهر هنا أسئلة المشترين وملاحظات الطلبات.' },
+  s_order: { en: 'Order {id}', ar: 'الطلب {id}' },
+  s_about: { en: 'About {p}', ar: 'بخصوص {p}' },
+  s_general: { en: 'Question', ar: 'سؤال' },
+  s_noMsgs: { en: 'No messages in this conversation yet.', ar: 'لا رسائل في هذه المحادثة بعد.' },
+  s_back: { en: 'All messages', ar: 'كل الرسائل' },
+  s_replyP: { en: 'Write a reply', ar: 'اكتبي ردّاً' },
+  s_send: { en: 'Send', ar: 'إرسال' },
+  s_onWa: { en: 'Continue on WhatsApp', ar: 'تابعي عبر واتساب' },
+  s_replyNote: { en: 'The buyer sees your reply on their order or question page.', ar: 'يرى المشتري ردّك في صفحة طلبه أو سؤاله.' },
+  // people
+  s_followers: { en: 'Followers', ar: 'المتابعون' },
+  s_followNote: { en: 'Message them when you restock or before an occasion. We do not send messages for you.', ar: 'راسليهم عندما يتوفر المخزون أو قبل مناسبة. نحن لا نرسل رسائل نيابة عنك.' },
+  s_since: { en: 'Following since {d}', ar: 'يتابع منذ {d}' },
+  s_waitsFor: { en: 'Wants to know when {p} is back', ar: 'ينتظر عودة {p}' },
+  s_fEmpty: { en: 'No followers yet. Buyers can follow your shop, or ask to be told when a product is back.', ar: 'لا متابعين بعد. يمكن للمشترين متابعة متجرك أو طلب إبلاغهم عند عودة منتج.' },
+  s_reviews: { en: 'Reviews', ar: 'التقييمات' },
+  s_rEmpty: { en: 'No reviews yet. Buyers can review after they confirm an order arrived.', ar: 'لا تقييمات بعد. يقيّم المشترون بعد تأكيد وصول الطلب.' },
+  s_avg: { en: '{a} average from {n} reviews', ar: 'متوسط {a} من {n} تقييمات' },
+  s_avg1: { en: '{a} from 1 review', ar: '{a} من تقييم واحد' },
+  // settings
+  s_profile: { en: 'Your shop page', ar: 'صفحة متجرك' },
+  s_photo: { en: 'Your photo or logo', ar: 'صورتك أو شعارك' },
+  s_changePhoto: { en: 'Change photo', ar: 'تغيير الصورة' },
+  s_name: { en: 'Shop or maker name', ar: 'اسم المتجر أو الصانعة' },
+  s_town: { en: 'Town', ar: 'المدينة' },
+  s_story: { en: 'Your story', ar: 'قصتك' },
+  s_wa: { en: 'WhatsApp number', ar: 'رقم واتساب' },
+  s_waH: { en: 'Shown only to buyers who order or ask.', ar: 'يظهر فقط للمشترين الذين يطلبون أو يسألون.' },
+  s_pay: { en: 'Pay link', ar: 'رابط الدفع' },
+  s_payH: { en: 'Optional. Must start with https://', ar: 'اختياري. يجب أن يبدأ بـ https://' },
+  s_cash: { en: 'I accept cash', ar: 'أقبل الدفع نقداً' },
+  s_cashD: { en: 'On collection or delivery.', ar: 'عند الاستلام أو التوصيل.' },
+  s_saveProfile: { en: 'Save changes', ar: 'حفظ التغييرات' },
+  s_shopState: { en: 'Shop status', ar: 'حالة المتجر' },
+  s_isOpen: { en: 'Your shop is open. Buyers can order and reserve.', ar: 'متجرك مفتوح. يمكن للمشترين الطلب والحجز.' },
+  s_isClosed: { en: 'Your shop is closed. It is hidden from the marketplace and nobody can order.', ar: 'متجرك مغلق. لا يظهر في السوق ولا يمكن لأحد الطلب.' },
+  s_close: { en: 'Close my shop', ar: 'أغلقي متجري' },
+  s_closeQ: { en: 'Close your shop? It leaves the marketplace and nobody can order. Orders you already have stay here. You can reopen at any time.', ar: 'إغلاق متجرك؟ سيختفي من السوق ولن يستطيع أحد الطلب. تبقى طلباتك الحالية هنا. يمكنك إعادة فتحه في أي وقت.' },
+  s_closeYes: { en: 'Close shop', ar: 'إغلاق المتجر' },
+  s_cancel: { en: 'Cancel', ar: 'إلغاء' },
+  s_closedT: { en: 'Shop closed', ar: 'أُغلق المتجر' },
+  s_openedT: { en: 'Shop open again', ar: 'المتجر مفتوح من جديد' },
+  s_stall: { en: 'Stall card', ar: 'بطاقة الكشك' },
+  s_stallP: { en: 'Your stall code is {c}. The QR on your card opens your shop, and visits from it are counted as QR visits.', ar: 'رمز كشكك هو {c}. رمز QR على بطاقتك يفتح متجرك، وتُحسب زياراته كزيارات QR.' },
+  s_printCard: { en: 'Open my stall card', ar: 'افتحي بطاقة الكشك' },
+  s_verified: { en: 'Met at your stall', ar: 'تم التحقق في كشكك' },
+  s_keyH: { en: 'Your private studio link', ar: 'رابط الاستوديو الخاص بك' },
+  s_keyP: { en: 'This link is the only key to your shop. Anyone who has it can change your shop, so keep it secret.', ar: 'هذا الرابط هو المفتاح الوحيد لمتجرك. أي شخص يملكه يستطيع تعديل متجرك، فاحتفظي به سراً.' },
+  s_copy: { en: 'Copy link', ar: 'انسخي الرابط' },
+  s_sendMe: { en: 'Send to my WhatsApp', ar: 'أرسليه إلى واتسابي' },
+  s_waKey: { en: 'My Dhafra Share studio (private, do not share): {u}', ar: 'استوديو حصة الظفرة الخاص بي (خاص، لا تشاركيه): {u}' },
+  s_forget: { en: 'Remove from this device', ar: 'إزالته من هذا الجهاز' },
+  s_forgotten: { en: 'Removed from this device. Keep your link safe to come back.', ar: 'أُزيل من هذا الجهاز. احتفظي برابطك للعودة.' },
+});
+DS.navPlain('/'); DS.initLang(); DSM.arrive();
+
+const T = DS.t, num = DS.num, money = DS.money, I = DS.ICON;
+// user text is isolated so a Latin name or unit keeps its order inside Arabic, and the other way round
+const iso = (v) => '\u2068' + (v == null ? '' : v) + '\u2069';
+const esc = DS.esc;
+const U = (v) => '<bdi>' + esc(v) + '</bdi>';
+const TABS = ['today', 'insights', 'products', 'orders', 'messages', 'people', 'settings'];
+const MODES = ['ready', 'made', 'season'];
+const GROUP = { new: ['new'], send: ['accepted', 'paid'], done: ['sent', 'received', 'declined', 'cancelled'] };
+const E = (() => {
+  const q = DS.qs('e');
+  if (q) { try { localStorage.setItem('ds-studio', q); } catch {} return q; }
+  try { const v = localStorage.getItem('ds-studio'); return v ? v.replace(/^"|"$/g, '') : ''; } catch { return ''; }
+})();
+let D = null;
+let tab = TABS.includes(DS.qs('tab')) ? DS.qs('tab') : 'today';
+let oView = DS.qs('view') === 'occasions' ? 'occasions' : 'once';
+let oFilter = null, hlOrder = null, openThread = DS.qs('thread') || null;
+const seen = new Set();
+const head = DS.$('#head'), tabsEl = DS.$('#tabs'), panel = DS.$('#panel');
+
+// ---------- helpers ----------
+const plural = (n, one, many, vars) => (n === 1 ? T(one, vars) : T(many, { n: num(n), ...(vars || {}) }));
+const todayIso = () => new Date(Date.now() + 4 * 3600e3).toISOString().slice(0, 10);
+const daysTo = (iso) => Math.round((Date.parse(iso + 'T00:00:00Z') - Date.parse(todayIso() + 'T00:00:00Z')) / 864e5);
+const cityName = (id) => { if (!id || id === 'none') return T('s_noCity'); const c = D.config.cities.find((x) => x.id === id); return c ? DS.pick(c) : id; };
+const thumb = (photo, kind) => `<span class="thumb">${DS.media(photo, kind, '')}</span>`;
+const studioUrl = () => location.origin + '/studio?e=' + encodeURIComponent(E);
+const shopUrl = () => location.origin + '/m/' + encodeURIComponent(D.maker.slug);
+const WA = {
+  order: ['Hello {b}, this is {m} from Dhafra Share about your order {id}.', 'مرحباً {b}، معك {m} من حصة الظفرة بخصوص طلبك {id}.'],
+  standing: ['Hello {b}, this is {m} from Dhafra Share about your standing order for {o}.', 'مرحباً {b}، معك {m} من حصة الظفرة بخصوص طلبك الدائم لـ{o}.'],
+  thread: ['Hello {b}, this is {m} from Dhafra Share, replying to your message.', 'مرحباً {b}، معك {m} من حصة الظفرة، أردّ على رسالتك.'],
+  follow: ['Hello {b}, this is {m} from Dhafra Share. Thank you for following my shop.', 'مرحباً {b}، معك {m} من حصة الظفرة. شكراً لمتابعتك متجري.'],
+  back: ['Hello {b}, this is {m} from Dhafra Share. {p} is available again.', 'مرحباً {b}، معك {m} من حصة الظفرة. {p} متوفر من جديد.'],
+};
+const fill = (s, v, l) => s.replace(/\{(\w+)\}/g, (_, k) => { const x = v[k]; return x && typeof x === 'object' ? x[l] || x.en : x == null ? '' : x; });
+const waMsg = (k, v) => fill(WA[k][0], v, 'en') + '\n' + fill(WA[k][1], v, 'ar');
+const waBtn = (number, k, v, cls) => (number ? `<a class="btn ${cls || 'line'} sm" href="${esc(DS.waLink(number, waMsg(k, { m: D.maker.name, ...v })))}" target="_blank" rel="noopener">${I.wa}${T('s_whatsapp')}</a>` : '');
+
+function counts() {
+  const newO = D.orders.filter((o) => o.type === 'once' && o.status === 'new').length;
+  const unread = D.threads.filter((t) => t.unread > 0).length;
+  return { today: todo().length, orders: newO, messages: unread };
+}
+function todo() {
+  const items = [];
+  const newO = D.orders.filter((o) => o.type === 'once' && o.status === 'new').length;
+  const send = D.orders.filter((o) => o.type === 'once' && GROUP.send.includes(o.status)).length;
+  const unread = D.threads.filter((t) => t.unread > 0).length;
+  if (newO) items.push({ ic: 'bag', title: plural(newO, 's_tNew1', 's_tNew'), d: T('s_tNewD'), go: ['orders', 'new'] });
+  if (unread) items.push({ ic: 'chat', title: plural(unread, 's_tMsg1', 's_tMsg'), d: T('s_tMsgD'), go: ['messages'] });
+  D.products.filter((p) => p.mode === 'ready' && p.active && p.stock <= 3).forEach((p) => items.push({ ic: 'box', cls: p.stock ? 'amber' : 'red', title: p.stock ? T('s_tLow', { p: iso(p.name), n: num(p.stock) }) : T('s_tOut', { p: iso(p.name) }), d: T('s_tLowD'), go: ['products', p.id] }));
+  D.make.filter((x) => x.open && x.products.length && daysTo(x.closes) <= 14).forEach((x) => {
+    const r = x.products.reduce((s, p) => s + p.reserved, 0), c = x.products.reduce((s, p) => s + p.confirmed, 0);
+    const n = daysTo(x.closes);
+    items.push({ ic: 'calendar', cls: 'amber', title: n <= 0 ? T('s_tOcc0', { o: DS.pick(x) }) : T('s_tOcc', { o: DS.pick(x), n: num(n) }), d: T('s_tOccD', { r: num(r), c: num(c) }), go: ['orders', 'occasions'] });
+  });
+  if (send) items.push({ ic: 'truck', title: plural(send, 's_tSend1', 's_tSend'), d: T('s_tSendD'), go: ['orders', 'send'] });
+  return items;
+}
+
+async function act(body, opt) {
+  opt = opt || {};
+  const r = await DS.api('/api/studio?e=' + encodeURIComponent(E), body);
+  if (r.status === 403) { bad(); return r; }
+  if (r.ok) {
+    D = r.data;
+    renderHead(); updateCounts(); if (!opt.noPanel) renderPanel();
+    if (opt.swap) DSM.swap(panel.querySelector(opt.swap));
+    if (opt.toast) DS.toast(esc(opt.toast));
+  } else if (r.data && r.data.error === 'state') {
+    load(true); DS.toast(esc(T('s_errState')));
+  }
+  return r;
+}
+const ERR = { name: 'errName', number: 'errNumber', link: 's_errLink', pname: 's_errPName', price: 's_errPrice', months: 's_errMonths', max: 's_errMax', stock: 's_errStock', state: 's_errState', text: 'errText' };
+const errOf = (r) => DS.errText(r, ERR);
+
+// ---------- frame ----------
+function renderHead() {
+  const m = D.maker;
+  head.innerHTML = `<div class="shead">${DS.avatar(m)}<div class="grow"><p class="tiny" style="margin:0">${T('s_studio')}</p><h1>${esc(m.name)}</h1></div>
+    <span class="pill ${m.off ? 'red' : 'green'}"><span class="dot"></span>${T(m.off ? 's_closed' : 's_open')}</span></div>`;
+}
+function renderTabs() {
+  tabsEl.classList.remove('hidden');
+  tabsEl.innerHTML = TABS.map((id) => `<button role="tab" type="button" data-tab="${id}" aria-selected="${id === tab}" aria-controls="panel">${T('s_tab_' + id)}<span class="count hidden"></span></button>`).join('');
+  DS.$$('button', tabsEl).forEach((b) => b.addEventListener('click', () => setTab(b.dataset.tab)));
+  updateCounts();
+  DSM.tabInk(tabsEl);
+  const on = tabsEl.querySelector('[aria-selected="true"]'); if (on && tab !== 'today') on.scrollIntoView({ block: 'nearest', inline: 'center' });
+}
+function updateCounts() {
+  const c = counts();
+  DS.$$('button', tabsEl).forEach((b) => { const s = b.querySelector('.count'); const n = c[b.dataset.tab] || 0; s.textContent = num(n); s.classList.toggle('hidden', !n); });
+  DSM.tabInk(tabsEl);
+}
+function setTab(id, sub) {
+  const changed = id !== tab;
+  tab = id;
+  if (id === 'orders' && sub) { if (sub === 'occasions') oView = 'occasions'; else if (GROUP[sub]) { oView = 'once'; oFilter = sub; } else { oView = 'once'; hlOrder = sub; } }
+  if (id === 'messages' && !sub && changed) openThread = null;
+  DS.$$('button', tabsEl).forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === tab)));
+  DSM.tabInk(tabsEl);
+  const on = tabsEl.querySelector('[aria-selected="true"]'); on && on.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  const u = new URL(location.href); u.searchParams.set('tab', tab); history.replaceState(null, '', u);
+  renderPanel();
+  DSM.swap(panel);
+  if (changed && scrollY > head.offsetTop + head.offsetHeight) scrollTo({ top: head.offsetTop + head.offsetHeight - 40 });
+  if (id === 'products' && sub) { const row = panel.querySelector(`[data-pid="${CSS.escape(sub)}"]`); if (row) { row.scrollIntoView({ block: 'center' }); DSM.swap(row); } }
+}
+function renderPanel() {
+  const f = { today, insights, products, orders, messages, people, settings }[tab];
+  panel.innerHTML = f();
+  const after = { insights: afterInsights, products: afterProducts, orders: afterOrders, messages: afterMessages, people: () => {}, settings: afterSettings, today: afterToday }[tab];
+  after();
+}
+
+// ---------- Today ----------
+function today() {
+  const m = D.maker;
+  const h = new Date().getHours();
+  const greet = T(h < 12 ? 's_morning' : h < 17 ? 's_afternoon' : 's_evening', { n: iso(m.name) });
+  const items = todo();
+  const week = D.insights.series.slice(-7).reduce((s, d) => s + d.views, 0);
+  const next = D.make.find((x) => x.open);
+  let occ = '';
+  if (next) {
+    const r = next.products.reduce((s, p) => s + p.reserved, 0), c = next.products.reduce((s, p) => s + (p.cap || 0), 0);
+    occ = `<div class="card"><p class="eyebrow" style="margin-bottom:6px">${T('s_nextOcc')}</p><h3>${esc(DS.pick(next))}</h3>
+      <p class="small">${esc(T('s_occLine', { d: DS.date(next.closes), s: DS.date(next.ships) }))}</p>
+      ${next.products.length ? `<div class="hbar" style="margin:14px 0 0"><span>${esc(T('s_occRes', { r: num(r), c: num(c) }))}</span><b class="num">${c ? num(Math.round((r / c) * 100)) + '%' : ''}</b><div class="meter"><i style="width:${c ? Math.min(100, (r / c) * 100) : 0}%"></i></div></div>
+        <button class="textbtn" type="button" data-go="orders" data-sub="occasions" style="margin-top:8px">${T('s_makeList')}</button>` : `<p class="small" style="margin-top:10px">${T('s_occNone')}</p>`}</div>`;
+  }
+  return `${m.off ? `<div class="card sand" style="margin-bottom:18px"><p class="body" style="font-weight:600">${T('s_offBanner')}</p><button class="btn sm" type="button" id="reopen">${T('s_reopen')}</button></div>` : ''}
+    <h2 style="margin-bottom:18px">${esc(greet)}</h2>
+    <div class="sec"><h2>${T('s_actNow')}</h2></div>
+    ${items.length ? items.map((it) => `<button class="todo" type="button" data-go="${it.go[0]}" data-sub="${esc(it.go[1] || '')}"><span class="ic ${it.cls || ''}">${I[it.ic]}</span><span><b>${esc(it.title)}</b><span class="small">${esc(it.d)}</span></span><span class="chev">${I.next}</span></button>`).join('')
+      : `<div class="card flat" style="text-align:center;padding:28px 20px"><h3>${T('s_allDone')}</h3><p class="small" style="margin:0">${T('s_allDoneP')}</p></div>`}
+    <div class="sec"><h2>${T('s_week')}</h2></div>
+    <button class="todo" type="button" data-go="insights"><span class="ic">${I.eye}</span><span><b>${esc(T('s_weekViews', { n: num(week) }))}</b><span class="small">${T('s_seeIns')}</span></span><span class="chev">${I.next}</span></button>
+    ${occ ? `<div class="sec"></div>${occ}` : ''}
+    <div class="sec"></div>
+    <div class="quick">
+      <a class="btn line" href="/m/${encodeURIComponent(m.slug)}" target="_blank" rel="noopener">${I.eye}${T('s_viewShop')}</a>
+      <a class="btn line" href="/card?slug=${encodeURIComponent(m.slug)}" target="_blank" rel="noopener">${I.qr}${T('s_myCard')}</a>
+      <button class="btn line" type="button" id="share">${I.share}${T('s_share')}</button>
+    </div>`;
+}
+function afterToday() {
+  DS.$$('[data-go]', panel).forEach((b) => b.addEventListener('click', () => setTab(b.dataset.go, b.dataset.sub || null)));
+  const s = DS.$('#share', panel); s && s.addEventListener('click', shareShop);
+  const ro = DS.$('#reopen', panel); ro && ro.addEventListener('click', () => act({ action: 'reopen' }, { toast: T('s_openedT') }));
+}
+async function shareShop() {
+  const url = shopUrl();
+  if (navigator.share) { try { await navigator.share({ title: D.maker.name, url }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+  copy(url, T('s_linkCopied'));
+}
+async function copy(text, msg) {
+  try { await navigator.clipboard.writeText(text); DS.toast(esc(msg)); }
+  catch { prompt('', text); }
+}
+
+// ---------- Insights ----------
+function insights() {
+  const s = D.insights;
+  const kpi = (v, k, d, money_) => `<div class="kpi"><div class="v" ${v ? `data-count="${v}"` : ''} ${money_ ? 'data-fmt="money"' : ''}>${money_ ? esc(money(v)) : esc(num(v))}</div><div class="k">${T(k)}</div><div class="d">${esc(d)}</div></div>`;
+  const conv = `<div class="kpi"><div class="v">${esc(num(s.conversion))}%</div><div class="k">${T('s_k_conv')}</div><div class="d">${T('s_d_conv')}</div></div>`;
+  const max = Math.max(1, ...s.series.map((d) => d.views));
+  const bars = s.series.map((d) => { const t = T('s_barT', { d: DS.date(d.day, { day: 'numeric', month: 'short' }), v: num(d.views), u: num(d.visitors) }); return `<i class="${d.views ? '' : 'zero'}" style="height:${d.views ? Math.max(4, (d.views / max) * 100) : 1.5}%" title="${esc(t)}"></i>`; }).join('');
+  const srcTotal = s.src.qr + s.src.link + s.src.market;
+  const src = ['qr', 'link', 'market'].map((k) => { const v = s.src[k]; const pct = srcTotal ? Math.round((v / srcTotal) * 100) : 0; return `<div class="hbar"><span>${T('s_src_' + k)}</span><b class="num">${num(v)} <span class="small">· ${num(pct)}%</span></b><div class="meter"><i style="width:${pct}%"></i></div></div>`; }).join('');
+  const topMax = Math.max(1, ...s.top.map((p) => p.views));
+  const top = s.top.length ? `<ul class="list">${s.top.map((p) => `<li>${thumb(p.photo, p.kind)}<div class="grow"><b style="font-weight:620">${esc(p.name)}</b><div class="small">${esc(plural(p.views, 's_nView1', 's_nViews'))} · ${esc(plural(p.orders, 's_nOrder1', 's_nOrders'))}</div><div class="meter" style="margin-top:8px"><i style="width:${(p.views / topMax) * 100}%"></i></div></div></li>`).join('')}</ul>` : `<p class="small">${T('s_pEmpty')}</p>`;
+  const mMax = Math.max(1, ...s.byMonth.map((x) => x.paid));
+  const months = `<div class="mbars">${s.byMonth.map((x) => `<div class="col"><span class="v">${x.paid ? esc(num(x.paid)) : ''}</span><div class="bars"><i class="${x.paid ? '' : 'zero'}" style="height:${x.paid ? Math.max(4, (x.paid / mMax) * 100) : 2}%" title="${esc(DS.date(x.month + '-15', { month: 'long', year: 'numeric' }) + ': ' + money(x.paid))}"></i></div><span>${esc(DS.date(x.month + '-15', { month: 'short' }))}</span></div>`).join('')}</div>`;
+  const cityEntries = Object.entries(s.cities).sort((a, b) => b[1] - a[1]);
+  const cTotal = cityEntries.reduce((a, [, n]) => a + n, 0);
+  const cities = cityEntries.length ? cityEntries.map(([id, n]) => `<div class="hbar"><span>${esc(cityName(id))}</span><b class="num">${num(n)}</b><div class="meter"><i style="width:${(n / cTotal) * 100}%"></i></div></div>`).join('') : `<p class="small">${T('s_cities0')}</p>`;
+  const first = s.series[0].day;
+  return `<p class="small" style="margin-bottom:12px">${T('s_last30')}</p>
+    <div class="kpis">
+      ${kpi(s.views, 's_k_views', T('s_d_views', { n: num(s.qr) }))}
+      ${kpi(s.visitors, 's_k_visitors', T('s_d_visitors'))}
+      ${kpi(s.orders, 's_k_orders', T('s_d_orders', { n: num(s.adds) }))}
+      ${conv}
+      ${kpi(s.followers, 's_k_followers', T('s_d_followers'))}
+      ${kpi(s.paid, 's_k_paid', T('s_d_paid', { m: money(s.committed) }), true)}
+    </div>
+    ${s.views ? '' : `<div class="note" style="margin-top:14px">${I.eye}<span>${T('s_noViews')}</span></div>`}
+    <div class="sec"><h2>${T('s_viewsDay')}</h2></div>
+    <div class="card chartcard"><div class="bars" role="img" aria-label="${esc(T('s_viewsDay') + ': ' + num(s.views))}">${bars}</div>
+      <div class="axis"><span>${esc(DS.date(first, { day: 'numeric', month: 'short' }))}</span><span>${esc(DS.date(s.series[15].day, { day: 'numeric', month: 'short' }))}</span><span>${T('s_today')}</span></div></div>
+    <div class="sec"><h2>${T('s_src')}</h2></div>
+    <div class="card">${src}</div>
+    <div class="sec"><h2>${T('s_top')}</h2></div>
+    <div class="card">${top}</div>
+    <div class="grid two" style="margin-top:14px">
+      <div class="card"><h3>${T('s_repeat')}</h3>${s.customers ? `<div class="figure" style="font-size:52px">${esc(num(s.repeat))}</div><p class="small" style="margin:0">${esc(T('s_repeatP', { r: num(s.repeat), c: num(s.customers) }))}</p>` : `<p class="small">${T('s_repeat0')}</p>`}</div>
+      <div class="card" style="margin-top:0"><h3>${T('s_cities')}</h3><div style="margin-top:12px">${cities}</div></div>
+    </div>
+    <div class="sec"><h2>${T('s_months')}</h2></div>
+    <div class="card">${months}</div>
+    <div class="note" style="margin-top:18px">${I.eye}<span>${T('s_how')}</span></div>`;
+}
+function afterInsights() {
+  if (seen.has('insights')) return;
+  seen.add('insights'); DSM.count(panel); DSM.bars(panel);
+}
+
+// ---------- Products ----------
+function products() {
+  const C = D.config;
+  const list = D.products.slice().sort((a, b) => b.active - a.active || b.created - a.created);
+  const modeLine = (p) => {
+    const bits = [];
+    if (p.mode === 'season') bits.push(DS.months(p.months));
+    if (p.standing) bits.push(T('s_occCap', { n: num(p.cap) }));
+    return bits.map(esc).join(' · ');
+  };
+  const row = (p) => {
+    const a = DS.availLabel(p);
+    const stockable = p.mode === 'ready' || (p.mode === 'season' && p.stock > 0);
+    return `<div class="prow" data-pid="${esc(p.id)}">${thumb((p.photos || [])[0], p.kind)}
+      <button class="info" type="button" data-edit="${esc(p.id)}"><b>${esc(p.name)}</b><span class="meta"><span class="pill ${a.cls}">${esc(a.text)}</span><span class="num">${esc(money(p.price))}${p.unit ? ' · ' + U(p.unit) : ''}</span></span><span class="tiny" style="display:block;margin-top:4px">${modeLine(p) ? modeLine(p) + ' · ' : ''}<span class="editl">${T('s_edit')}</span></span></button>
+      <label class="switch" title="${esc(T('s_active'))}"><span class="sr">${T('s_active')}</span><input type="checkbox" data-toggle="${esc(p.id)}" ${p.active ? 'checked' : ''}></label>
+      ${stockable ? `<div class="sub"><span>${T('s_stock')}</span><span class="qty" data-stock="${esc(p.id)}"><button type="button" data-d="-1" aria-label="-1">−</button><output>${num(p.stock)}</output><button type="button" data-d="1" aria-label="+1">+</button></span></div>` : ''}
+    </div>`;
+  };
+  return `<div class="row between wrap-ok" style="margin-bottom:14px"><div><h2 style="margin:0">${T('s_tab_products')}</h2><span class="small">${esc(T('s_pCount', { n: num(D.products.length), m: num(C.maxProducts) }))}</span></div>
+      <button class="btn" type="button" id="addP" ${D.products.length >= C.maxProducts ? 'disabled' : ''}>${I.plus}${T('s_addProduct')}</button></div>
+    <div class="card flat" style="margin-bottom:14px"><div class="modes3">${MODES.map((m) => `<div><span class="pill ${m === 'ready' ? 'green' : m === 'made' ? 'amber' : ''}">${T('s_m_' + m)}</span><span>${T('s_mx_' + m)}</span></div>`).join('')}</div>
+      <div class="modes3" style="margin:0"><div><span class="pill">${T('forOccasions')}</span><span>${T('s_standingD')}</span></div></div></div>
+    <div class="card">${list.length ? list.map(row).join('') : `<div class="empty">${I.box}<p>${T('s_pEmpty')}</p></div>`}</div>`;
+}
+function afterProducts() {
+  const add = DS.$('#addP', panel); add && add.addEventListener('click', () => productSheet(null));
+  DS.$$('[data-edit]', panel).forEach((b) => b.addEventListener('click', () => productSheet(D.products.find((p) => p.id === b.dataset.edit))));
+  DS.$$('[data-toggle]', panel).forEach((c) => c.addEventListener('change', () => act({ action: 'product.toggle', id: c.dataset.toggle }, { swap: `[data-pid="${CSS.escape(c.dataset.toggle)}"] .meta` })));
+  DS.$$('[data-stock]', panel).forEach((q) => {
+    const id = q.dataset.stock; const out = q.querySelector('output');
+    let n = D.products.find((p) => p.id === id).stock; let tm;
+    q.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
+      n = Math.max(0, Math.min(9999, n + Number(b.dataset.d))); out.textContent = num(n); DSM.roll(out, b.dataset.d > 0);
+      clearTimeout(tm); tm = setTimeout(() => act({ action: 'stock', id, stock: n }, { swap: `[data-pid="${CSS.escape(id)}"] .meta` }), 650);
+    }));
+  });
+}
+
+// photo: shrink in the browser, then upload as a JPEG data URL
+async function shrink(file, maxSide, q) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = new Image(); img.src = url; await img.decode();
+    const s = Math.min(1, maxSide / Math.max(img.naturalWidth, img.naturalHeight));
+    const c = document.createElement('canvas'); c.width = Math.round(img.naturalWidth * s); c.height = Math.round(img.naturalHeight * s);
+    const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
+    return c.toDataURL('image/jpeg', q);
+  } finally { URL.revokeObjectURL(url); }
+}
+async function upload(file) {
+  let data = await shrink(file, 1400, 0.82);
+  if (data.length > 1_950_000) data = await shrink(file, 1400, 0.7);
+  if (data.length > 1_950_000) data = await shrink(file, 1000, 0.7);
+  const r = await DS.api('/api/upload?e=' + encodeURIComponent(E), { data });
+  if (r.status === 403) { bad(); return null; }
+  return r.ok ? r.data.id : null;
+}
+
+function productSheet(p) {
+  const C = D.config, isNew = !p;
+  const s = { mode: p ? p.mode : 'ready', photos: p ? [...(p.photos || [])] : [], months: p ? [...(p.months || [])] : [], standing: p ? !!p.standing : false, stock: p ? p.stock : 0, lead: p ? p.lead || 7 : 7, cap: p && p.cap ? p.cap : 10 };
+  const html = `<form id="pf" novalidate>
+    <h2 style="font-size:24px;margin:4px 0 2px">${T(isNew ? 's_addProduct' : 's_editProduct')}</h2>
+    <p class="small" style="margin-bottom:20px">${T('s_pfIntro')}</p>
+    <div class="field"><span class="label">${T('s_photos')}</span><div class="ph" id="ph"></div><span class="hint">${esc(T('s_photosH', { n: num(C.maxPhotos) }))}</span></div>
+    <label class="field"><span class="label">${T('s_pname')}</span><input type="text" name="name" maxlength="60" value="${esc(p ? p.name : '')}"></label>
+    <label class="field"><span class="label">${T('s_kind')}</span><select name="kind">${C.kinds.map((k) => `<option value="${esc(k.id)}" ${p && p.kind === k.id ? 'selected' : ''}>${esc(DS.pick(k))}</option>`).join('')}</select></label>
+    <div class="fields"><label class="field"><span class="label">${T('s_price')}</span><input type="number" name="price" min="1" max="20000" inputmode="numeric" dir="ltr" value="${p ? esc(p.price) : ''}"></label>
+      <label class="field"><span class="label">${T('s_unit')}</span><input type="text" name="unit" maxlength="30" placeholder="${esc(T('s_unitP'))}" value="${esc(p ? p.unit : '')}"></label></div>
+    <label class="field"><span class="label">${T('s_desc')}</span><textarea name="desc" maxlength="800">${esc(p ? p.desc : '')}</textarea></label>
+    <div class="field"><span class="label">${T('s_availQ')}</span><div class="seg full" id="mseg">${MODES.map((m) => `<button type="button" data-mode="${m}" aria-pressed="${s.mode === m}">${T('s_m_' + m)}</button>`).join('')}</div><span class="hint" id="mhint"></span></div>
+    <div id="mfields"></div>
+    <label class="switchrow"><span><b>${T('s_standing')}</b><span class="small">${T('s_standingD')}</span></span><span class="switch"><input type="checkbox" name="standing" ${s.standing ? 'checked' : ''}></span></label>
+    <label class="field ${s.standing ? '' : 'hidden'}" id="capf"><span class="label">${T('s_cap')}</span><input type="number" name="cap" min="1" max="999" inputmode="numeric" dir="ltr" value="${esc(s.cap)}"><span class="hint">${T('s_capH')}</span></label>
+    <p class="error hidden" id="perr" role="alert"></p>
+    <button class="btn lg wide" type="submit" id="psave" style="margin-top:6px">${T('s_save')}</button>
+    ${isNew ? '' : `<div id="delz" style="text-align:center;margin-top:18px"><button type="button" class="textbtn warn" id="del">${T('s_delete')}</button></div>`}
+  </form>`;
+  const { el, close } = DS.sheet(html);
+  const f = el.querySelector('#pf');
+  const perr = el.querySelector('#perr');
+  const showErr = (msg) => { perr.textContent = msg; perr.classList.remove('hidden'); DSM.nudge(perr); };
+  const readMode = () => {
+    const st = f.elements.stock, ld = f.elements.lead;
+    if (st) s.stock = parseInt(st.value, 10) || 0;
+    if (ld) s.lead = parseInt(ld.value, 10) || 7;
+  };
+  function renderMode() {
+    el.querySelector('#mhint').textContent = T('s_mx_' + s.mode);
+    let h = '';
+    if (s.mode === 'ready') h = `<label class="field"><span class="label">${T('s_stockQ')}</span><input type="number" name="stock" min="0" max="9999" inputmode="numeric" dir="ltr" value="${esc(s.stock)}"></label>`;
+    if (s.mode === 'made') h = `<label class="field"><span class="label">${T('s_leadQ')}</span><input type="number" name="lead" min="1" max="60" inputmode="numeric" dir="ltr" value="${esc(s.lead)}"><span class="hint">${T('s_leadH')}</span></label>`;
+    if (s.mode === 'season') h = `<div class="field"><span class="label">${T('s_monthsQ')}</span><div class="monthsg" id="mg">${Array.from({ length: 12 }, (_, i) => i + 1).map((m) => `<button type="button" class="chip" data-m="${m}" aria-pressed="${s.months.includes(m)}">${esc(DS.date('2027-' + String(m).padStart(2, '0') + '-15', { month: 'short' }))}</button>`).join('')}</div></div>
+      <label class="field"><span class="label">${T('s_seasonStock')}</span><input type="number" name="stock" min="0" max="9999" inputmode="numeric" dir="ltr" value="${esc(s.stock)}"><span class="hint">${T('s_seasonStockH')}</span></label>`;
+    const mf = el.querySelector('#mfields'); mf.innerHTML = h;
+    mf.querySelectorAll('[data-m]').forEach((b) => b.addEventListener('click', () => {
+      const m = Number(b.dataset.m); s.months = s.months.includes(m) ? s.months.filter((x) => x !== m) : [...s.months, m];
+      b.setAttribute('aria-pressed', String(s.months.includes(m)));
+    }));
+  }
+  const seg = el.querySelector('#mseg');
+  seg.querySelectorAll('[data-mode]').forEach((b) => b.addEventListener('click', () => {
+    readMode(); s.mode = b.dataset.mode;
+    seg.querySelectorAll('[data-mode]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    DSM.segGlide(seg); renderMode(); DSM.swap(el.querySelector('#mfields'));
+  }));
+  requestAnimationFrame(() => DSM.segGlide(seg));
+  renderMode();
+
+  function renderPhotos() {
+    const ph = el.querySelector('#ph');
+    ph.innerHTML = s.photos.map((id, i) => `<div class="pt"><img src="${DS.imgUrl(id)}" alt=""><button type="button" data-rm="${i}" aria-label="${esc(T('s_removePhoto'))}">${I.x}</button></div>`).join('')
+      + (s.photos.length < C.maxPhotos ? `<label class="pt add">${I.camera}<span>${T('s_addPhoto')}</span><input type="file" accept="image/*" multiple class="sr"></label>` : '');
+    ph.querySelectorAll('[data-rm]').forEach((b) => b.addEventListener('click', () => { s.photos.splice(Number(b.dataset.rm), 1); renderPhotos(); }));
+    const inp = ph.querySelector('input[type=file]');
+    inp && inp.addEventListener('change', async () => {
+      const files = [...inp.files].slice(0, C.maxPhotos - s.photos.length);
+      const tile = inp.closest('.pt'); tile.classList.add('busy'); tile.querySelector('span').textContent = T('s_uploading');
+      for (const file of files) { const id = await upload(file).catch(() => null); if (id) s.photos.push(id); else DS.toast(esc(T('s_upErr'))); }
+      renderPhotos();
+    });
+  }
+  renderPhotos();
+
+  f.elements.standing.addEventListener('change', () => { s.standing = f.elements.standing.checked; el.querySelector('#capf').classList.toggle('hidden', !s.standing); });
+  f.addEventListener('submit', async (e) => {
+    e.preventDefault(); readMode();
+    if (!f.elements.name.value.trim()) return showErr(T('s_errPName'));
+    if (s.mode === 'season' && !s.months.length) return showErr(T('s_errMonths'));
+    const btn = el.querySelector('#psave'); btn.disabled = true;
+    const r = await act({
+      action: 'product', id: p ? p.id : undefined, name: f.elements.name.value, kind: f.elements.kind.value, price: f.elements.price.value,
+      unit: f.elements.unit.value, desc: f.elements.desc.value, photos: s.photos, mode: s.mode, stock: s.stock, lead: s.lead, months: s.months,
+      standing: s.standing, cap: f.elements.cap.value, active: p ? p.active : true,
+    }, { toast: T('s_saved'), swap: p ? `[data-pid="${CSS.escape(p.id)}"]` : '.card:last-child .prow:first-child' });
+    btn.disabled = false;
+    if (r.ok) close(); else if (r.status !== 403) showErr(errOf(r));
+  });
+  const del = el.querySelector('#del');
+  del && del.addEventListener('click', () => {
+    const z = el.querySelector('#delz');
+    z.innerHTML = `<div class="confirm"><p>${esc(T('s_delQ', { p: iso(p.name) }))}</p><div class="btnrow"><button type="button" class="btn line" id="keep">${T('s_keep')}</button><button type="button" class="btn danger" id="delYes">${T('s_delYes')}</button></div></div>`;
+    DSM.swap(z); z.scrollIntoView({ block: 'nearest' });
+    z.querySelector('#keep').addEventListener('click', () => { z.innerHTML = `<button type="button" class="textbtn warn" id="del2">${T('s_delete')}</button>`; z.querySelector('#del2').addEventListener('click', () => del.click()); });
+    z.querySelector('#delYes').addEventListener('click', async () => { const r = await act({ action: 'product.delete', id: p.id }, { toast: T('s_deleted') }); if (r.ok) close(); });
+  });
+}
+
+// ---------- Orders ----------
+function orderCard(o) {
+  const lines = o.lines.map((l) => `<li><span><bdi>${esc(num(l.qty))} × ${esc(l.name)}</bdi>${l.unit ? ` <span class="sub">· ${U(l.unit)}</span>` : ''}</span><span>${esc(money(l.price * l.qty))}</span></li>`).join('');
+  const pillCls = { new: 'dark', accepted: 'amber', paid: 'green', sent: 'green', received: 'green', declined: 'red', cancelled: 'red' }[o.status] || '';
+  const acts = [];
+  if (o.status === 'new') acts.push(`<button class="btn sm" type="button" data-act="accept">${T('s_accept')}</button>`, `<button class="btn line sm" type="button" data-act="decline">${T('s_decline')}</button>`);
+  if (o.status === 'accepted') acts.push(`<button class="btn sm" type="button" data-act="paid">${T('s_markPaid')}</button>`, `<button class="btn soft sm" type="button" data-act="sent">${T('s_markSent')}</button>`, `<button class="btn line sm" type="button" data-act="decline">${T('s_decline')}</button>`);
+  if (o.status === 'paid') acts.push(`<button class="btn sm" type="button" data-act="sent">${T('s_markSent')}</button>`);
+  const wa = (o.thread ? `<button class="btn line sm" type="button" data-msg="${esc(o.thread.id)}">${I.chat}${T('s_message')}</button>` : '') + waBtn(o.wa, 'order', { b: o.name, id: o.id });
+  const info = [];
+  if (o.note) info.push(T('s_buyerNote', { t: iso(o.note) }));
+  if (['accepted', 'paid'].includes(o.status) && o.ready) info.push(T('s_readyBy', { d: DS.date(o.ready) }));
+  if (o.sentNote) info.push(T('s_sentNote', { t: o.sentNote }));
+  if (o.status === 'declined' && o.declineReason) info.push(T('s_declineR', { t: o.declineReason }));
+  if (o.status === 'sent') info.push(T('s_waitBuyer'));
+  return `<article class="card ocard ${hlOrder === o.id ? 'hl' : ''}" data-oid="${esc(o.id)}">
+    <div class="top"><div><b style="font-size:17px">${esc(o.name || '·')}</b><div class="meta-l">${esc(cityName(o.city))} · ${esc(DS.pick(o.deliveryInfo) || '')}</div><div class="tiny">${esc(o.id)} · ${esc(DS.ago(o.created))}</div></div>
+      <span class="pill ${pillCls}">${T('s_st_' + o.status)}</span></div>
+    <ul class="lines" style="margin-top:8px">${lines}
+      <li class="total" style="font-size:16px"><span>${T('s_goods')}</span><span>${esc(money(o.goods))}</span></li>
+      <li><span class="sub" style="font-size:13.5px">${T('s_buyerTotal')}</span><span class="sub" style="font-size:13.5px">${esc(money(o.total))}</span></li></ul>
+    ${info.map((x) => `<div class="info-l">${esc(x)}</div>`).join('')}
+    ${acts.length || wa ? `<div class="acts">${acts.join('')}${wa}</div>` : ''}
+  </article>`;
+}
+function standingSection() {
+  const st = D.orders.filter((o) => o.type === 'standing');
+  const any = D.make.some((x) => x.products.length) || st.length;
+  if (!any) return `<div class="empty">${I.calendar}<p>${T('s_stEmpty')}</p></div>`;
+  return D.make.map((x) => {
+    const buyers = st.filter((o) => o.occasions.some((c) => c.id === x.id));
+    if (!x.products.length && !buyers.length) return '';
+    if (!buyers.length) return `<div class="card flat occmini"><div class="row between wrap-ok"><b>${esc(DS.pick(x))}</b><span class="small">${esc(x.open ? T('s_occCloses', { d: DS.date(x.closes) }) : T('s_occClosed'))}</span></div><p class="small" style="margin:2px 0 0">${T('s_noBuyers')}</p></div>`;
+    const make = x.products.length ? `<div class="mk">${x.products.map((p) => `<div class="mkr"><div class="row between" style="align-items:baseline"><span><b>${U(p.name)}</b>${p.unit ? `<span class="tiny" style="display:block">${U(p.unit)}</span>` : ''}</span><span class="small num" style="text-align:end">${esc(T('s_mkLine', { c: num(p.confirmed), r: num(p.reserved), cap: num(p.cap) }))}</span></div>
+      <div class="meter two"><i class="r" style="width:${p.cap ? Math.min(100, (p.reserved / p.cap) * 100) : 0}%"></i><i class="c" style="width:${p.cap ? Math.min(100, (p.confirmed / p.cap) * 100) : 0}%"></i></div></div>`).join('')}
+      <p class="tiny" style="margin:8px 0 0"><span class="key c"></span>${T('s_col_c')} <span class="key r"></span>${T('s_col_r')}</p></div>` : '';
+    const rows = buyers.map((o) => {
+      const c = o.occasions.find((y) => y.id === x.id);
+      const status = o.cancelled ? 'cancelled' : c.status;
+      const canPaid = !o.cancelled && c.status === 'confirmed';
+      const canSent = !o.cancelled && (c.paid || D.maker.cash);
+      return `<li data-cy="${esc(o.id)}-${esc(x.id)}" style="display:block"><div class="row between" style="align-items:flex-start"><div style="min-width:0"><b>${esc(o.name || '·')}</b> <span class="pill ${status === 'confirmed' ? 'green' : status === 'pending' ? 'amber' : ''}" style="margin-inline-start:4px">${T('s_cy_' + status)}</span><div class="meta-l">${esc(cityName(o.city))} · ${c.lines.map((l) => U(num(l.qty) + ' × ' + l.name)).join(', ')} · <span class="num">${esc(money(c.goods))}</span></div></div>
+        ${waBtn(o.wa, 'standing', { b: o.name, o: { en: x.en, ar: x.ar } })}</div>
+        <div class="cyc"><label class="switch"><input type="checkbox" data-cycle="paid" data-id="${esc(o.id)}" data-occ="${esc(x.id)}" ${c.paid ? 'checked' : ''} ${canPaid ? '' : 'disabled'}>${T('s_cyPaid')}</label>
+        <label class="switch"><input type="checkbox" data-cycle="sent" data-id="${esc(o.id)}" data-occ="${esc(x.id)}" ${c.sent ? 'checked' : ''} ${canSent ? '' : 'disabled'}>${T('s_cySent')}</label></div></li>`;
+    }).join('');
+    return `<div class="card" style="margin-bottom:14px"><div class="row between wrap-ok"><h3 style="margin:0">${esc(DS.pick(x))}</h3><span class="pill ${x.open ? 'amber' : ''}">${esc(x.open ? T('s_occCloses', { d: DS.date(x.closes) }) : T('s_occClosed'))}</span></div>
+      <p class="small" style="margin:2px 0 10px">${esc(T('s_ships', { d: DS.date(x.ships) }))}</p>
+      ${make ? `<p class="eyebrow" style="margin:14px 0 0">${T('s_makeList')}</p>${make}` : ''}
+      <p class="eyebrow" style="margin:20px 0 0">${T('s_buyers')}</p>
+      ${rows ? `<ul class="list">${rows}</ul><p class="tiny" style="margin-top:8px">${T('s_cyHint')}</p>` : `<p class="small" style="margin-top:8px">${T('s_noBuyers')}</p>`}</div>`;
+  }).join('');
+}
+function orders() {
+  const once = D.orders.filter((o) => o.type === 'once');
+  if (!oFilter) oFilter = once.some((o) => o.status === 'new') ? 'new' : once.some((o) => GROUP.send.includes(o.status)) ? 'send' : 'new';
+  if (hlOrder) { const o = once.find((x) => x.id === hlOrder); if (o) oFilter = Object.keys(GROUP).find((g) => GROUP[g].includes(o.status)); }
+  const list = once.filter((o) => GROUP[oFilter].includes(o.status));
+  const nSt = D.orders.filter((o) => o.type === 'standing' && !o.cancelled).length;
+  return `<div class="seg full" id="oseg" style="margin-bottom:18px"><button type="button" data-v="once" aria-pressed="${oView === 'once'}">${T('s_once')} <span class="num">${num(once.length)}</span></button><button type="button" data-v="occasions" aria-pressed="${oView === 'occasions'}">${T('s_standingT')} <span class="num">${num(nSt)}</span></button></div>
+    <div id="obody">${oView === 'once' ? `<div class="chips" id="ochips" style="margin-bottom:16px">${Object.keys(GROUP).map((g) => `<button class="chip" type="button" data-f="${g}" aria-pressed="${oFilter === g}">${T('s_f_' + g)} · ${num(once.filter((o) => GROUP[g].includes(o.status)).length)}</button>`).join('')}</div>
+      ${list.length ? list.map(orderCard).join('') : `<div class="empty">${I.bag}<p>${T('s_oEmpty_' + oFilter)}</p></div>`}` : standingSection()}</div>`;
+}
+function afterOrders() {
+  const seg = DS.$('#oseg', panel);
+  requestAnimationFrame(() => DSM.segGlide(seg));
+  seg.querySelectorAll('[data-v]').forEach((b) => b.addEventListener('click', () => {
+    if (oView === b.dataset.v) return; oView = b.dataset.v; hlOrder = null;
+    seg.querySelectorAll('[data-v]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); DSM.segGlide(seg);
+    const nb = document.createElement('div'); nb.innerHTML = orders(); DS.$('#obody', panel).replaceWith(nb.querySelector('#obody'));
+    bindOrderBody(); DSM.swap(DS.$('#obody', panel));
+  }));
+  bindOrderBody();
+  if (hlOrder) { const c = panel.querySelector(`[data-oid="${CSS.escape(hlOrder)}"]`); if (c) { c.scrollIntoView({ block: 'center' }); } hlOrder = null; }
+}
+function bindOrderBody() {
+  DS.$$('#ochips [data-f]', panel).forEach((b) => b.addEventListener('click', () => { oFilter = b.dataset.f; renderPanel(); DSM.swap(DS.$('#obody', panel)); }));
+  DS.$$('[data-oid] [data-act]', panel).forEach((b) => b.addEventListener('click', () => {
+    const o = D.orders.find((x) => x.id === b.closest('[data-oid]').dataset.oid);
+    const a = b.dataset.act;
+    if (a === 'paid') { b.disabled = true; act({ action: 'order', id: o.id, status: 'paid' }, { toast: T('s_done_paid') }); return; }
+    orderSheet(o, a);
+  }));
+  DS.$$('[data-msg]', panel).forEach((b) => b.addEventListener('click', () => { openThread = b.dataset.msg; setTab('messages', 'thread'); }));
+  DS.$$('[data-cycle]', panel).forEach((c) => c.addEventListener('change', () => {
+    act({ action: 'cycle', id: c.dataset.id, occasion: c.dataset.occ, field: c.dataset.cycle, value: c.checked }, { swap: `[data-cy="${CSS.escape(c.dataset.id + '-' + c.dataset.occ)}"] .pill` });
+  }));
+}
+function orderSheet(o, kind) {
+  const cfg = {
+    accept: { h: 's_acceptH', p: 's_acceptP', field: `<label class="field"><span class="label">${T('s_readyQ')}</span><input type="date" name="v" min="${todayIso()}" value="${esc(o.ready || '')}"></label>`, btn: `<button class="btn lg wide" type="submit">${T('s_accept')}</button>`, status: 'accepted' },
+    decline: { h: 's_declineH', p: 's_declineP', field: `<label class="field"><span class="label">${T('s_reasonQ')}</span><input type="text" name="v" maxlength="200" placeholder="${esc(T('s_reasonP'))}"></label>`, btn: `<button class="btn lg wide danger" type="submit">${T('s_decline')}</button>`, status: 'declined' },
+    sent: { h: 's_sentH', p: 's_sentP', field: `<label class="field"><span class="label">${T('s_noteQ')}</span><input type="text" name="v" maxlength="200" placeholder="${esc(T('s_noteP'))}"></label>`, btn: `<button class="btn lg wide" type="submit">${T('s_markSent')}</button>`, status: 'sent' },
+  }[kind];
+  const { el, close } = DS.sheet(`<form novalidate><h2 style="font-size:24px;margin:4px 0 6px">${esc(T(cfg.h, { id: o.id }))}</h2><p class="small" style="margin-bottom:20px">${T(cfg.p)}</p>${cfg.field}<p class="error hidden" role="alert"></p>${cfg.btn}</form>`);
+  const f = el.querySelector('form');
+  f.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const v = f.elements.v.value.trim();
+    const body = { action: 'order', id: o.id, status: cfg.status };
+    if (kind === 'accept' && v) body.ready = v;
+    if (kind === 'decline') body.reason = v;
+    if (kind === 'sent') body.note = v;
+    f.querySelector('button[type=submit]').disabled = true;
+    const r = await act(body, { toast: T('s_done_' + cfg.status), swap: `[data-oid="${CSS.escape(o.id)}"]` });
+    if (r.ok || (r.data && r.data.error === 'state')) close();
+    else { f.querySelector('button[type=submit]').disabled = false; const er = f.querySelector('.error'); er.textContent = errOf(r); er.classList.remove('hidden'); }
+  });
+}
+
+// ---------- Messages ----------
+function threadTag(t) {
+  if (t.order) return esc(T('s_order', { id: t.order }));
+  if (t.product) return esc(T('s_about', { p: iso(t.product) }));
+  return T('s_general');
+}
+function messages() {
+  const t = openThread && D.threads.find((x) => x.id === openThread);
+  if (t) {
+    const msgs = t.msgs.length ? t.msgs.map((m) => `<div class="bubble ${m.from === 'm' ? 'me' : 'them'}">${esc(m.text)}<time>${esc(DS.ago(m.at))}</time></div>`).join('') : `<p class="small" style="text-align:center;margin:30px 0">${T('s_noMsgs')}</p>`;
+    return `<button class="btn ghost sm" type="button" id="tback" style="margin-inline-start:-12px;margin-bottom:10px"><span class="flip" style="display:inline-flex">${I.back}</span>${T('s_back')}</button>
+      <div class="chatwrap" data-thread="${esc(t.id)}">
+        <div class="row between wrap-ok" style="margin-bottom:12px"><div class="row" style="gap:10px">${DS.avatar({ name: t.name }, 'sm')}<div><b>${esc(t.name || '·')}</b><div>${t.order ? `<button class="textbtn" type="button" id="toOrder" style="font-size:13.5px">${esc(T('s_order', { id: t.order }))}</button>` : `<span class="small">${esc(t.product ? T('s_about', { p: iso(t.product) }) : T('s_general'))}</span>`}</div></div></div>
+          ${waBtn(t.wa, 'thread', { b: t.name })}</div>
+        <div class="chat" id="chat">${msgs}</div>
+        <form class="composer" id="reply"><textarea name="text" rows="1" maxlength="1000" placeholder="${esc(T('s_replyP'))}" aria-label="${esc(T('s_replyP'))}"></textarea><button class="btn" type="submit">${T('s_send')}</button></form>
+        <p class="tiny" style="margin:10px 0 0">${T('s_replyNote')}</p>
+      </div>`;
+  }
+  const shown = D.threads.filter((x) => x.msgs.length || x.id === openThread);
+  if (!shown.length) return `<div class="empty">${I.chat}<p>${T('s_mEmpty')}</p></div>`;
+  return `<div class="card" style="padding-block:4px">${shown.map((x) => {
+    const last = x.msgs[x.msgs.length - 1];
+    return `<button class="thr ${x.unread ? 'unread' : ''}" type="button" data-th="${esc(x.id)}">${DS.avatar({ name: x.name })}<span style="min-width:0"><b class="nm">${esc(x.name || '·')}</b><span class="tag">${threadTag(x)}</span><span class="last" style="display:block">${esc(last ? (last.from === 'm' ? '↩ ' : '') + last.text : T('s_noMsgs'))}</span></span>
+      <span class="side">${esc(last ? DS.ago(last.at) : DS.ago(x.created))}${x.unread ? '<span class="udot" aria-hidden="true"></span>' : ''}</span></button>`;
+  }).join('')}</div>`;
+}
+function afterMessages() {
+  DS.$$('[data-th]', panel).forEach((b) => b.addEventListener('click', () => { openThread = b.dataset.th; renderPanel(); DSM.step(panel, 1); }));
+  const back = DS.$('#tback', panel);
+  if (!back) return;
+  back.addEventListener('click', () => { openThread = null; renderPanel(); DSM.step(panel, -1); });
+  const t = D.threads.find((x) => x.id === openThread);
+  const chat = DS.$('#chat', panel); chat.scrollTop = chat.scrollHeight;
+  const to = DS.$('#toOrder', panel); to && to.addEventListener('click', () => { const o = D.orders.find((x) => x.id === t.order); if (o && o.type === 'standing') setTab('orders', 'occasions'); else setTab('orders', t.order); });
+  if (t.unread) act({ action: 'read', thread: t.id }, { noPanel: true });
+  const f = DS.$('#reply', panel);
+  const ta = f.elements.text;
+  ta.addEventListener('input', () => { ta.style.height = '48px'; ta.style.height = Math.min(160, ta.scrollHeight + 2) + 'px'; });
+  f.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const text = ta.value.trim(); if (!text) { DSM.nudge(ta); return; }
+    const btn = f.querySelector('button'); btn.disabled = true;
+    const r = await act({ action: 'reply', thread: t.id, text });
+    if (!r.ok) { btn.disabled = false; DS.toast(esc(errOf(r))); return; }
+    const last = DS.$('#chat .bubble:last-child', panel); DSM.swap(last);
+  });
+}
+
+// ---------- Followers & reviews ----------
+function people() {
+  const f = D.followers.slice().sort((a, b) => b.at - a.at);
+  const rating = D.insights.rating;
+  return `<div class="sec"><h2>${T('s_followers')} <span class="small num">${num(f.length)}</span></h2></div>
+    <div class="note" style="margin-bottom:12px">${I.chat}<span>${T('s_followNote')}</span></div>
+    <div class="card">${f.length ? `<ul class="list">${f.map((x) => `<li>${DS.avatar({ name: x.name }, 'sm')}<div class="grow"><b style="font-weight:620">${esc(x.name)}</b><div class="small">${esc(x.product ? T('s_waitsFor', { p: iso(x.product) }) : T('s_since', { d: DS.date(new Date(x.at).toISOString()) }))}</div></div>${waBtn(x.wa, x.product ? 'back' : 'follow', { b: x.name, p: x.product || '' })}</li>`).join('')}</ul>` : `<div class="empty">${I.heart}<p>${T('s_fEmpty')}</p></div>`}</div>
+    <div class="sec"><h2>${T('s_reviews')}</h2>${rating.count ? `<p class="small">${DS.stars(rating.avg)} ${esc(rating.count === 1 ? T('s_avg1', { a: num(rating.avg) }) : T('s_avg', { a: num(rating.avg), n: num(rating.count) }))}</p>` : ''}</div>
+    <div class="card">${D.reviews.length ? D.reviews.map((r) => `<div class="rev"><div class="row between"><span class="stars-l">${DS.stars(r.stars)}</span><span class="tiny">${esc(DS.date(new Date(r.at).toISOString(), { day: 'numeric', month: 'short', year: 'numeric' }))}</span></div>
+      ${r.text ? `<p class="body" style="margin:6px 0 4px">${esc(r.text)}</p>` : ''}<div class="small">${esc(r.name)}${r.product ? ' · ' + esc(r.product) : ''}</div></div>`).join('') : `<div class="empty">${I.star}<p>${T('s_rEmpty')}</p></div>`}</div>`;
+}
+
+// ---------- Settings ----------
+function settings() {
+  const m = D.maker;
+  return `<div class="sec"><h2>${T('s_profile')}</h2></div>
+    <form class="card" id="pform" novalidate>
+      <div class="row" style="margin-bottom:20px">${DS.avatar(m, 'pick')}<div><b style="display:block;font-weight:600">${T('s_photo')}</b><label class="btn line sm" style="margin-top:6px" id="phl">${I.camera}<span>${T('s_changePhoto')}</span><input type="file" accept="image/*" class="sr" id="pphoto"></label></div></div>
+      <label class="field"><span class="label">${T('s_name')}</span><input type="text" name="name" maxlength="60" value="${esc(m.name)}"></label>
+      <label class="field"><span class="label">${T('s_town')}</span><input type="text" name="town" maxlength="40" value="${esc(m.town)}"></label>
+      <label class="field"><span class="label">${T('s_story')}</span><textarea name="story" maxlength="400">${esc(m.story)}</textarea></label>
+      <label class="field"><span class="label">${T('s_wa')}</span><input type="tel" name="wa" dir="ltr" inputmode="tel" value="${esc('+' + m.wa)}"><span class="hint">${T('s_waH')}</span></label>
+      <label class="field"><span class="label">${T('s_pay')}</span><input type="url" name="payLink" dir="ltr" inputmode="url" placeholder="https://" value="${esc(m.payLink || '')}"><span class="hint">${T('s_payH')}</span></label>
+      <label class="switchrow"><span><b>${T('s_cash')}</b><span class="small">${T('s_cashD')}</span></span><span class="switch"><input type="checkbox" name="cash" ${m.cash ? 'checked' : ''}></span></label>
+      <p class="error hidden" id="pferr" role="alert"></p>
+      <button class="btn lg wide" type="submit">${T('s_saveProfile')}</button>
+    </form>
+    <div class="sec"><h2>${T('s_shopState')}</h2></div>
+    <div class="card" id="shopstate"><p class="body">${T(m.off ? 's_isClosed' : 's_isOpen')}</p>
+      <div id="closez">${m.off ? `<button class="btn" type="button" id="reopen">${T('s_reopen')}</button>` : `<button class="btn danger" type="button" id="closeShop">${T('s_close')}</button>`}</div></div>
+    <div class="sec"><h2>${T('s_stall')}</h2></div>
+    <div class="card"><div class="row between wrap-ok"><span class="pill dark" style="font-size:15px;padding:6px 14px">${esc(m.code)}</span>${m.verified ? `<span class="verified">${I.seal}${T('s_verified')}</span>` : ''}</div>
+      <p class="small" style="margin:12px 0 14px">${esc(T('s_stallP', { c: m.code }))}</p>
+      <div class="btnrow"><a class="btn line" href="/card?slug=${encodeURIComponent(m.slug)}" target="_blank" rel="noopener">${I.qr}${T('s_printCard')}</a><a class="btn line" href="/m/${encodeURIComponent(m.slug)}" target="_blank" rel="noopener">${I.eye}${T('s_viewShop')}</a></div></div>
+    <div class="sec"><h2>${T('s_keyH')}</h2></div>
+    <div class="card"><p class="small" style="margin:0">${T('s_keyP')}</p><div class="keybox">${esc(studioUrl())}</div>
+      <div class="btnrow"><button class="btn line" type="button" id="copyKey">${T('s_copy')}</button><a class="btn line" href="${esc(DS.waLink(m.wa, T('s_waKey', { u: studioUrl() })))}" target="_blank" rel="noopener">${I.wa}${T('s_sendMe')}</a></div>
+      <div style="text-align:center;margin-top:16px"><button class="textbtn warn" type="button" id="forget">${T('s_forget')}</button></div></div>`;
+}
+function afterSettings() {
+  const f = DS.$('#pform', panel);
+  const err = DS.$('#pferr', panel);
+  const body = (extra) => ({ action: 'profile', name: f.elements.name.value, town: f.elements.town.value, story: f.elements.story.value, wa: f.elements.wa.value, payLink: f.elements.payLink.value, cash: f.elements.cash.checked, photo: D.maker.photo, ...extra });
+  f.addEventListener('submit', async (e) => {
+    e.preventDefault(); err.classList.add('hidden');
+    const b = f.querySelector('button[type=submit]'); b.disabled = true;
+    const r = await act(body(), { toast: T('s_saved'), swap: '#pform' });
+    b.disabled = false;
+    if (!r.ok && r.status !== 403) { const e2 = DS.$('#pferr', panel); e2.textContent = errOf(r); e2.classList.remove('hidden'); DSM.nudge(e2); }
+  });
+  DS.$('#pphoto', panel).addEventListener('change', async (e) => {
+    const file = e.target.files[0]; if (!file) return;
+    const lbl = DS.$('#phl span', panel); lbl.textContent = T('s_uploading');
+    const id = await upload(file).catch(() => null);
+    if (!id) { lbl.textContent = T('s_changePhoto'); DS.toast(esc(T('s_upErr'))); return; }
+    const m = D.maker;
+    const r = await act({ action: 'profile', name: m.name, town: m.town, story: m.story, wa: m.wa, payLink: m.payLink, cash: m.cash, photo: id }, { toast: T('s_saved') });
+    if (r.ok) DSM.pop(DS.$('.avatar.pick', panel));
+  });
+  const ro = DS.$('#reopen', panel); ro && ro.addEventListener('click', () => act({ action: 'reopen' }, { toast: T('s_openedT'), swap: '#shopstate' }));
+  const cs = DS.$('#closeShop', panel);
+  cs && cs.addEventListener('click', () => {
+    const z = DS.$('#closez', panel);
+    z.innerHTML = `<div class="confirm"><p>${T('s_closeQ')}</p><div class="btnrow"><button class="btn line" type="button" id="cno">${T('s_cancel')}</button><button class="btn danger" type="button" id="cyes">${T('s_closeYes')}</button></div></div>`;
+    DSM.swap(z);
+    z.querySelector('#cno').addEventListener('click', () => { renderPanel(); });
+    z.querySelector('#cyes').addEventListener('click', () => act({ action: 'close' }, { toast: T('s_closedT'), swap: '#shopstate' }));
+  });
+  DS.$('#copyKey', panel).addEventListener('click', () => copy(studioUrl(), T('s_linkCopied')));
+  DS.$('#forget', panel).addEventListener('click', () => { try { localStorage.removeItem('ds-studio'); } catch {} DS.toast(esc(T('s_forgotten')), 5000); });
+}
+
+// ---------- states and loading ----------
+function state(icon, h, p, actions) {
+  head.innerHTML = ''; tabsEl.classList.add('hidden');
+  panel.innerHTML = `<div class="bigstate"><span class="ic" style="display:block">${I[icon]}</span><h1 class="h2">${h}</h1><p class="lede" style="margin:10px auto 26px;font-size:18px">${p}</p>${actions}</div>`;
+  const svg = panel.querySelector('.bigstate .ic svg'); svg && svg.classList.add('ic');
+}
+function bad() {
+  if (!DS.qs('e')) { try { localStorage.removeItem('ds-studio'); } catch {} }
+  D = null;
+  state('x', T('s_badH'), T('s_badP'), `<a class="btn lg" href="/join">${T('s_setup')}</a>`);
+}
+async function load(quiet) {
+  if (!E) { state('user', T('s_noKeyH'), T('s_noKeyP'), `<a class="btn lg" href="/join">${T('s_setup')}</a>`); return; }
+  if (!quiet && !D) panel.innerHTML = `<div class="skel title" style="margin-top:8px"></div><div class="kpis"><div class="skel" style="height:96px"></div><div class="skel" style="height:96px"></div><div class="skel" style="height:96px"></div></div><div class="skel" style="height:180px;margin-top:14px"></div>`;
+  const r = await DS.api('/api/studio?e=' + encodeURIComponent(E));
+  if (r.status === 403) return bad();
+  if (!r.ok) { if (!D) state('x', T('s_err'), '', `<button class="btn lg" type="button" onclick="load()">${T('s_retry')}</button>`); return; }
+  const first = !D;
+  const changed = first || JSON.stringify(r.data) !== JSON.stringify(D);
+  D = r.data;
+  if (first) { renderHead(); renderTabs(); renderPanel(); return; }
+  if (changed) {
+    renderHead(); updateCounts();
+    const busy = document.querySelector('.sheet') || (document.activeElement && panel.contains(document.activeElement) && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
+    if (!busy && tab !== 'settings') renderPanel();
+  }
+}
+setInterval(() => { if (!document.hidden && D) load(true); }, 45000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && D) load(true); });
+document.addEventListener('lang', () => { document.title = T('s_title') + ' · ' + T('brand'); if (D) { renderHead(); renderTabs(); renderPanel(); } else load(); });
+document.title = T('s_title') + ' · ' + T('brand');
+load();
+</script>
+</body>
+</html>

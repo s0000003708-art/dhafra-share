@@ -7,13 +7,31 @@ module.exports = {
     { id: 'eid-adha-2027', en: 'Eid al-Adha', ar: 'عيد الأضحى', closes: '2027-04-28', ships: '2027-05-10', note: { en: 'the week before Eid', ar: 'قبل العيد بأسبوع' } },
     { id: 'national-day-2027', en: 'National Day', ar: 'اليوم الوطني', closes: '2027-11-10', ships: '2027-11-24', note: { en: 'before 2 December', ar: 'قبل ٢ ديسمبر' } },
   ],
-  // Pilot estimates until a courier quote exists. Shown to everyone as estimates.
-  fees: { pickup: 12, door: 30, handling: 8 },
+  // Delivery options. Pilot estimates until a courier quote exists; shown to everyone as estimates.
+  // "collect" is free collection from the maker in Al Dhafra, for local buyers.
+  delivery: {
+    collect: { fee: 0, handling: 0, en: 'Collect from the maker', ar: 'استلام من الصانعة', note: { en: 'In Al Dhafra. Free.', ar: 'في الظفرة. مجاناً.' } },
+    pickup: { fee: 12, handling: 8, en: 'Pickup point in your city', ar: 'نقطة استلام في مدينتك', note: { en: 'Shared weekly shipment from Liwa.', ar: 'شحنة أسبوعية مشتركة من ليوا.' } },
+    door: { fee: 30, handling: 8, en: 'To your door', ar: 'إلى باب بيتك', note: { en: 'Same shipment, delivered home.', ar: 'الشحنة نفسها، تصلك إلى البيت.' } },
+  },
+  // The shared shipment leaves Liwa on this weekday (0 Sunday .. 6 Saturday).
+  shipDay: 3,
   cities: [
     { id: 'abu-dhabi', en: 'Abu Dhabi', ar: 'أبوظبي' },
     { id: 'dubai', en: 'Dubai', ar: 'دبي' },
     { id: 'al-ain', en: 'Al Ain', ar: 'العين' },
+    { id: 'al-dhafra', en: 'Al Dhafra', ar: 'الظفرة' },
+    { id: 'sharjah', en: 'Sharjah', ar: 'الشارقة' },
   ],
-  kinds: ['dates', 'sweets', 'bukhoor', 'spices', 'craft', 'other'],
-  maxItems: 4,
+  kinds: [
+    { id: 'dates', en: 'Dates', ar: 'تمور' },
+    { id: 'sweets', en: 'Sweets', ar: 'حلويات' },
+    { id: 'bukhoor', en: 'Bukhoor & oud', ar: 'بخور وعود' },
+    { id: 'spices', en: 'Spices & food', ar: 'بهارات وأطعمة' },
+    { id: 'craft', en: 'Crafts', ar: 'حِرف' },
+    { id: 'honey', en: 'Honey & dairy', ar: 'عسل وألبان' },
+    { id: 'other', en: 'Other', ar: 'أخرى' },
+  ],
+  maxProducts: 24,
+  maxPhotos: 4,
 };

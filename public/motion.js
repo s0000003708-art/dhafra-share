@@ -1,141 +1,138 @@
-// Dhafra Share motion layer. One place for timing, easing and every moving part.
-// Rules: transform and opacity only; content is visible without this file;
-// everything stops under "reduce motion".
+/* Dhafra Share v2 motion. One file owns every moving part, so the whole site moves the same way.
+
+   Motion contract (what moves, why, and how it ends):
+   1. Page arrival   main fades up 8px, 520ms, once. Between pages the browser cross-fades
+                     (View Transitions); a product photo glides from its card into the product page.
+   2. Scroll reveal  catalog cards and sections rise 16px as they enter, once; cards in one row
+                     follow each other by 55ms, never more than 330ms in total.
+   3. Feedback       the bag badge pops when something is added; the toast slides up from below;
+                     a number that changes rolls to its new value.
+   4. Sheets         slide up from the bottom on phones and in from the side on wide screens,
+                     with the page dimming behind; closing is quicker than opening.
+   5. Controls       the segmented control and the tab underline glide to the chosen item.
+   6. Data           chart bars grow from the baseline and key figures count up, once, on first view.
+   7. Success        the check mark draws itself.
+   Reduced motion: none of the above moves; every element is shown in its final state at once,
+   and the setting is followed live if it changes. No decorative loops anywhere.            */
 (function () {
-  const DS = window.DS;
   const RM = matchMedia('(prefers-reduced-motion: reduce)');
-  const ok = () => !RM.matches && 'animate' in Element.prototype;
-  const EASE = 'cubic-bezier(.2,.7,.2,1)';
-  const SPRING = 'cubic-bezier(.34,1.45,.64,1)';
-  const T = { stage: 460, rise: 560, step: 70, pop: 380 };
+  const can = () => !RM.matches && typeof Element.prototype.animate === 'function';
+  const OUT = 'cubic-bezier(.16,1,.3,1)';
+  const SPRING = 'cubic-bezier(.34,1.4,.64,1)';
   const rtl = () => document.documentElement.dir === 'rtl';
-  if (ok()) document.documentElement.classList.add('motion');
+  const set = () => document.documentElement.classList.toggle('motion', can());
+  set(); RM.addEventListener && RM.addEventListener('change', set);
 
-  // ---------- stage entry: the page slides in the direction you are going, then its blocks rise in turn ----------
-  function blocks(el) {
-    const out = [];
-    [...el.children].forEach((c) => {
-      if (c.classList.contains('hidden') || c.offsetParent === null) return;
-      if (c.matches('.tiles, .stat-row')) out.push(...[...c.children].slice(0, 8));
-      else out.push(c);
-    });
-    return out.slice(0, 14);
-  }
-  function rise(list, delay, step) {
-    list.forEach((n, i) => n.animate(
-      [{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }],
-      { duration: T.rise, delay: delay + i * (step || T.step), easing: EASE, fill: 'backwards' }));
-  }
-  function grow(root) {
-    root.querySelectorAll('.meter i').forEach((m, i) => m.animate(
-      [{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }],
-      { duration: 900, delay: 250 + i * 90, easing: EASE, fill: 'backwards' }));
-  }
-  function show(el, dir) {
-    el.classList.remove('hidden', 'enter');
-    window.scrollTo({ top: 0 });
-    const d = (dir == null ? DS.dir || 1 : dir) * (rtl() ? -1 : 1);
-    DS.dir = 1;
-    if (!ok()) return;
-    el.animate([{ opacity: 0, transform: `translateX(${16 * d}px)` }, { opacity: 1, transform: 'none' }], { duration: T.stage, easing: EASE });
-    rise(blocks(el), 60);
-    grow(el);
-    countIn(el);
-    el.querySelectorAll('.check-draw').forEach(drawCheck);
+  // 1. page arrival
+  function arrive() {
+    const main = document.querySelector('main');
+    if (main && can()) { main.classList.remove('enter'); void main.offsetWidth; main.classList.add('enter'); }
   }
 
-  // ---------- numbers count up to their value ----------
-  function tween(el, to, fmt, ms) {
-    if (!ok()) return;
-    const start = performance.now();
-    const f = fmt === 'money' ? DS.money : DS.num;
-    const final = el.textContent;
-    (function frame(now) {
-      const p = Math.min(1, (now - start) / (ms || 1100));
-      const e = 1 - Math.pow(1 - p, 3);
-      el.textContent = p < 1 ? f(Math.round(to * e)) : final;
-      if (p < 1) requestAnimationFrame(frame);
-    })(start);
-  }
-  function countIn(root) {
-    root.querySelectorAll('[data-count]').forEach((el) => tween(el, Number(el.dataset.count), el.dataset.fmt));
-  }
+  // 1b. shared product photo between card and product page
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest && e.target.closest('a.pcard');
+    if (!a || !can()) return;
+    document.querySelectorAll('[style*="view-transition-name"]').forEach((n) => { n.style.viewTransitionName = ''; });
+    const m = a.querySelector('.media > img, .media > .art');
+    if (m) m.style.viewTransitionName = 'hero';
+  });
+  addEventListener('pageshow', () => document.querySelectorAll('.pcard .media > *').forEach((n) => { n.style.viewTransitionName = ''; }));
 
-  // ---------- scroll reveal for story-style pages ----------
+  // 2. scroll reveal, with a short stagger for items that enter together
   let io;
   function reveal(root) {
-    if (!ok() || !('IntersectionObserver' in window)) return;
-    io = io || new IntersectionObserver((entries) => entries.forEach((en) => {
-      if (!en.isIntersecting) return;
-      const el = en.target;
-      io.unobserve(el);
-      el.classList.add('in');
-      countIn(el);
-      grow(el);
-      el.dispatchEvent(new CustomEvent('reveal'));
-    }), { rootMargin: '0px 0px -12% 0px', threshold: 0.12 });
-    (root || document).querySelectorAll('[data-reveal]').forEach((el) => {
-      [...el.querySelectorAll('[data-stagger] > *')].forEach((c, i) => c.style.setProperty('--i', i));
-      el.classList.add('rv');
-      io.observe(el);
+    const els = [...(root || document).querySelectorAll('[data-reveal]:not(.in)')];
+    if (!can() || !('IntersectionObserver' in window)) { els.forEach((n) => n.classList.add('in')); return; }
+    io = io || new IntersectionObserver((entries) => {
+      const coming = entries.filter((en) => en.isIntersecting).map((en) => en.target)
+        .sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top || a.getBoundingClientRect().left - b.getBoundingClientRect().left);
+      coming.forEach((el, i) => { el.style.setProperty('--delay', Math.min(i * 55, 330) + 'ms'); el.classList.add('in'); io.unobserve(el); });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+    els.forEach((n) => io.observe(n));
+  }
+
+  // 3. feedback
+  function pop(el) { if (el && can()) el.animate([{ transform: 'scale(.6)' }, { transform: 'scale(1.18)', offset: .55 }, { transform: 'scale(1)' }], { duration: 420, easing: OUT }); }
+  function roll(el, up) { if (el && can()) el.animate([{ opacity: 0, transform: `translateY(${up ? 8 : -8}px)` }, { opacity: 1, transform: 'none' }], { duration: 260, easing: OUT }); }
+  function nudge(el) { if (el && can()) el.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-6px)' }, { transform: 'translateX(5px)' }, { transform: 'translateX(-3px)' }, { transform: 'none' }], { duration: 360, easing: 'ease-out' }); }
+  function toastIn(el) {
+    if (!can()) return;
+    el.animate([{ opacity: 0, transform: 'translate(-50%, 18px) scale(.97)' }, { opacity: 1, transform: 'translate(-50%, 0) scale(1)' }], { duration: 420, easing: OUT });
+  }
+  function toastOut(el) {
+    if (!can()) return Promise.resolve();
+    return el.animate([{ opacity: 1, transform: 'translate(-50%, 0)' }, { opacity: 0, transform: 'translate(-50%, 10px)' }], { duration: 220, easing: 'ease-in', fill: 'forwards' }).finished.catch(() => {});
+  }
+  document.addEventListener('bag', () => pop(document.getElementById('navBagN')));
+
+  // 4. sheets
+  const wide = () => matchMedia('(min-width: 760px)').matches;
+  function sheetIn(el, scrim) {
+    if (!can()) return;
+    scrim.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 280, easing: 'linear' });
+    const from = wide() ? `translateX(${rtl() ? -40 : 40}px)` : 'translateY(100%)';
+    el.animate([{ transform: from, opacity: wide() ? 0 : 1 }, { transform: 'none', opacity: 1 }], { duration: wide() ? 460 : 520, easing: OUT });
+  }
+  function sheetOut(el, scrim) {
+    if (!can()) return Promise.resolve();
+    const to = wide() ? `translateX(${rtl() ? -24 : 24}px)` : 'translateY(100%)';
+    scrim.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, fill: 'forwards' });
+    return el.animate([{ transform: 'none', opacity: 1 }, { transform: to, opacity: wide() ? 0 : 1 }], { duration: 240, easing: 'cubic-bezier(.4,0,1,1)', fill: 'forwards' }).finished.catch(() => {});
+  }
+
+  // 5. segmented control and tab underline glide
+  function glide(container, sel, cls) {
+    const on = container.querySelector(sel);
+    let g = container.querySelector('.' + cls);
+    if (!g) { g = document.createElement('span'); g.className = cls; container.prepend(g); }
+    if (!on) { g.style.width = '0'; return; }
+    const x = on.offsetLeft;
+    if (!can()) g.style.transition = 'none';
+    g.style.width = on.offsetWidth + 'px';
+    g.style.transform = `translateX(${x}px)`;
+  }
+  const segGlide = (seg) => glide(seg, '[aria-pressed="true"]', 'glide');
+  const tabInk = (tabs) => glide(tabs, '[aria-selected="true"]', 'ink');
+  addEventListener('resize', () => { document.querySelectorAll('.seg').forEach(segGlide); document.querySelectorAll('.tabs').forEach(tabInk); });
+  function swap(el) { if (el && can()) el.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: OUT }); }
+
+  // 6. data
+  function bars(root) {
+    if (!can()) return;
+    (root || document).querySelectorAll('.bars i').forEach((b, i) => b.animate([{ transform: 'scaleY(0)' }, { transform: 'scaleY(1)' }], { duration: 640, delay: 120 + i * 14, easing: OUT, fill: 'backwards' }));
+    (root || document).querySelectorAll('.meter i').forEach((b, i) => b.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: 760, delay: 160 + i * 70, easing: OUT, fill: 'backwards' }));
+  }
+  // count up every [data-count] number; keeps the formatted final text
+  function count(root) {
+    if (!can()) return;
+    (root || document).querySelectorAll('[data-count]').forEach((el) => {
+      const to = Number(el.dataset.count); const fmt = el.dataset.fmt === 'money' ? DS.money : DS.num; const final = el.textContent;
+      if (!to) return;
+      const t0 = performance.now();
+      const step = (now) => { const p = Math.min(1, (now - t0) / 900); const e = 1 - Math.pow(1 - p, 4); el.textContent = p < 1 ? fmt(Math.round(to * e)) : final; if (p < 1) requestAnimationFrame(step); };
+      requestAnimationFrame(step);
     });
   }
 
-  // ---------- headline: words rise out of a mask ----------
-  function words(el) {
-    if (!ok() || !el) return;
-    const text = el.textContent.trim();
-    el.setAttribute('aria-label', text);
-    el.innerHTML = text.split(/\s+/).map((w, i) => `<span class="w" aria-hidden="true"><span style="--i:${i}">${DS.esc(w)}</span></span>`).join(' ');
-    el.classList.add('words');
-  }
-
-  // ---------- tiny responses: tick pops, quantities roll, totals settle ----------
-  function pop(el) { el && el.animate([{ transform: 'scale(.4)' }, { transform: 'scale(1)' }], { duration: T.pop, easing: SPRING }); }
-  function roll(el, up) {
-    el && el.animate([{ opacity: 0, transform: `translateY(${up ? 9 : -9}px)` }, { opacity: 1, transform: 'none' }], { duration: 260, easing: EASE });
-  }
+  // 7. success
   function drawCheck(svg) {
+    if (!svg) return;
     svg.querySelectorAll('circle, path').forEach((p, i) => {
+      if (!can()) return;
       const len = p.getTotalLength();
       p.style.strokeDasharray = len;
-      p.animate([{ strokeDashoffset: len }, { strokeDashoffset: 0 }], { duration: i ? 420 : 700, delay: i ? 520 : 120, easing: EASE, fill: 'backwards' });
+      p.animate([{ strokeDashoffset: len }, { strokeDashoffset: 0 }], { duration: i ? 420 : 640, delay: i ? 480 : 100, easing: OUT, fill: 'backwards' });
     });
   }
-  const snap = (box) => [...box.children].map((c) => ({
-    on: c.getAttribute('aria-pressed') === 'true' || c.classList.contains('on'),
-    q: (c.querySelector('output') || {}).textContent,
-  }));
-  const asNum = (s) => Number(String(s || '0').replace(/[^\d٠-٩]/g, '').replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
-  new MutationObserver((muts) => {
-    const seen = new Set();
-    muts.forEach((m) => {
-      const t = m.target;
-      if (!t.classList || seen.has(t)) return;
-      seen.add(t);
-      if (t.classList.contains('tiles')) {
-        const now = snap(t);
-        if (t._snap && ok()) [...t.children].forEach((c, i) => {
-          const p = t._snap[i];
-          if (!p) return;
-          if (now[i].on && !p.on) pop(c.querySelector('.tick') || c.querySelector('.art svg'));
-          if (now[i].q !== p.q) roll(c.querySelector('output'), asNum(now[i].q) > asNum(p.q));
-        });
-        t._snap = now;
-      }
-      if (t.id === 'sumWhat') {
-        const b = t.querySelector('b');
-        const v = b ? b.textContent : '';
-        if (t._v != null && v !== t._v && ok()) roll(b, asNum(v) > asNum(t._v));
-        t._v = v;
-      }
-    });
-  }).observe(document.documentElement, { childList: true, subtree: true });
+  const CHECK = '<svg class="check-draw" viewBox="0 0 64 64" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="32" cy="32" r="29"/><path d="M20 33l8 8 16-17"/></svg>';
 
-  // ---------- the top bar gains a hairline shadow once you scroll ----------
-  const onScroll = () => { const b = document.querySelector('.bar'); if (b) b.classList.toggle('scrolled', window.scrollY > 6); };
-  addEventListener('scroll', onScroll, { passive: true });
+  // a step in a multi-step flow replaces another: the new one slides in from the side you are heading
+  function step(el, dir) {
+    if (!el || !can()) return;
+    const d = (dir || 1) * (rtl() ? -1 : 1);
+    el.animate([{ opacity: 0, transform: `translateX(${18 * d}px)` }, { opacity: 1, transform: 'none' }], { duration: 440, easing: OUT });
+  }
 
-  const refresh = (root) => { if (ok()) { countIn(root); grow(root); } };
-  Object.assign(DS, { refresh, show, reveal, words, tween, countIn, motionOk: ok, EASE });
+  window.DSM = { can, arrive, reveal, pop, roll, nudge, toastIn, toastOut, sheetIn, sheetOut, segGlide, tabInk, swap, bars, count, drawCheck, CHECK, step };
 })();

@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Dhafra Share</title>
+<link rel="stylesheet" href="/style.css">
+<style>
+  .pd { display: grid; grid-template-columns: 1.08fr .92fr; gap: 56px; padding-top: 32px; align-items: start; }
+  .gallery .main { aspect-ratio: 1; border-radius: var(--r-xl); overflow: hidden; background: var(--surface); box-shadow: var(--shadow-1); }
+  .gallery .main > img, .gallery .main > .art { width: 100%; height: 100%; object-fit: cover; view-transition-name: hero; }
+  .gallery .thumbs { display: flex; gap: 10px; margin-top: 12px; }
+  .gallery .thumbs button { width: 68px; height: 68px; padding: 0; border: 0; border-radius: var(--r-s); overflow: hidden; cursor: pointer; opacity: .55; transition: opacity var(--d-base); box-shadow: inset 0 0 0 1px var(--line); }
+  .gallery .thumbs button[aria-pressed="true"] { opacity: 1; box-shadow: 0 0 0 2px var(--ink); }
+  .gallery .thumbs img { width: 100%; height: 100%; object-fit: cover; }
+  .buy { position: sticky; top: 84px; }
+  .buy .price { font-size: 26px; font-weight: 650; letter-spacing: -.02em; margin: 4px 0 18px; font-variant-numeric: tabular-nums; }
+  .facts { display: grid; gap: 12px; margin: 22px 0; padding: 18px 0; border-block: 1px solid var(--line); }
+  .fact { display: grid; grid-template-columns: 22px 1fr; gap: 12px; font-size: 15px; color: var(--ink-2); }
+  .fact svg { width: 20px; height: 20px; color: var(--palm); margin-top: 2px; }
+  .ctas { display: grid; gap: 10px; }
+  .makerlink { display: flex; align-items: center; gap: 12px; padding: 16px; border-radius: var(--r-l); background: var(--surface); box-shadow: var(--shadow-1); color: inherit; margin-top: 22px; }
+  .makerlink:hover { text-decoration: none; box-shadow: var(--shadow-2); }
+  .desc { white-space: pre-wrap; color: var(--ink-2); }
+  .rev { padding: 16px 0; border-bottom: 1px solid var(--line); }
+  .rev:last-child { border-bottom: 0; }
+  @media (max-width: 860px) { .pd { grid-template-columns: 1fr; gap: 26px; padding-top: 14px; } .buy { position: static; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="wrap" id="root">
+    <div class="pd"><div class="skel square"></div><div><div class="skel title"></div><div class="skel line"></div><div class="skel line" style="width:60%"></div></div></div>
+  </div>
+</main>
+<script src="/ui.js"></script>
+<script src="/motion.js"></script>
+<script>
+DS.add({
+  addBag: { en: 'Add to bag', ar: 'أضف إلى السلة' },
+  reserveOcc: { en: 'Reserve for occasions', ar: 'احجز للمناسبات' },
+  ask: { en: 'Ask the maker', ar: 'اسأل الصانعة' },
+  notify: { en: 'Tell me when it’s back', ar: 'أخبرني عند توفره' },
+  qtyL: { en: 'Quantity', ar: 'الكمية' },
+  fReady: { en: 'Ready now. Ships on the next weekly run, or collect in Al Dhafra.', ar: 'جاهز الآن. يُشحن مع الدفعة الأسبوعية القادمة، أو استلمه من الظفرة.' },
+  fLeft: { en: '{n} in stock.', ar: 'المتوفر {n}.' },
+  fMade: { en: 'Made for you after you order. Ready in about {n} days.', ar: 'يُصنع لك بعد الطلب. جاهز خلال {n} أيام تقريباً.' },
+  fSeasonOn: { en: 'In season now: {m}.', ar: 'في موسمه الآن: {m}.' },
+  fSeasonOff: { en: 'Seasonal: {m}. Ask to be told when it is back.', ar: 'موسمي: {m}. اطلب إشعارك عند عودته.' },
+  fOcc: { en: 'Also offered for Ramadan, Eid and National Day. Reserve your share before her batch is full.', ar: 'متاح أيضاً لرمضان والعيد واليوم الوطني. احجز حصتك قبل أن يكتمل إنتاجها.' },
+  fPay: { en: 'You pay the maker directly, by her link or in cash. The app never holds money.', ar: 'تدفع للصانعة مباشرة، عبر رابطها أو نقداً. التطبيق لا يحتفظ بالمال.' },
+  about: { en: 'About this product', ar: 'عن المنتج' },
+  reviews: { en: 'Reviews', ar: 'التقييمات' },
+  noReviews: { en: 'No reviews yet. Reviews come only from people who received an order.', ar: 'لا تقييمات بعد. التقييمات من أشخاص استلموا طلباتهم فقط.' },
+  more: { en: 'More from {n}', ar: 'المزيد من {n}' },
+  visit: { en: 'Visit shop', ar: 'زيارة المتجر' },
+  askH: { en: 'Ask {n}', ar: 'اسأل {n}' },
+  askP: { en: 'Your question goes to the maker. She replies here, and you can find the chat in My orders.', ar: 'يصل سؤالك إلى الصانعة. ترد هنا، وتجد المحادثة في طلباتي.' },
+  askT: { en: 'Your question', ar: 'سؤالك' },
+  askConsent: { en: 'Share my name and number with this maker so she can reply.', ar: 'شارك اسمي ورقمي مع هذه الصانعة لترد عليّ.' },
+  send: { en: 'Send', ar: 'إرسال' },
+  notifyH: { en: 'Get told when it’s back', ar: 'إشعار عند التوفر' },
+  notifyP: { en: 'The maker sees your request and messages you on WhatsApp when it is ready again. Stop any time.', ar: 'ترى الصانعة طلبك وتراسلك على واتساب عند توفره. يمكنك الإلغاء متى شئت.' },
+  notifyConsent: { en: 'Share my name and number with this maker for this.', ar: 'شارك اسمي ورقمي مع هذه الصانعة لهذا الغرض.' },
+  notifyOk: { en: 'Done. The maker will let you know.', ar: 'تم. ستخبرك الصانعة.' },
+  openChat: { en: 'Open chat', ar: 'فتح المحادثة' },
+});
+DS.nav('shop'); DS.initLang(); DS.footer(); DSM.arrive();
+const id = location.pathname.split('/')[2];
+let P = null, qty = 1, photo = 0;
+
+function facts() {
+  const a = P.avail, out = [];
+  if (P.mode === 'ready') out.push([DS.ICON.box, DS.t('fReady') + (a.left != null ? ' ' + DS.t('fLeft', { n: DS.num(a.left) }) : '')]);
+  if (P.mode === 'made') out.push([DS.ICON.calendar, DS.t('fMade', { n: DS.num(P.lead || 7) })]);
+  if (P.mode === 'season') out.push([DS.ICON.calendar, DS.t(a.buy ? 'fSeasonOn' : 'fSeasonOff', { m: DS.months(P.months) })]);
+  if (P.standing) out.push([DS.ICON.heart, DS.t('fOcc')]);
+  out.push([DS.ICON.truck, Object.values(P.delivery).map((d) => `${DS.pick(d)}: ${d.fee + d.handling ? DS.money(d.fee + d.handling) : DS.pick({ en: 'free', ar: 'مجاناً' })}`).join(' · ')]);
+  out.push([DS.ICON.seal, DS.t('fPay')]);
+  return out.map(([i, s]) => `<div class="fact">${i}<span>${DS.esc(s)}</span></div>`).join('');
+}
+function render() {
+  const m = P.makerFull, a = P.avail, label = DS.availLabel(P);
+  const photos = P.photos.length ? P.photos : [null];
+  document.title = P.name + ' · ' + DS.t('brand');
+  DS.$('#root').innerHTML = `
+  <div class="pd">
+    <div class="gallery">
+      <div class="main" id="main">${DS.media(photos[photo], P.kind, P.name)}</div>
+      ${photos.length > 1 ? `<div class="thumbs">${photos.map((p, i) => `<button type="button" data-i="${i}" aria-pressed="${i === photo}"><img src="${DS.imgUrl(p)}" alt=""></button>`).join('')}</div>` : ''}
+    </div>
+    <div class="buy">
+      <span class="pill ${label.cls}">${DS.esc(label.text)}</span>
+      <h1 style="margin-top:14px">${DS.esc(P.name)}</h1>
+      <div class="small">${DS.esc(P.unit || '')}${P.rating.count ? ` · ${DS.stars(P.rating.avg)} ${DS.num(P.rating.avg)}` : ''}</div>
+      <div class="price">${DS.esc(DS.money(P.price))}</div>
+      <div class="ctas">
+        ${a.buy ? `<div class="row between"><span class="small">${DS.t('qtyL')}</span><div class="qty"><button type="button" data-q="-1" aria-label="-">−</button><output id="qty">${DS.num(qty)}</output><button type="button" data-q="1" aria-label="+">+</button></div></div>
+          <button class="btn lg wide" id="add" type="button">${DS.ICON.bag}${DS.t('addBag')}</button>`
+        : `<button class="btn lg wide" id="notify" type="button">${DS.t('notify')}</button>`}
+        ${P.standing ? `<a class="btn lg wide ${a.buy ? 'line' : 'soft'}" href="/reserve?maker=${encodeURIComponent(m.slug)}">${DS.ICON.calendar}${DS.t('reserveOcc')}</a>` : ''}
+        <button class="btn ghost wide" id="ask" type="button">${DS.ICON.chat}${DS.t('ask')}</button>
+      </div>
+      <div class="facts">${facts()}</div>
+      <a class="makerlink" href="/m/${encodeURIComponent(m.slug)}">${DS.avatar(m)}<div class="grow"><div class="row" style="gap:6px"><b>${DS.esc(m.name)}</b>${DS.verifiedTag(m)}${DS.testTag(m)}</div><div class="small">${DS.esc(m.town || '')}</div></div><span class="small">${DS.t('visit')}</span></a>
+    </div>
+  </div>
+  ${P.desc ? `<section class="section tight narrow" style="padding-inline:0" data-reveal><h2>${DS.t('about')}</h2><p class="desc">${DS.esc(P.desc)}</p></section>` : ''}
+  <section class="section tight" data-reveal><h2>${DS.t('reviews')}</h2>${P.reviews.length ? P.reviews.map((r) => `<div class="rev">${DS.stars(r.stars)} <b>${DS.esc(r.name)}</b> <span class="tiny">${DS.esc(DS.ago(r.at))}</span>${r.text ? `<p style="margin:6px 0 0">${DS.esc(r.text)}</p>` : ''}</div>`).join('') : `<p class="small">${DS.t('noReviews')}</p>`}</section>
+  ${P.more.length ? `<section class="section tight"><h2>${DS.esc(DS.t('more', { n: m.name }))}</h2><div class="grid products">${P.more.map((x) => DS.productCard(x, { reveal: true })).join('')}</div></section>` : ''}`;
+  bind();
+  DSM.reveal();
+}
+function bind() {
+  DS.$$('.thumbs button').forEach((b) => b.addEventListener('click', () => { photo = +b.dataset.i; DS.$('#main').innerHTML = DS.media(P.photos[photo], P.kind, P.name); DS.$$('.thumbs button').forEach((x) => x.setAttribute('aria-pressed', x === b)); DSM.swap(DS.$('#main')); }));
+  DS.$$('[data-q]').forEach((b) => b.addEventListener('click', () => { const n = Math.max(1, Math.min(P.avail.max || 20, qty + +b.dataset.q)); if (n !== qty) { qty = n; DS.$('#qty').textContent = DS.num(qty); DSM.roll(DS.$('#qty'), +b.dataset.q > 0); } }));
+  const add = DS.$('#add');
+  if (add) add.addEventListener('click', () => {
+    DS.bag.add(P.id, qty);
+    DS.track('add', P.makerFull.slug, P.id);
+    DS.toast(`${DS.ICON.tick.replace('<svg', '<svg style="width:18px;height:18px"')}<span>${DS.esc(DS.t('added'))}</span> <a href="/bag">${DS.t('viewBag')}</a>`);
+  });
+  const nt = DS.$('#notify'); if (nt) nt.addEventListener('click', () => contactSheet('notify'));
+  DS.$('#ask').addEventListener('click', () => contactSheet('ask'));
+}
+function contactSheet(kind) {
+  const m = P.makerFull, saved = DS.me.get();
+  const s = DS.sheet(`<h2 style="margin-top:6px">${DS.esc(kind === 'ask' ? DS.t('askH', { n: m.name }) : DS.t('notifyH'))}</h2>
+    <p class="small" style="margin-bottom:20px">${DS.t(kind === 'ask' ? 'askP' : 'notifyP')}</p>
+    <form novalidate>${DS.contactFields(saved)}
+    ${kind === 'ask' ? `<label class="field"><span class="label">${DS.t('askT')}</span><textarea name="text" maxlength="1000"></textarea></label>` : ''}
+    <label class="check"><input type="checkbox" name="consent"><span>${DS.t(kind === 'ask' ? 'askConsent' : 'notifyConsent')}</span></label>
+    <p class="error hidden" role="alert"></p>
+    <button class="btn lg wide" style="margin-top:20px" type="submit">${DS.t('send')}</button></form>`);
+  const f = s.el.querySelector('form');
+  f.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = f.querySelector('button[type=submit]'); btn.disabled = true;
+    const body = { maker: m.slug, product: P.id, name: f.name.value, wa: f.wa.value, consent: f.consent.checked };
+    if (kind === 'ask') body.text = f.text.value;
+    const r = await DS.api(kind === 'ask' ? '/api/ask' : '/api/follow', body);
+    btn.disabled = false;
+    if (!r.ok) { const er = f.querySelector('.error'); er.textContent = DS.errText(r, { name: 'errName', number: 'errNumber', consent: 'errConsent', text: 'errText' }); er.classList.remove('hidden'); DSM.nudge(er); return; }
+    DS.me.set({ name: body.name, wa: body.wa });
+    if (kind === 'ask') { DS.track('ask', m.slug); DS.mine.add({ t: r.data.t, type: 'thread', maker: m.name }); location.href = '/q?t=' + encodeURIComponent(r.data.t); }
+    else { s.close(); DS.toast(DS.esc(DS.t('notifyOk'))); }
+  });
+}
+document.addEventListener('lang', () => P && render());
+DS.api('/api/product?id=' + encodeURIComponent(id)).then((r) => {
+  if (!r.ok) { DS.$('#root').innerHTML = `<div class="empty section">${DS.ICON.search}<h2>${DS.t('notFound')}</h2><a class="btn" href="/">${DS.t('shop')}</a></div>`; return; }
+  P = r.data; render();
+  DS.track('product', P.makerFull.slug, P.id);
+});
+</script>
+</body>
+</html>

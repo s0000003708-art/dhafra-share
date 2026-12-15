@@ -1,38 +1,79 @@
-# Dhafra Share: design brief (14 December 2026)
+# Dhafra Share v2: design and build brief (14 December 2026)
 
-## Truth brief
+## Why v2
 
-- **Job:** turn a festival visit into a standing order. A visitor reserves a share of a named Al Dhafra maker's batch for the occasions they already buy for (Ramadan, the two Eids, National Day). The maker sees committed, paid orders before she makes anything.
-- **Audiences:** the visitor (an Emirati family from Abu Dhabi or Dubai, on a phone at a stall); the maker (a home maker or farm owner in Liwa or Madinat Zayed, often more at ease in Arabic); the local operator who packs each shipment; the Tatweer panel reading the public count.
-- **Primary action:** visitor: "Reserve my share". Maker: "Open my list".
-- **Content truth:** only what makers enter. No invented makers, photos, reviews, prices or counts. Demo makers are clearly marked "Test".
-- **Fees:** delivery share and handling are pilot estimates (AED 12 pickup, AED 30 door, AED 8 handling), shown as estimates until a courier quote exists.
-- **Money:** the app never takes or holds money. The customer pays the maker through the maker's own payment link.
-- **Prohibited:** no Apple branding, logos, product shots or copy; no stock photos of unrelated people; no fake urgency; no dashboards crowded with numbers (one stage per page).
+v1 only showed a maker's shop and a standing order. It did not answer:
 
-## Goal
+- how makers reach people;
+- how makers see who looked at their goods;
+- how a catalog stays real and open all year.
 
-A store that feels as calm and obvious as browsing a well-designed product store: one big question per screen, large tappable choices, a running total that is always visible, and nothing to read twice. Original identity rooted in Al Dhafra: warm sand paper, deep palm green, date brown.
+Its motion was decorative. v2 is the full marketplace, from first visit to repeat order.
 
-## Inspiration (principles only, nothing copied)
+## The journey
 
-Product-store configurators: one decision per step, big selectable tiles with a clear selected state, a quiet step label, a sticky summary bar with the price, generous whitespace, large tight headlines, pill buttons. No motion beyond a short fade between steps (off under reduced motion).
+1. **Discover.** A visitor scans a stall card QR at the Liwa festival (`/c/S01`). Anyone can also browse the catalog (`/`).
+2. **Catalog.** Each product has one of three honest availability modes:
+   - **Ready now**: real stock count; it goes down on order and back up on cancel or decline.
+   - **Made to order**: lead time in days.
+   - **Seasonal**: months; outside the season it cannot be bought, only followed.
+3. **Buy.** The bag splits into one order per maker. Delivery options:
+
+   | Mode | Fee | Handling |
+   |---|---|---|
+   | Collect in Al Dhafra | free | none |
+   | City pickup | AED 12 | AED 8 |
+   | Door | AED 30 | AED 8 |
+
+   Fees are pilot estimates. The buyer pays each maker directly, by her pay link or in cash. The app never holds money.
+4. **Occasions.** Standing orders reserve a capped share of a maker's batch for:
+   - Ramadan
+   - Eid al-Fitr
+   - Eid al-Adha
+   - National Day
+
+   Before each occasion the buyer confirms, changes or skips. It is never over-promised.
+5. **Connect.** Every order has its own message thread. Buyers can ask before buying, follow a maker, or ask to be told when a product is back. The maker sees followers and can message them on WhatsApp. The app sends no messages on its own.
+6. **Trust.** Order status runs new → accepted → paid → sent → received. Only received orders can be reviewed. A "Met at her stall" seal is given by the operator after an in-person check.
+7. **Insights.** The maker studio counts, anonymously:
+   - shop and product views, and unique visitors per day;
+   - where visitors came from (stall QR, shared link or marketplace);
+   - adds to bag, orders and conversion;
+   - followers and repeat customers;
+   - paid revenue by month, top products and cities.
+8. **Operate.** The operator console mints stall cards, verifies makers, and lists the weekly shipments and occasion boxes by city.
+9. **Count.** `/count` shows public impact for the judges. Verified, self-joined and Test makers are kept apart.
+
+## Privacy
+
+- A buyer's number is shared only with the maker they order from or message, after a consent tick.
+- Buyers can delete their details at any time.
+- View counts use a daily hash of a random device id and keep no personal data.
+- Pages are noindex.
 
 ## System
 
-- Type: system UI stack for Latin; system Arabic stack (SF Arabic, Geeza Pro, Noto Naskh Arabic) for Arabic. Headline 40 to 56px, weight 650, tight tracking. Body 17px.
-- Colour: paper #fbf8f2, surface #ffffff, sand #f2ece1, ink #1c1915, muted #6e665b, line #e7e0d4, palm #1f5a4b (primary), date #8b5a2b (accent).
-- Shape: 20px tiles, pill buttons, 1px hairlines, selected tile = 2px palm ring.
-- Illustration: one simple original line icon per goods type (dates, sweets, bukhoor, spices, craft, other) on a soft sand tile. No photos until makers supply their own.
-- Language: English and Arabic toggle on every page; Arabic sets right-to-left. Arabic needs a native check before the finals.
+- **Colour:** sand paper #f6f3ee, surface white, ink #1d1b18, palm green #1f5a4b (primary), date brown #8b5a2b (accent).
+- **Type and language:** system UI type with an Arabic system stack. English and Arabic throughout; Arabic is right-to-left.
+- **Illustration:** original line icons per goods kind on soft sand tiles until makers add photos. No stock photos, no fake people or reviews.
 
-## Pages (one stage each)
+## Motion contract (public/motion.js)
 
-1. `/` the story for judges: three sides, how it works, links to the live demo.
-2. `/s?k=` maker store, customer flow: items, occasions, pickup, details, done.
-3. `/o?t=` the customer's own order: next occasion, confirm / change / skip, pay the maker.
-4. `/join?claim=` maker setup: about you, your goods, how you are paid, done (her card).
-5. `/maker?e=` maker's list: next occasion big number, item limits, orders, mark paid.
-6. `/card?k=` printable stall card with QR.
-7. `/pack?key=` operator packing list per occasion and pickup point.
-8. `/count` public count: makers, standing orders, dirhams confirmed and paid.
+- **Page arrival:** 8px fade-up, plus a View Transition that carries the product photo from its card into the product page.
+- **Scroll reveal:** once, with a 55ms stagger.
+- **Feedback:**
+  - bag badge pop and toast on add to bag;
+  - quantity roll;
+  - error nudge.
+- **Sheets:** slide from the bottom on phones, from the side on desktop.
+- **Controls:** segmented control and tab underline glide.
+- **Charts:** bars grow and key figures count up, once.
+- **Success:** the check mark draws itself.
+- **Reduced motion:** final states at once. No decorative loops.
+
+## Build
+
+- Node `http` server with no framework.
+- Storage is two JSON documents (`db`, `stats`) with optimistic ETag writes and retry, plus photos. On Vercel they live in private Vercel Blob; locally in `data/`.
+- `npm test` runs the full API journey.
+- `node scripts/admin.js seed` adds three sample makers, all marked Test.

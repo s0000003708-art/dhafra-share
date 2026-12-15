@@ -4,206 +4,281 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>Set up your list · Dhafra Share</title>
+<title>Sell on Dhafra Share</title>
 <link rel="stylesheet" href="/style.css">
+<style>
+  .jn { padding-top: 36px; }
+  .gets { list-style: none; margin: 26px 0 0; padding: 0; display: grid; gap: 4px; }
+  .gets li { display: grid; grid-template-columns: 44px 1fr; gap: 14px; align-items: start; padding: 12px 0; }
+  .gets .ic { width: 44px; height: 44px; border-radius: 14px; background: var(--surface); box-shadow: var(--shadow-1); display: grid; place-items: center; color: var(--palm); }
+  .gets .ic svg { width: 22px; height: 22px; }
+  .gets b { display: block; font-weight: 640; letter-spacing: -.01em; }
+  .gets span { color: var(--muted); font-size: 15px; }
+  .terms { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 22px 0 28px; }
+  .terms .card { padding: 18px; margin: 0; }
+  .terms b { display: block; font-size: 17px; margin-bottom: 2px; }
+  .stepno { font-size: 13.5px; color: var(--muted); font-weight: 600; margin: 0 0 6px; }
+  .dots { display: flex; gap: 6px; margin: 0 0 22px; }
+  .dots i { height: 4px; flex: 1; border-radius: 99px; background: var(--line); transition: background var(--d-base) var(--ease-out); }
+  .dots i.on { background: var(--palm); }
+  .navrow { display: flex; gap: 10px; margin-top: 8px; }
+  .navrow .btn { flex: 1; }
+  .navrow .btn.line { flex: 0 0 auto; }
+  .banner { display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border-radius: var(--r-m); background: var(--palm-soft); color: var(--palm-2); font-size: 15px; margin: 0 0 18px; }
+  .banner.warn { background: var(--date-soft); color: var(--date); }
+  .banner svg { width: 20px; height: 20px; flex: none; margin-top: 2px; }
+  .keybox { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13.5px; background: var(--bg-2); border-radius: var(--r-s); padding: 12px 14px; word-break: break-all; direction: ltr; text-align: left; margin: 10px 0 14px; user-select: all; }
+  .btns { display: grid; gap: 10px; }
+  .consent-list { margin: 0 0 18px; padding: 0; list-style: none; }
+  .consent-list li { padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 15.5px; display: grid; grid-template-columns: 22px 1fr; gap: 12px; }
+  .consent-list li:last-child { border-bottom: 0; }
+  .consent-list svg { width: 20px; height: 20px; color: var(--palm); margin-top: 2px; }
+  .switchrow { display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 14px 16px; border-radius: var(--r-m); background: var(--surface); box-shadow: inset 0 0 0 1px var(--line-2); margin: 0 0 18px; }
+  .switchrow b { display: block; font-weight: 600; font-size: 15.5px; }
+  .switchrow span { font-size: 13.5px; color: var(--muted); }
+  @media (max-width: 560px) { .terms { grid-template-columns: 1fr; } .jn { padding-top: 22px; } }
+</style>
 </head>
 <body>
-<main class="narrow">
-  <section class="stage" id="j1">
-    <p class="small" data-t="j1Step">Step 1 of 3</p>
-    <h1 data-t="j1H">Tell visitors who you are.</h1>
-    <p class="lede" data-t="j1P">This is what a visitor sees when they scan your card.</p>
-    <label class="field"><span data-t="nameL">Your name as visitors know you</span><input type="text" id="name" maxlength="60" data-tp="nameP"></label>
-    <label class="field"><span data-t="townL">Your town</span><input type="text" id="town" maxlength="40" data-tp="townP"></label>
-    <label class="field"><span data-t="storyL">One line about what you make</span><textarea id="story" maxlength="160" data-tp="storyP"></textarea></label>
-  </section>
-
-  <section class="stage hidden" id="j2">
-    <p class="small" data-t="j2Step">Step 2 of 3</p>
-    <h1 data-t="j2H">What can people reserve?</h1>
-    <p class="lede" data-t="j2P">Up to four things. Set the most you can make for each occasion. When you reach it, your list closes by itself.</p>
-    <div id="rows"></div>
-    <button class="btn line" type="button" id="addRow" data-t="addRow">Add another</button>
-  </section>
-
-  <section class="stage hidden" id="j3">
-    <p class="small" data-t="j3Step">Step 3 of 3</p>
-    <h1 data-t="j3H">How you get paid.</h1>
-    <p class="lede" data-t="j3P">Customers pay you directly. Dhafra Share never touches your money.</p>
-    <label class="field"><span data-t="waL">Your WhatsApp number</span><input type="tel" id="wa" dir="ltr" inputmode="tel" placeholder="05x xxx xxxx"><small data-t="waS">Customers who have no payment link from you can message you here.</small></label>
-    <label class="field"><span data-t="payL">Your payment link (optional)</span><input type="url" id="payLink" dir="ltr" placeholder="https://"><small data-t="payS">A link from your bank or a payment app. Leave it empty and customers will ask you on WhatsApp.</small></label>
-    <label class="agree"><input type="checkbox" id="consent"><span data-t="consent">I agree that Dhafra Share shows my name, town and goods to visitors, and keeps my number and orders to run my list. I can close or delete my list at any time.</span></label>
-    <p class="error hidden" id="err"></p>
-  </section>
-
-  <section class="stage hidden" id="done">
-    <svg class="check-draw" viewBox="0 0 64 64" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="32" cy="32" r="29"/><path d="M20 33l8 8 16-17"/></svg>
-    <p class="eyebrow" data-t="doneEy">Your list is open</p>
-    <h1 data-t="doneH">Put your card on the table.</h1>
-    <p class="lede" data-t="doneP">Visitors scan it, choose what they want for each occasion, and you see every order before you start making.</p>
-    <div class="stallcard"><div class="qr" id="qr"></div><p class="small" id="cardName"></p></div>
-    <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:26px">
-      <a class="btn" id="mine" data-t="mineBtn">Open my list</a>
-      <a class="btn line" id="print" data-t="printBtn">Print my card</a>
-    </div>
-    <p class="small" style="text-align:center;margin-top:18px" data-t="saveLink">Save the “Open my list” link. It is your private page.</p>
-  </section>
+<main class="narrow jn" id="main">
+  <div id="stage"></div>
 </main>
-
-<div class="summary" id="summary">
-  <div class="in">
-    <div class="what" id="sumWhat"></div>
-    <div class="acts">
-      <button class="btn ghost" type="button" id="back" data-t="back">Back</button>
-      <button class="btn" type="button" id="next"></button>
-    </div>
-  </div>
-</div>
-
 <script src="/ui.js"></script>
 <script src="/motion.js"></script>
 <script>
 DS.add({
-  j1Step: { en: 'Step 1 of 3', ar: 'الخطوة ١ من ٣' },
-  j1H: { en: 'Tell visitors who you are.', ar: 'عرّفي الزوار بنفسك.' },
-  j1P: { en: 'This is what a visitor sees when they scan your card.', ar: 'هذا ما يراه الزائر عندما يمسح بطاقتك.' },
-  nameL: { en: 'Your name as visitors know you', ar: 'اسمك كما يعرفه الزوار' },
-  nameP: { en: 'Umm Saeed', ar: 'أم سعيد' },
-  townL: { en: 'Your town', ar: 'مدينتك' },
-  townP: { en: 'Liwa', ar: 'ليوا' },
-  storyL: { en: 'One line about what you make', ar: 'سطر واحد عما تصنعين' },
-  storyP: { en: 'Khalas dates from our farm, packed by hand.', ar: 'تمر خلاص من مزرعتنا، معبأ باليد.' },
-  j2Step: { en: 'Step 2 of 3', ar: 'الخطوة ٢ من ٣' },
-  j2H: { en: 'What can people reserve?', ar: 'ماذا يمكن للناس أن يحجزوا؟' },
-  j2P: { en: 'Up to four things. Set the most you can make for each occasion. When you reach it, your list closes by itself.', ar: 'حتى أربعة منتجات. حددي أقصى ما تستطيعين صنعه لكل مناسبة. عند الوصول إليه تُغلق قائمتك تلقائياً.' },
-  kind: { en: 'Type', ar: 'النوع' },
-  k_dates: { en: 'Dates', ar: 'تمر' }, k_sweets: { en: 'Sweets', ar: 'حلويات' }, k_bukhoor: { en: 'Bukhoor', ar: 'بخور' },
-  k_spices: { en: 'Spices', ar: 'بهارات' }, k_craft: { en: 'Craft', ar: 'حرف' }, k_other: { en: 'Other', ar: 'أخرى' },
-  itemL: { en: 'Name', ar: 'الاسم' }, itemP: { en: 'Khalas dates', ar: 'تمر خلاص' },
-  unitL: { en: 'Unit', ar: 'الوحدة' }, unitP: { en: '1 kg box', ar: 'علبة ١ كغ' },
-  priceL: { en: 'Price (AED)', ar: 'السعر (درهم)' },
-  capL: { en: 'Most per occasion', ar: 'الحد لكل مناسبة' },
-  remove: { en: 'Remove', ar: 'إزالة' },
-  addRow: { en: 'Add another', ar: 'أضيفي منتجاً آخر' },
-  j3Step: { en: 'Step 3 of 3', ar: 'الخطوة ٣ من ٣' },
-  j3H: { en: 'How you get paid.', ar: 'كيف تستلمين أموالك.' },
-  j3P: { en: 'Customers pay you directly. Dhafra Share never touches your money.', ar: 'الزبائن يدفعون لك مباشرة. حصة الظفرة لا تلمس أموالك.' },
-  waL: { en: 'Your WhatsApp number', ar: 'رقم الواتساب الخاص بك' },
-  waS: { en: 'Customers who have no payment link from you can message you here.', ar: 'يمكن للزبائن مراسلتك هنا إذا لم يكن لديك رابط دفع.' },
-  payL: { en: 'Your payment link (optional)', ar: 'رابط الدفع الخاص بك (اختياري)' },
-  payS: { en: 'A link from your bank or a payment app. Leave it empty and customers will ask you on WhatsApp.', ar: 'رابط من بنكك أو تطبيق دفع. اتركيه فارغاً وسيطلب الزبائن منك عبر الواتساب.' },
-  consent: { en: 'I agree that Dhafra Share shows my name, town and goods to visitors, and keeps my number and orders to run my list. I can close or delete my list at any time.', ar: 'أوافق على أن تعرض حصة الظفرة اسمي ومدينتي ومنتجاتي للزوار، وتحتفظ برقمي وطلباتي لإدارة قائمتي. يمكنني إغلاق قائمتي أو حذفها في أي وقت.' },
-  back: { en: 'Back', ar: 'رجوع' }, cont: { en: 'Continue', ar: 'متابعة' }, open: { en: 'Open my list', ar: 'افتحي قائمتي' }, saveEdit: { en: 'Save changes', ar: 'احفظي التغييرات' },
-  sum1: { en: 'About you', ar: 'عنك' }, sum2: { en: 'Goods: {n}', ar: 'المنتجات: {n}' }, sum3: { en: 'Getting paid', ar: 'الدفع' },
-  doneEy: { en: 'Your list is open', ar: 'قائمتك مفتوحة' },
-  doneH: { en: 'Put your card on the table.', ar: 'ضعي بطاقتك على الطاولة.' },
-  doneP: { en: 'Visitors scan it, choose what they want for each occasion, and you see every order before you start making.', ar: 'يمسحها الزوار ويختارون ما يريدون لكل مناسبة، وترين كل طلب قبل أن تبدئي.' },
-  mineBtn: { en: 'Open my list', ar: 'افتحي قائمتي' }, printBtn: { en: 'Print my card', ar: 'اطبعي بطاقتك' },
-  saveLink: { en: 'Save the “Open my list” link. It is your private page.', ar: 'احفظي رابط «افتحي قائمتي». إنه صفحتك الخاصة.' },
-  errName: { en: 'Please add your name.', ar: 'أضيفي اسمك من فضلك.' },
-  errNumber: { en: 'Please check the WhatsApp number.', ar: 'تحققي من رقم الواتساب.' },
-  errLink: { en: 'The payment link must start with https://', ar: 'يجب أن يبدأ رابط الدفع بـ https://' },
-  errItem: { en: 'Each item needs a name, a price and a most-per-occasion number.', ar: 'كل منتج يحتاج اسماً وسعراً وحداً لكل مناسبة.' },
-  errConsent: { en: 'Please tick the box to agree.', ar: 'ضعي علامة للموافقة من فضلك.' },
+  j_title: { en: 'Sell on Dhafra Share', ar: 'بيعي على حصة الظفرة' },
+  j_ey: { en: 'For home makers in Al Dhafra', ar: 'للصانعات من البيت في الظفرة' },
+  j_h: { en: 'Your own shop. Open all year.', ar: 'متجرك الخاص. مفتوح طوال العام.' },
+  j_lede: { en: 'Put your dates, bukhoor, sweets or crafts in front of families across the Emirates, and keep selling long after the festival ends.', ar: 'اعرضي تمورك أو بخورك أو حلوياتك أو حرفك أمام العائلات في كل الإمارات، واستمري في البيع بعد انتهاء المهرجان.' },
+  j_g1: { en: 'Your shop page and stall QR', ar: 'صفحة متجرك ورمز QR لكشكك' },
+  j_g1d: { en: 'A page with your story and products, and a printed card that opens it.', ar: 'صفحة فيها قصتك ومنتجاتك، وبطاقة مطبوعة تفتحها.' },
+  j_g2: { en: 'Orders and messages', ar: 'الطلبات والرسائل' },
+  j_g2d: { en: 'Buyers order or ask a question. You reply here or on WhatsApp.', ar: 'يطلب المشترون أو يسألون. تردّين من هنا أو عبر واتساب.' },
+  j_g3: { en: 'Who is looking', ar: 'من يشاهد متجرك' },
+  j_g3d: { en: 'How many people viewed your shop and each product, and where they came from.', ar: 'كم شخصاً شاهد متجرك وكل منتج، ومن أين أتوا.' },
+  j_g4: { en: 'Standing orders for occasions', ar: 'طلبات دائمة للمناسبات' },
+  j_g4d: { en: 'Families reserve a share of your batch for Ramadan, Eid and National Day, so you know what to make.', ar: 'تحجز العائلات حصة من إنتاجك لرمضان والعيد واليوم الوطني، فتعرفين ماذا تصنعين.' },
+  j_cost: { en: 'Free in the pilot', ar: 'مجاني خلال التجربة' },
+  j_costd: { en: 'No sign-up fee and no commission.', ar: 'بلا رسوم تسجيل وبلا عمولة.' },
+  j_money: { en: 'Paid straight to you', ar: 'الدفع يصلك مباشرة' },
+  j_moneyd: { en: 'Buyers pay by your own pay link or in cash. The app never holds money.', ar: 'يدفع المشترون عبر رابط الدفع الخاص بك أو نقداً. التطبيق لا يحتفظ بالمال أبداً.' },
+  j_start: { en: 'Set up my shop', ar: 'أنشئي متجري' },
+  j_time: { en: 'Takes about two minutes. Add products after.', ar: 'يستغرق دقيقتين تقريباً. تضيفين المنتجات بعدها.' },
+  j_haveStudio: { en: 'This device already has a studio.', ar: 'لديك استوديو على هذا الجهاز.' },
+  j_openStudio: { en: 'Open my studio', ar: 'افتحي الاستوديو' },
+  j_card: { en: 'Stall card {c} is ready for you to set up.', ar: 'بطاقة الكشك {c} جاهزة لتجهيزها.' },
+  j_taken: { en: 'This card is already set up', ar: 'هذه البطاقة مُجهّزة مسبقاً' },
+  j_takenD: { en: 'Card {c} already belongs to a shop. If it is yours, open your studio from the private link you saved.', ar: 'البطاقة {c} مرتبطة بمتجر. إن كانت لك، افتحي الاستوديو من الرابط الخاص الذي حفظتِه.' },
+  j_seeShop: { en: 'See the shop', ar: 'شاهدي المتجر' },
+  j_nf: { en: 'Card not found', ar: 'البطاقة غير موجودة' },
+  j_nfD: { en: 'We could not find card {c}. Check the code with the stall team, or set up a shop without a card.', ar: 'لم نجد البطاقة {c}. تحققي من الرمز مع فريق الأكشاك، أو أنشئي متجراً دون بطاقة.' },
+  j_noCard: { en: 'Set up without a card', ar: 'أنشئي متجراً دون بطاقة' },
+  j_stepOf: { en: 'Step {n} of 3', ar: 'الخطوة {n} من ٣' },
+  j_s1: { en: 'About you', ar: 'عنكِ' },
+  j_s1d: { en: 'This is what buyers see at the top of your shop.', ar: 'هذا ما يراه المشترون أعلى متجرك.' },
+  j_name: { en: 'Shop or maker name', ar: 'اسم المتجر أو الصانعة' },
+  j_nameP: { en: 'For example, Umm Saeed Dates', ar: 'مثلاً: تمور أم سعيد' },
+  j_town: { en: 'Town', ar: 'المدينة' },
+  j_townP: { en: 'Liwa, Madinat Zayed, Ghayathi…', ar: 'ليوا، مدينة زايد، غياثي…' },
+  j_story: { en: 'Your story, in a few lines', ar: 'قصتك في سطور' },
+  j_storyP: { en: 'What you make, how you learned it, what makes it yours.', ar: 'ماذا تصنعين، وكيف تعلّمتِه، وما الذي يميّزه.' },
+  j_storyH: { en: 'Optional. Up to 400 characters.', ar: 'اختياري. حتى ٤٠٠ حرف.' },
+  j_s2: { en: 'How buyers reach and pay you', ar: 'كيف يتواصل معك المشترون ويدفعون' },
+  j_s2d: { en: 'Your number is private. Buyers see it only after they order or ask you something.', ar: 'رقمك خاص. لا يراه المشتري إلا بعد أن يطلب أو يسألك.' },
+  j_wa: { en: 'Your WhatsApp number', ar: 'رقم واتساب الخاص بك' },
+  j_pay: { en: 'Pay link', ar: 'رابط الدفع' },
+  j_payH: { en: 'Optional. A payment link from your bank or a payment app. It must start with https://', ar: 'اختياري. رابط دفع من بنكك أو تطبيق دفع. يجب أن يبدأ بـ https://' },
+  j_cash: { en: 'I accept cash', ar: 'أقبل الدفع نقداً' },
+  j_cashD: { en: 'On collection or delivery.', ar: 'عند الاستلام أو التوصيل.' },
+  j_s3: { en: 'Before you publish', ar: 'قبل النشر' },
+  j_s3d: { en: 'Here is exactly what is public and what is not.', ar: 'هذا بالضبط ما يظهر للجميع وما لا يظهر.' },
+  j_c1: { en: 'Your name, town, story and products are public on your shop page.', ar: 'اسمك ومدينتك وقصتك ومنتجاتك تظهر للجميع في صفحة متجرك.' },
+  j_c2: { en: 'Your WhatsApp number is shown only to buyers who order from you or send you a question.', ar: 'رقم واتساب لا يظهر إلا للمشترين الذين يطلبون منك أو يرسلون لك سؤالاً.' },
+  j_c3: { en: 'Buyers pay you directly. You can close your shop at any time from your studio.', ar: 'يدفع المشترون لك مباشرة. يمكنك إغلاق متجرك في أي وقت من الاستوديو.' },
+  j_agree: { en: 'I agree, and I am the maker or have her permission.', ar: 'أوافق، وأنا الصانعة أو لدي إذنها.' },
+  j_next: { en: 'Continue', ar: 'متابعة' },
+  j_back: { en: 'Back', ar: 'رجوع' },
+  j_publish: { en: 'Publish my shop', ar: 'انشري متجري' },
+  j_saving: { en: 'Publishing…', ar: 'جارٍ النشر…' },
+  j_errLink: { en: 'The pay link must be a full address starting with https://', ar: 'يجب أن يكون رابط الدفع عنواناً كاملاً يبدأ بـ https://' },
+  j_errTaken: { en: 'This card was set up a moment ago.', ar: 'جُهّزت هذه البطاقة قبل لحظات.' },
+  j_errUnknown: { en: 'This card is not valid.', ar: 'هذه البطاقة غير صالحة.' },
+  j_doneH: { en: 'Your shop is live.', ar: 'متجرك منشور الآن.' },
+  j_doneP: { en: 'Buyers can find {n} at {u}.', ar: 'يمكن للمشترين إيجاد {n} على {u}.' },
+  j_doneQr: { en: 'Your stall card {c} now opens your shop.', ar: 'بطاقة كشكك {c} تفتح متجرك الآن.' },
+  j_keyH: { en: 'Your private studio link', ar: 'رابط الاستوديو الخاص بك' },
+  j_keyP: { en: 'This link is the only key to your shop. There is no password, and we cannot send it to you again. Keep it secret and bookmark it.', ar: 'هذا الرابط هو المفتاح الوحيد لمتجرك. لا توجد كلمة مرور، ولا يمكننا إرساله لك مرة أخرى. احتفظي به سراً واحفظيه في المفضلة.' },
+  j_copy: { en: 'Copy link', ar: 'انسخي الرابط' },
+  j_copied: { en: 'Link copied', ar: 'نُسخ الرابط' },
+  j_sendMe: { en: 'Send it to my own WhatsApp', ar: 'أرسليه إلى واتسابي' },
+  j_waMsg: { en: 'My Dhafra Share studio (private, do not share): {u}', ar: 'استوديو حصة الظفرة الخاص بي (خاص، لا تشاركيه): {u}' },
+  j_next2: { en: 'Next, add your first product in the studio.', ar: 'الخطوة التالية: أضيفي أول منتج في الاستوديو.' },
 });
+DS.navPlain('/'); DS.initLang(); DSM.arrive();
 
 const claim = DS.qs('claim');
-const editKey = DS.qs('e');
-const KINDS = ['dates', 'sweets', 'bukhoor', 'spices', 'craft', 'other'];
-let step = 1;
-let rows = [{ kind: 'dates', name: '', unit: '', price: '', cap: '' }];
+let claimState = claim ? 'checking' : 'none'; // none | checking | ok | taken | missing
+let claimSlug = null;
+let screen = 0; // 0 intro, 1..3 steps, 4 done
+let result = null;
+const F = { name: '', town: '', story: '', wa: '', payLink: '', cash: true, consent: false };
+const stage = DS.$('#stage');
+const T = DS.t, esc = DS.esc;
 
-function rowHtml(r, i) {
-  return `<div class="panel" data-row="${i}">
-    <div class="seg" role="group" aria-label="${DS.t('kind')}" style="margin-bottom:16px">${KINDS.map((k) => `<button type="button" data-kind="${k}" aria-pressed="${r.kind === k}">${DS.t('k_' + k)}</button>`).join('')}</div>
-    <div class="row"><label class="field"><span>${DS.t('itemL')}</span><input type="text" data-f="name" maxlength="50" value="${DS.esc(r.name)}" placeholder="${DS.esc(DS.t('itemP'))}"></label>
-    <label class="field"><span>${DS.t('unitL')}</span><input type="text" data-f="unit" maxlength="24" value="${DS.esc(r.unit)}" placeholder="${DS.esc(DS.t('unitP'))}"></label></div>
-    <div class="row"><label class="field"><span>${DS.t('priceL')}</span><input type="number" data-f="price" min="1" max="5000" inputmode="numeric" value="${DS.esc(r.price)}"></label>
-    <label class="field"><span>${DS.t('capL')}</span><input type="number" data-f="cap" min="1" max="999" inputmode="numeric" value="${DS.esc(r.cap)}"></label></div>
-    ${rows.length > 1 ? `<button type="button" class="link warn" data-remove>${DS.t('remove')}</button>` : ''}
-  </div>`;
+function savedStudio() { try { const v = localStorage.getItem('ds-studio'); return v ? v.replace(/^"|"$/g, '') : ''; } catch { return ''; } }
+function normalise(raw) {
+  let d = String(raw || '').replace(/\D/g, '');
+  if (d.startsWith('00')) d = d.slice(2);
+  if (d.startsWith('05') && d.length === 10) d = '971' + d.slice(1);
+  if (d.startsWith('5') && d.length === 9) d = '971' + d;
+  return d.length >= 10 && d.length <= 15 ? d : '';
+}
+const linkOk = (s) => { s = s.trim(); if (!s) return true; try { return new URL(s).protocol === 'https:'; } catch { return false; } };
+const studioUrl = () => location.origin + '/studio?e=' + encodeURIComponent(result.edit);
+
+function introHtml() {
+  const saved = savedStudio();
+  let banner = '';
+  if (claimState === 'ok') banner = `<div class="banner">${DS.ICON.qr}<span>${esc(T('j_card', { c: claim }))}</span></div>`;
+  if (claimState === 'taken') return `<div class="card pad-l"><p class="eyebrow">${esc(claim)}</p><h1 class="h2">${T('j_taken')}</h1><p class="body">${esc(T('j_takenD', { c: claim }))}</p>
+      <div class="btns" style="margin-top:20px">${claimSlug ? `<a class="btn lg" href="/m/${encodeURIComponent(claimSlug)}">${T('j_seeShop')}</a>` : ''}${saved ? `<a class="btn lg line" href="/studio">${T('j_openStudio')}</a>` : ''}<a class="btn line" href="/join">${T('j_noCard')}</a></div></div>`;
+  if (claimState === 'missing') return `<div class="card pad-l"><p class="eyebrow">${esc(claim)}</p><h1 class="h2">${T('j_nf')}</h1><p class="body">${esc(T('j_nfD', { c: claim }))}</p>
+      <div class="btns" style="margin-top:20px"><a class="btn lg" href="/join">${T('j_noCard')}</a></div></div>`;
+  if (claimState === 'checking') return `<div class="skel title"></div><div class="skel line"></div><div class="skel line" style="width:70%"></div>`;
+  const get = [['qr', 'j_g1'], ['chat', 'j_g2'], ['chart', 'j_g3'], ['calendar', 'j_g4']];
+  return `${banner}
+    <p class="eyebrow">${T('j_ey')}</p>
+    <h1>${T('j_h')}</h1>
+    <p class="lede">${T('j_lede')}</p>
+    <ul class="gets">${get.map(([ic, k]) => `<li><span class="ic">${DS.ICON[ic]}</span><div><b>${T(k)}</b><span>${T(k + 'd')}</span></div></li>`).join('')}</ul>
+    <div class="terms">
+      <div class="card flat"><b>${T('j_cost')}</b><span class="small">${T('j_costd')}</span></div>
+      <div class="card flat"><b>${T('j_money')}</b><span class="small">${T('j_moneyd')}</span></div>
+    </div>
+    <button class="btn lg wide" type="button" id="go">${T('j_start')}</button>
+    <p class="small" style="text-align:center;margin-top:12px">${T('j_time')}</p>
+    ${saved && claimState === 'none' ? `<p class="small" style="text-align:center">${T('j_haveStudio')} <a href="/studio">${T('j_openStudio')}</a></p>` : ''}`;
 }
 
-function renderRows() {
-  const box = document.getElementById('rows');
-  box.innerHTML = rows.map(rowHtml).join('');
-  box.querySelectorAll('[data-row]').forEach((el) => {
-    const i = Number(el.dataset.row);
-    el.querySelectorAll('[data-kind]').forEach((b) => b.addEventListener('click', () => { rows[i].kind = b.dataset.kind; renderRows(); }));
-    el.querySelectorAll('[data-f]').forEach((inp) => inp.addEventListener('input', () => { rows[i][inp.dataset.f] = inp.value; renderSummary(); }));
-    const rm = el.querySelector('[data-remove]');
-    if (rm) rm.addEventListener('click', () => { rows.splice(i, 1); renderRows(); renderSummary(); });
+function stepHead(n, key) {
+  return `<p class="stepno">${esc(T('j_stepOf', { n: DS.num(n) }))}</p><div class="dots">${[1, 2, 3].map((i) => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</div>
+    <h1 class="h2">${T(key)}</h1><p class="small" style="margin-bottom:22px">${T(key + 'd')}</p>`;
+}
+function stepHtml(n) {
+  const navrow = (last) => `<p class="error hidden" id="err" role="alert"></p><div class="navrow"><button class="btn lg line" type="button" id="back">${T('j_back')}</button><button class="btn lg" type="submit" id="nextBtn">${T(last ? 'j_publish' : 'j_next')}</button></div>`;
+  if (n === 1) return `<form id="f" novalidate>${stepHead(1, 'j_s1')}
+    <label class="field"><span class="label">${T('j_name')}</span><input type="text" name="name" maxlength="60" autocomplete="organization" placeholder="${esc(T('j_nameP'))}" value="${esc(F.name)}" required></label>
+    <label class="field"><span class="label">${T('j_town')}</span><input type="text" name="town" maxlength="40" placeholder="${esc(T('j_townP'))}" value="${esc(F.town)}"></label>
+    <label class="field"><span class="label">${T('j_story')}</span><textarea name="story" maxlength="400" placeholder="${esc(T('j_storyP'))}">${esc(F.story)}</textarea><span class="hint">${T('j_storyH')}</span></label>
+    ${navrow(false)}</form>`;
+  if (n === 2) return `<form id="f" novalidate>${stepHead(2, 'j_s2')}
+    <label class="field"><span class="label">${T('j_wa')}</span><input type="tel" name="wa" dir="ltr" inputmode="tel" autocomplete="tel" placeholder="05x xxx xxxx" value="${esc(F.wa)}"></label>
+    <label class="field"><span class="label">${T('j_pay')}</span><input type="url" name="payLink" dir="ltr" inputmode="url" placeholder="https://" value="${esc(F.payLink)}"><span class="hint">${T('j_payH')}</span></label>
+    <label class="switchrow"><div><b>${T('j_cash')}</b><span>${T('j_cashD')}</span></div><span class="switch"><input type="checkbox" name="cash" ${F.cash ? 'checked' : ''}></span></label>
+    ${navrow(false)}</form>`;
+  return `<form id="f" novalidate>${stepHead(3, 'j_s3')}
+    <ul class="consent-list">${['j_c1', 'j_c2', 'j_c3'].map((k) => `<li>${DS.ICON.tick}<span>${T(k)}</span></li>`).join('')}</ul>
+    <label class="check"><input type="checkbox" name="consent" ${F.consent ? 'checked' : ''}><span>${T('j_agree')}</span></label>
+    <div style="height:14px"></div>
+    ${navrow(true)}</form>`;
+}
+function doneHtml() {
+  const shop = location.origin + '/m/' + result.slug;
+  const waText = T('j_waMsg', { u: studioUrl() });
+  const own = normalise(F.wa);
+  return `<div style="padding-top:10px">${DSM.CHECK}
+    <h1>${T('j_doneH')}</h1>
+    <p class="lede">${esc(T('j_doneP', { n: '\u2068' + F.name + '\u2069', u: '\u2068' + shop.replace(/^https?:\/\//, '') + '\u2069' }))}</p>
+    ${claim ? `<div class="banner">${DS.ICON.qr}<span>${esc(T('j_doneQr', { c: result.code }))}</span></div>` : ''}
+    <div class="card">
+      <h3>${T('j_keyH')}</h3>
+      <p class="small">${T('j_keyP')}</p>
+      <div class="keybox" id="key">${esc(studioUrl())}</div>
+      <div class="btns">
+        <button class="btn line" type="button" id="copy">${T('j_copy')}</button>
+        ${own ? `<a class="btn line" href="${esc(DS.waLink(own, waText))}" target="_blank" rel="noopener">${DS.ICON.wa}${T('j_sendMe')}</a>` : ''}
+      </div>
+    </div>
+    <a class="btn lg wide" style="margin-top:22px" href="/studio?e=${encodeURIComponent(result.edit)}">${T('j_openStudio')}</a>
+    <p class="small" style="text-align:center;margin-top:12px">${T('j_next2')}</p></div>`;
+}
+
+function readForm() {
+  const f = DS.$('#f'); if (!f) return;
+  const v = (n) => (f.elements[n] ? f.elements[n] : null);
+  if (v('name')) F.name = v('name').value.trim();
+  if (v('town')) F.town = v('town').value.trim();
+  if (v('story')) F.story = v('story').value.trim();
+  if (v('wa')) F.wa = v('wa').value.trim();
+  if (v('payLink')) F.payLink = v('payLink').value.trim();
+  if (v('cash')) F.cash = v('cash').checked;
+  if (v('consent')) F.consent = v('consent').checked;
+}
+function showErr(key, field) {
+  const e = DS.$('#err'); if (!e) return;
+  e.textContent = T(key); e.classList.remove('hidden'); DSM.nudge(e);
+  const el = field && DS.$('#f').elements[field]; if (el && el.focus) el.focus();
+}
+
+function render(dir) {
+  if (screen === 0) stage.innerHTML = introHtml();
+  else if (screen <= 3) stage.innerHTML = stepHtml(screen);
+  else stage.innerHTML = doneHtml();
+  if (dir) DSM.step(stage, dir);
+  bind();
+}
+function go(n) { readForm(); const dir = n > screen ? 1 : -1; screen = n; render(dir); scrollTo({ top: 0, behavior: 'auto' }); }
+
+function bind() {
+  const g = DS.$('#go'); if (g) g.addEventListener('click', () => go(1));
+  const b = DS.$('#back'); if (b) b.addEventListener('click', () => go(screen - 1));
+  const f = DS.$('#f');
+  if (f) f.addEventListener('submit', (e) => { e.preventDefault(); readForm(); next(); });
+  const c = DS.$('#copy');
+  if (c) c.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(studioUrl()); DS.toast(T('j_copied')); }
+    catch { const r = document.createRange(); r.selectNodeContents(DS.$('#key')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); }
   });
-  document.getElementById('addRow').classList.toggle('hidden', rows.length >= 4);
+  const ck = stage.querySelector('.check-draw'); if (ck) DSM.drawCheck(ck);
 }
 
-const filled = () => rows.filter((r) => r.name.trim() && Number(r.price) > 0 && Number(r.cap) > 0);
-function canGo() {
-  if (step === 1) return document.getElementById('name').value.trim().length > 0;
-  if (step === 2) return filled().length > 0 && rows.every((r) => (!r.name.trim() && !r.price && !r.cap) || (r.name.trim() && Number(r.price) > 0 && Number(r.cap) > 0));
-  return true;
-}
-function renderSummary() {
-  document.getElementById('sumWhat').innerHTML = `<b>${DS.esc(step === 1 ? DS.t('sum1') : step === 2 ? DS.t('sum2', { n: DS.num(filled().length) }) : DS.t('sum3'))}</b>${DS.esc(DS.t(['j1Step', 'j2Step', 'j3Step'][step - 1]))}`;
-  const btn = document.getElementById('next');
-  btn.textContent = step < 3 ? DS.t('cont') : editKey ? DS.t('saveEdit') : DS.t('open');
-  btn.disabled = !canGo();
-  document.getElementById('back').classList.toggle('hidden', step === 1);
-}
-function go(s) {
-  DS.dir = s >= step ? 1 : -1;
-  step = s;
-  ['j1', 'j2', 'j3'].forEach((id, i) => document.getElementById(id).classList.toggle('hidden', i !== s - 1));
-  DS.show(document.getElementById('j' + s));
-  if (s === 2) renderRows();
-  renderSummary();
-}
-
-async function submit() {
-  const err = document.getElementById('err');
-  err.classList.add('hidden');
-  const body = {
-    name: document.getElementById('name').value, town: document.getElementById('town').value, story: document.getElementById('story').value,
-    wa: document.getElementById('wa').value, payLink: document.getElementById('payLink').value, items: rows, consent: document.getElementById('consent').checked,
-  };
-  const r = editKey ? await DS.api('/api/maker?e=' + encodeURIComponent(editKey), { action: 'update', ...body }) : await DS.api('/api/join', { claim, ...body });
-  if (!r.ok) {
-    const map = { name: 'errName', number: 'errNumber', link: 'errLink', item: 'errItem', items: 'errItem', consent: 'errConsent' };
-    err.textContent = DS.t(map[r.data.error] || 'wrong');
-    err.classList.remove('hidden');
-    return;
+async function next() {
+  if (screen === 1) { if (!F.name) return showErr('errName', 'name'); return go(2); }
+  if (screen === 2) {
+    if (!normalise(F.wa)) return showErr('errNumber', 'wa');
+    if (!linkOk(F.payLink)) return showErr('j_errLink', 'payLink');
+    return go(3);
   }
-  if (editKey) { location.href = '/maker?e=' + encodeURIComponent(editKey); return; }
-  document.getElementById('qr').innerHTML = await (await fetch('/api/qr?k=' + encodeURIComponent(r.data.k))).text();
-  document.getElementById('cardName').textContent = body.name;
-  document.getElementById('mine').href = '/maker?e=' + encodeURIComponent(r.data.edit);
-  document.getElementById('print').href = '/card?k=' + encodeURIComponent(r.data.k);
-  document.getElementById('summary').classList.add('hidden');
-  ['j1', 'j2', 'j3'].forEach((id) => document.getElementById(id).classList.add('hidden'));
-  DS.show(document.getElementById('done'));
+  if (!F.consent) return showErr('errConsent', 'consent');
+  const btn = DS.$('#nextBtn'); btn.disabled = true; btn.textContent = T('j_saving');
+  const r = await DS.api('/api/join', { ...F, consent: true, claim: claimState === 'ok' ? claim : undefined });
+  btn.disabled = false; btn.textContent = T('j_publish');
+  if (r.ok) {
+    result = r.data;
+    try { localStorage.setItem('ds-studio', result.edit); } catch {}
+    screen = 4; render(1); scrollTo({ top: 0 }); return;
+  }
+  const err = r.data && r.data.error;
+  if (err === 'name') { screen = 1; render(-1); return showErr('errName', 'name'); }
+  if (err === 'number') { screen = 2; render(-1); return showErr('errNumber', 'wa'); }
+  if (err === 'link') { screen = 2; render(-1); return showErr('j_errLink', 'payLink'); }
+  if (err === 'consent') return showErr('errConsent', 'consent');
+  if (err === 'taken') { claimState = 'taken'; screen = 0; render(-1); DS.toast(T('j_errTaken')); return; }
+  if (err === 'unknown') { claimState = 'missing'; screen = 0; render(-1); DS.toast(T('j_errUnknown')); return; }
+  showErr(err === 'busy' ? 'busy' : 'wrong');
 }
 
-document.getElementById('name').addEventListener('input', renderSummary);
-document.getElementById('addRow').addEventListener('click', () => { rows.push({ kind: 'dates', name: '', unit: '', price: '', cap: '' }); renderRows(); renderSummary(); });
-document.getElementById('next').addEventListener('click', () => (step < 3 ? go(step + 1) : submit()));
-document.getElementById('back').addEventListener('click', () => go(Math.max(1, step - 1)));
-document.addEventListener('lang', () => { if (step === 2) renderRows(); renderSummary(); });
-
-(async function () {
-  DS.bar();
-  DS.initLang();
-  if (editKey) {
-    const r = await DS.api('/api/maker?e=' + encodeURIComponent(editKey));
-    if (r.ok) {
-      const m = r.data;
-      document.getElementById('name').value = m.name; document.getElementById('town').value = m.town || ''; document.getElementById('story').value = m.story || '';
-      document.getElementById('wa').value = m.wa; document.getElementById('payLink').value = m.payLink || '';
-      document.getElementById('consent').checked = true;
-      rows = m.items.map((i) => ({ id: i.id, kind: i.kind, name: i.name, unit: i.unit, price: i.price, cap: i.cap }));
-    }
-  }
-  go(1);
-})();
+document.addEventListener('lang', () => { readForm(); render(); document.title = T('j_title'); });
+document.title = T('j_title');
+render();
+if (claim) {
+  DS.api('/api/claim?code=' + encodeURIComponent(claim)).then((r) => {
+    if (r.ok) { claimState = r.data.claimed ? 'taken' : 'ok'; claimSlug = r.data.slug; }
+    else claimState = r.status === 404 ? 'missing' : 'ok';
+    if (screen === 0) render(1);
+  });
+}
 </script>
 </body>
 </html>
