@@ -366,4 +366,5 @@ async function handler(req, res) {
 const server = http.createServer(handler);
 
 if (require.main === module) server.listen(PORT, () => console.log(`Dhafra Share on http://localhost:${PORT}`));
-module.exports = { handler, server, normaliseNumber, countView, goods, boxTotal };
+// The host expects the server as the default export; helpers ride along for tests and scripts.
+module.exports = Object.assign(server, { handler, server, normaliseNumber, countView, goods, boxTotal });
