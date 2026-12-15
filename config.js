@@ -10,7 +10,7 @@ module.exports = {
   // Delivery options. Pilot estimates until a courier quote exists; shown to everyone as estimates.
   // "collect" is free collection from the maker in Al Dhafra, for local buyers.
   delivery: {
-    collect: { fee: 0, handling: 0, en: 'Collect from the maker', ar: 'استلام من الصانعة', note: { en: 'In Al Dhafra. Free.', ar: 'في الظفرة. مجاناً.' } },
+    collect: { fee: 0, handling: 0, en: 'Collect from the maker', ar: 'استلام من المتجر', note: { en: 'In Al Dhafra. Free.', ar: 'في الظفرة. مجاناً.' } },
     pickup: { fee: 12, handling: 8, en: 'Pickup point in your city', ar: 'نقطة استلام في مدينتك', note: { en: 'Shared weekly shipment from Liwa.', ar: 'شحنة أسبوعية مشتركة من ليوا.' } },
     door: { fee: 30, handling: 8, en: 'To your door', ar: 'إلى باب بيتك', note: { en: 'Same shipment, delivered home.', ar: 'الشحنة نفسها، تصلك إلى البيت.' } },
   },

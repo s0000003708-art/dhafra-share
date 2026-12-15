@@ -2,7 +2,7 @@
 // A marketplace for Al Dhafra makers: a catalog that stays open all year, one-off orders
 // (ready now, made to order, or in season), standing orders for the occasions families buy for,
 // messages between buyer and maker, follows, reviews, and insights for each maker.
-// The app never takes or holds money: buyers pay each maker through her own link or in cash.
+// The app never takes or holds money: buyers pay each maker through the maker’s own link or in cash.
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
