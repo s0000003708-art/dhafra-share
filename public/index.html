@@ -7,98 +7,158 @@
 <title>Dhafra Share · Made in Al Dhafra</title>
 <link rel="stylesheet" href="/style.css">
 <style>
-  .hero { text-align: center; padding-block: 64px 28px; }
-  .hero .lede { margin: 18px auto 28px; }
-  .hero .ctas { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
-  .kinds { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin: 40px 0 0; }
-  .kind { width: 104px; padding: 14px 8px 12px; border-radius: var(--r-l); text-align: center; color: var(--ink-2); font-size: 13.5px; border: 0; background: transparent; cursor: pointer; transition: background var(--d-base) var(--ease-out); }
-  .kind:hover { background: var(--surface); text-decoration: none; }
-  .kind .ic { width: 56px; height: 56px; margin: 0 auto 8px; border-radius: 16px; display: grid; place-items: center; color: var(--date); background: var(--surface); box-shadow: var(--shadow-1); transition: transform var(--d-slow) var(--ease-out); }
-  .kind:hover .ic { transform: translateY(-3px); }
-  .kind .ic svg { width: 34px; height: 34px; stroke-width: 1.5; }
-  .shelf { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(260px, 1fr); gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 4px 2px 10px; }
-  .shelf::-webkit-scrollbar { display: none; }
-  .shelf > * { scroll-snap-align: start; }
+  /* 1. hero: words on one side, one real product photo from a real shop on the other */
+  .hero { display: grid; grid-template-columns: 1.05fr .95fr; gap: 56px; align-items: center; padding-block: 56px 64px; }
+  .hero.solo { grid-template-columns: minmax(0, 760px); }
+  .hero .lede { margin: 20px 0 30px; }
+  .hero .ctas { display: flex; gap: 22px; align-items: center; flex-wrap: wrap; }
+  .hero .ctas .textbtn { font-size: 16px; }
+  .towns { margin-top: 34px; padding-top: 18px; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); }
+  .towns b { color: var(--ink-2); font-weight: 600; }
+  .shot { margin: 0; color: inherit; display: block; }
+  .shot:hover { text-decoration: none; }
+  .shot .ph { aspect-ratio: 4 / 5; border-radius: var(--r-m); overflow: hidden; background: var(--bg-2); }
+  .shot .ph img { width: 100%; height: 100%; object-fit: cover; transition: transform 900ms var(--ease-out); }
+  .shot:hover .ph img { transform: scale(1.025); }
+  .shot figcaption { display: flex; justify-content: space-between; gap: 14px; margin-top: 12px; font-size: 14px; color: var(--muted); }
+  .shot figcaption b { color: var(--ink); font-weight: 600; }
+
+  /* 2. the year ahead: occasions and seasonal goods by month */
+  .year { background: var(--surface); border-radius: var(--r-l); box-shadow: inset 0 0 0 1px var(--line); padding: 34px 34px 28px; }
+  .year .top { display: flex; justify-content: space-between; align-items: end; gap: 20px; flex-wrap: wrap; margin-bottom: 24px; }
+  .year .top p { max-width: 34em; color: var(--muted); margin: 0; }
+  .months { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); border-top: 1px solid var(--line); }
+  .mo { padding: 12px 8px 14px; min-height: 128px; border-inline-start: 1px solid var(--line); font-size: 13px; }
+  .mo:first-child { border-inline-start: 0; }
+  .mo .mn { font-weight: 650; color: var(--ink-2); margin-bottom: 8px; font-size: 13.5px; }
+  .mo.now { background: linear-gradient(180deg, var(--palm-soft), transparent 70%); }
+  .mo.now .mn { color: var(--palm-2); }
+  .mo .ev { display: block; color: var(--date); font-weight: 650; line-height: 1.3; margin-bottom: 6px; }
+  .mo .ev small { display: block; font-weight: 400; color: var(--muted); font-size: 12px; }
+  .mo .sz { display: block; color: var(--palm-2); line-height: 1.3; margin-bottom: 4px; }
+  .mo .sz::before { content: "● "; font-size: 9px; vertical-align: 2px; }
+  .key { display: flex; gap: 20px; flex-wrap: wrap; margin-top: 16px; font-size: 13px; color: var(--muted); }
+  .key span::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-inline-end: 7px; vertical-align: 0; }
+  .key .k1::before { background: var(--date); } .key .k2::before { background: var(--palm); border-radius: 50%; }
+
+  /* 3. shops */
+  .shops { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+  .subhead { display: flex; align-items: center; gap: 14px; margin: 34px 0 14px; font-size: 14px; color: var(--muted); }
+  .subhead::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+
+  /* 4. catalog */
   .head { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
-  .filters { position: sticky; top: 56px; z-index: 20; background: rgba(246,243,238,.9); -webkit-backdrop-filter: saturate(180%) blur(16px); backdrop-filter: saturate(180%) blur(16px); padding: 12px 0; margin-bottom: 14px; }
+  .filters { position: sticky; top: 56px; z-index: 20; background: rgba(246,243,238,.92); -webkit-backdrop-filter: saturate(180%) blur(16px); backdrop-filter: saturate(180%) blur(16px); padding: 12px 0; margin-bottom: 18px; border-bottom: 1px solid var(--line); }
   .filters .row { gap: 10px; }
+  .kinds { margin-top: 10px; }
+  .kinds .chip { background: transparent; box-shadow: none; padding: 6px 12px; color: var(--muted); }
+  .kinds .chip:hover { color: var(--ink); box-shadow: none; background: rgba(29,27,24,.05); }
+  .kinds .chip[aria-pressed="true"] { background: var(--date-soft); color: var(--date); }
+  .kinds .chip .n { font-variant-numeric: tabular-nums; opacity: .6; margin-inline-start: 4px; }
   .search { position: relative; flex: 0 1 280px; }
   .search svg { position: absolute; inset-inline-start: 14px; top: 50%; width: 18px; height: 18px; transform: translateY(-50%); color: var(--faint); }
   .search input { padding-inline-start: 40px; min-height: 42px; border-radius: 999px; }
-  .occ { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 26px; }
-  .occ .card { padding: 20px; }
-  .occ b { display: block; font-size: 17px; letter-spacing: -.01em; }
-  .band { background: var(--surface); border-radius: var(--r-xl); padding: 44px; box-shadow: var(--shadow-1); }
   .count { font-size: 14px; color: var(--muted); }
-  @media (max-width: 900px) { .occ { grid-template-columns: repeat(2, minmax(0, 1fr)); } .occ .pill { white-space: normal; } .band { padding: 28px 22px; } }
-  @media (max-width: 560px) { .occ { grid-template-columns: 1fr; } .hero { padding-block-start: 44px; } .hero .display { font-size: 38px; } .kinds { flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; scrollbar-width: none; } .kind { flex: none; width: 88px; } .filters .row { flex-wrap: wrap; } .search { flex: 1 1 100%; } }
+  @media (max-width: 960px) {
+    .months { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    .mo:nth-child(7) { border-inline-start: 0; }
+    .mo:nth-child(n+7) { border-top: 1px solid var(--line); }
+    .shops { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 760px) {
+    .hero { grid-template-columns: 1fr; gap: 30px; padding-block: 30px 44px; }
+    .shot .ph { aspect-ratio: 5 / 4; }
+    .year { padding: 24px 18px 20px; }
+    .months { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .mo { min-height: 96px; }
+    .mo:nth-child(n) { border-inline-start: 1px solid var(--line); border-top: 1px solid var(--line); }
+    .mo:nth-child(3n+1) { border-inline-start: 0; }
+    .mo:nth-child(-n+3) { border-top: 0; }
+  }
+  @media (max-width: 560px) {
+    .hero .display { font-size: 36px; }
+    .shops { grid-template-columns: 1fr; }
+    .filters .row { flex-wrap: wrap; } .search { flex: 1 1 100%; }
+    .head { flex-direction: column; align-items: flex-start; gap: 4px; }
+  }
 </style>
 </head>
 <body>
 <main>
-  <section class="hero wrap">
-    <p class="eyebrow" data-t="ey">From Al Dhafra, all year</p>
-    <h1 class="display" data-t="h">Made in Liwa.<br>Delivered to your door.</h1>
-    <p class="lede" data-t="lede">Dates, bukhoor, sweets and crafts, straight from the families and home businesses that make them. Order today, or reserve your share for the occasions you already buy for.</p>
-    <div class="ctas">
-      <a class="btn lg" href="#catalog" data-t="cta1">Shop the catalog</a>
-      <a class="btn lg line" href="/join" data-t="cta2">Sell your goods</a>
+  <section class="hero wrap" id="hero">
+    <div>
+      <p class="kicker" data-t="ey">Al Dhafra, Abu Dhabi</p>
+      <h1 class="display" data-t="h">Dates, bukhoor and home kitchens of Al Dhafra.</h1>
+      <p class="lede" data-t="lede">A shop window for the families and home businesses of the western region: Liwa, Ghayathi, Madinat Zayed, Al Mirfa. Buy what is ready now, ask for something made to order, or reserve your share for Ramadan and Eid.</p>
+      <div class="ctas">
+        <a class="btn lg" href="#catalog" data-t="cta1">Browse the shelf</a>
+        <a class="textbtn" href="/join" data-t="cta2">Sell from home</a>
+      </div>
+      <p class="towns hidden" id="towns"></p>
     </div>
-    <nav class="kinds" id="kinds" aria-label="Categories"></nav>
+    <div id="shot" class="hidden"></div>
   </section>
 
-  <section class="section wrap" id="makersSec">
-    <div class="head"><div><p class="eyebrow" data-t="mEy">The makers</p><h2 data-t="mH">Meet the people behind it.</h2></div></div>
-    <div class="shelf" id="makers" data-reveal></div>
+  <section class="section wrap hidden" id="yearSec">
+    <div class="year">
+      <div class="top">
+        <div><p class="kicker" data-t="yEy">The year ahead</p><h2 style="margin:0" data-t="yH">What comes when</h2></div>
+        <p data-t="yP">Occasions you can reserve for, and the goods that are only made in their season. Dates for occasions are estimates and follow the moon sighting.</p>
+      </div>
+      <div class="months" id="months"></div>
+      <div class="key"><span class="k1" data-t="kOcc">Occasion, with the last day to reserve</span><span class="k2" data-t="kSeason">In season</span></div>
+    </div>
+  </section>
+
+  <section class="section wrap hidden" id="shopsSec">
+    <div class="head"><div><p class="kicker" data-t="mEy">The shops</p><h2 style="margin:0" data-t="mH">Who you are buying from</h2></div></div>
+    <div id="shops"></div>
   </section>
 
   <section class="section wrap" id="catalog">
-    <div class="head"><div><p class="eyebrow" data-t="cEy">The catalog</p><h2 data-t="cH">Everything you can order now.</h2></div><span class="count" id="countLine"></span></div>
+    <div class="head"><div><p class="kicker" data-t="cEy">On the shelf</p><h2 style="margin:0" data-t="cH">Everything you can order</h2></div><span class="count" id="countLine"></span></div>
     <div class="filters">
       <div class="row between">
         <div class="chips" id="modes" role="group"></div>
-        <label class="search"><span class="sr" data-t="searchL">Search</span><span id="sIcon"></span><input type="search" id="q" data-tp="searchP" placeholder="Search dates, bukhoor, a maker…"></label>
+        <label class="search"><span class="sr" data-t="searchL">Search</span><span id="sIcon"></span><input type="search" id="q" data-tp="searchP" placeholder="Search dates, bukhoor, a shop, a town"></label>
       </div>
+      <div class="chips kinds" id="kinds" role="group" aria-label="Kinds"></div>
     </div>
     <div id="grid"></div>
-  </section>
-
-  <section class="section wrap" data-reveal>
-    <div class="band">
-      <p class="eyebrow" data-t="oEy">Standing orders</p>
-      <h2 data-t="oH">Never miss the occasion again.</h2>
-      <p class="lede" style="margin-bottom:0" data-t="oP">Reserve a share of a maker’s next batch for Ramadan, Eid and National Day. Before each one you confirm, change or skip. Nothing is charged automatically, and the maker knows what to make.</p>
-      <div class="occ" id="occ"></div>
-    </div>
   </section>
 </main>
 <script src="/ui.js"></script>
 <script src="/motion.js"></script>
 <script>
 DS.add({
-  ey: { en: 'From Al Dhafra, all year', ar: 'من الظفرة، طوال العام' },
-  h: { en: 'Made in Liwa. Delivered to your door.', ar: 'صُنع في ليوا. يصل إلى بابك.' },
-  lede: { en: 'Dates, bukhoor, sweets and crafts, straight from the families and home businesses that make them. Order today, or reserve your share for the occasions you already buy for.', ar: 'تمور وبخور وحلويات وحِرف، مباشرة من الأسر المنتجة التي تصنعها. اطلب اليوم، أو احجز حصتك للمناسبات التي تشتري لها عادة.' },
-  cta1: { en: 'Shop the catalog', ar: 'تسوّق الآن' },
-  cta2: { en: 'Sell your goods', ar: 'بيع منتجاتك' },
-  mEy: { en: 'The makers', ar: 'الأسر المنتجة' },
-  mH: { en: 'Meet the people behind it.', ar: 'تعرّف على من يصنعها.' },
-  cEy: { en: 'The catalog', ar: 'المنتجات' },
-  cH: { en: 'Everything you can order now.', ar: 'كل ما يمكنك طلبه الآن.' },
+  ey: { en: 'Al Dhafra, Abu Dhabi', ar: 'الظفرة، أبوظبي' },
+  h: { en: 'Dates, bukhoor and home kitchens of Al Dhafra.', ar: 'تمور وبخور ومطابخ البيوت من الظفرة.' },
+  lede: { en: 'A shop window for the families and home businesses of the western region: Liwa, Ghayathi, Madinat Zayed, Al Mirfa. Buy what is ready now, ask for something made to order, or reserve your share for Ramadan and Eid.', ar: 'واجهة للأسر المنتجة والمشاريع المنزلية في المنطقة الغربية: ليوا وغياثي ومدينة زايد والمرفأ. اشترِ الجاهز الآن، أو اطلب ما يُصنع حسب الطلب، أو احجز حصتك لرمضان والعيد.' },
+  cta1: { en: 'Browse the shelf', ar: 'تصفّح المنتجات' },
+  cta2: { en: 'Sell from home', ar: 'بِع من بيتك' },
+  townsL: { en: 'Shops open now in', ar: 'متاجر مفتوحة الآن في' },
+  shotBy: { en: '{m}, {town}', ar: '{m}، {town}' },
+  yEy: { en: 'The year ahead', ar: 'العام القادم' },
+  yH: { en: 'What comes when', ar: 'ماذا يأتي ومتى' },
+  yP: { en: 'Occasions you can reserve for, and the goods that are only made in their season. Dates for occasions are estimates and follow the moon sighting.', ar: 'المناسبات التي يمكنك الحجز لها، والمنتجات التي لا تُصنع إلا في موسمها. مواعيد المناسبات تقديرية وتتبع رؤية الهلال.' },
+  kOcc: { en: 'Occasion, with the last day to reserve', ar: 'مناسبة، مع آخر يوم للحجز' },
+  kSeason: { en: 'In season', ar: 'في موسمه' },
+  byDay: { en: 'reserve by {d}', ar: 'احجز قبل {d}' },
+  mEy: { en: 'The shops', ar: 'المتاجر' },
+  mH: { en: 'Who you are buying from', ar: 'ممن تشتري' },
+  samples: { en: 'Sample shops, for testing', ar: 'متاجر نموذجية للتجربة' },
+  cEy: { en: 'On the shelf', ar: 'المنتجات' },
+  cH: { en: 'Everything you can order', ar: 'كل ما يمكنك طلبه' },
   searchL: { en: 'Search', ar: 'بحث' },
-  searchP: { en: 'Search dates, bukhoor, a maker…', ar: 'ابحث عن تمر، بخور، متجر…' },
+  searchP: { en: 'Search dates, bukhoor, a shop, a town', ar: 'ابحث عن تمر، بخور، متجر، مدينة' },
   all: { en: 'All', ar: 'الكل' },
   fReady: { en: 'Ready now', ar: 'جاهز الآن' },
   fMade: { en: 'Made to order', ar: 'حسب الطلب' },
   fSeason: { en: 'In season', ar: 'في موسمه' },
   fOcc: { en: 'For occasions', ar: 'للمناسبات' },
-  nItems: { en: '{n} products from {m} makers', ar: '{n} منتجات من {m} متاجر' },
+  allKinds: { en: 'All kinds', ar: 'كل الأنواع' },
+  nItems: { en: '{n} products from {m} shops', ar: '{n} منتجات من {m} متاجر' },
   none: { en: 'Nothing matches yet. Try another filter.', ar: 'لا نتائج بعد. جرّب تصفية أخرى.' },
-  oEy: { en: 'Standing orders', ar: 'الطلبات الدائمة' },
-  oH: { en: 'Never miss the occasion again.', ar: 'لن تفوّتك المناسبة بعد اليوم.' },
-  oP: { en: 'Reserve a share of a maker’s next batch for Ramadan, Eid and National Day. Before each one you confirm, change or skip. Nothing is charged automatically, and the maker knows what to make.', ar: 'احجز حصتك من إنتاج المتجر القادم لرمضان والعيد واليوم الوطني. قبل كل مناسبة تؤكد أو تعدّل أو تتخطى. لا يُخصم شيء تلقائياً، ويعرف المتجر ما يجب صنعه.' },
-  closes: { en: 'Orders close {d}', ar: 'يغلق الحجز {d}' },
-  arrives: { en: 'Arrives by {d}', ar: 'يصل قبل {d}' },
 });
 DS.nav('shop'); DS.initLang(); DS.footer(); DSM.arrive();
 // visits that start in the marketplace are counted as such in the maker's insights
@@ -106,18 +166,56 @@ try { if (!sessionStorage.getItem('ds-src')) sessionStorage.setItem('ds-src', 'm
 
 let D = null, mode = 'all', kind = null, query = '';
 const MODES = [['all', 'all'], ['ready', 'fReady'], ['made', 'fMade'], ['season', 'fSeason'], ['standing', 'fOcc']];
+const firstPhoto = (slug) => { const p = D.products.find((x) => x.maker.slug === slug && x.photo); return p ? p.photo : null; };
+
+// hero: one real photo from a real (non-test) shop; no photo, no picture
+function renderHero() {
+  const p = D.products.find((x) => x.photo && !x.maker.test);
+  const shot = DS.$('#shot');
+  DS.$('#hero').classList.toggle('solo', !p);
+  shot.classList.toggle('hidden', !p);
+  if (p) shot.innerHTML = `<a class="shot" href="/p/${encodeURIComponent(p.id)}"><figure style="margin:0"><div class="ph"><img src="${DS.imgUrl(p.photo)}" alt="${DS.esc(p.name)}" decoding="async"></div>
+    <figcaption><span><b>${DS.esc(p.name)}</b> · ${DS.esc(DS.t('shotBy', { m: p.maker.name, town: p.maker.town || '' }))}</span><span class="num">${DS.esc(DS.money(p.price))}</span></figcaption></figure></a>`;
+  const towns = [...new Set(D.makers.filter((m) => !m.test && m.town).map((m) => m.town))];
+  const tl = DS.$('#towns');
+  tl.classList.toggle('hidden', !towns.length);
+  tl.innerHTML = `${DS.t('townsL')} <b>${towns.map(DS.esc).join(' · ')}</b>`;
+}
+
+// the year ahead, starting this month
+function renderYear() {
+  const start = D.month || new Date().getMonth() + 1;
+  const seasonal = D.products.filter((p) => p.mode === 'season' && (p.months || []).length);
+  const cells = Array.from({ length: 12 }, (_, i) => {
+    const m = ((start - 1 + i) % 12) + 1;
+    const occ = D.occasions.filter((o) => +o.ships.slice(5, 7) === m && o.open !== false)
+      .map((o) => `<span class="ev">${DS.esc(DS.pick(o))}<small>${DS.esc(DS.t('byDay', { d: DS.date(o.closes, { day: 'numeric', month: 'short' }) }))}</small></span>`).join('');
+    const names = [...new Set(seasonal.filter((p) => p.months.includes(m)).map((p) => p.name))];
+    const sz = names.slice(0, 2).map((n) => `<span class="sz">${DS.esc(n)}</span>`).join('') + (names.length > 2 ? `<span class="small">+${DS.num(names.length - 2)}</span>` : '');
+    return `<div class="mo ${i === 0 ? 'now' : ''}"><div class="mn">${DS.esc(DS.monthName(m))}</div>${occ}${sz}</div>`;
+  });
+  DS.$('#months').innerHTML = cells.join('');
+  DS.$('#yearSec').classList.toggle('hidden', !D.occasions.length && !seasonal.length);
+}
+
+function renderShops() {
+  const real = D.makers.filter((m) => !m.test), test = D.makers.filter((m) => m.test);
+  const grid = (list) => `<div class="shops">${list.map((m) => DS.shopCard(m, firstPhoto(m.slug), { reveal: true })).join('')}</div>`;
+  DS.$('#shops').innerHTML = (real.length ? grid(real) : '') + (test.length ? `${real.length ? `<div class="subhead">${DS.t('samples')}</div>` : ''}${grid(test)}` : '');
+  DS.$('#shopsSec').classList.toggle('hidden', !D.makers.length);
+  DSM.reveal(DS.$('#shops'));
+}
 
 function renderKinds() {
-  if (!D) return;
-  const used = new Set(D.products.map((p) => p.kind));
-  DS.$('#kinds').innerHTML = D.kinds.filter((k) => used.has(k.id)).map((k) => `<button class="kind" type="button" data-kind="${k.id}" aria-pressed="${kind === k.id}"><span class="ic">${DS.ICON[k.id] || DS.ICON.other}</span>${DS.esc(DS.pick(k))}</button>`).join('');
-  DS.$$('#kinds .kind').forEach((b) => b.addEventListener('click', () => { kind = kind === b.dataset.kind ? null : b.dataset.kind; renderKinds(); renderGrid(true); document.getElementById('catalog').scrollIntoView({ behavior: DSM.can() ? 'smooth' : 'auto' }); }));
+  const used = D.kinds.filter((k) => D.products.some((p) => p.kind === k.id));
+  const n = (id) => D.products.filter((p) => p.kind === id).length;
+  DS.$('#kinds').innerHTML = `<button class="chip" type="button" data-kind="" aria-pressed="${!kind}">${DS.t('allKinds')}</button>`
+    + used.map((k) => `<button class="chip" type="button" data-kind="${k.id}" aria-pressed="${kind === k.id}">${DS.esc(DS.pick(k))}<span class="n">${DS.num(n(k.id))}</span></button>`).join('');
+  DS.$$('#kinds .chip').forEach((b) => b.addEventListener('click', () => { kind = b.dataset.kind || null; renderKinds(); renderGrid(true); }));
 }
 function renderModes() {
-  DS.$('#modes').innerHTML = MODES.map(([id, key]) => `<button class="chip" type="button" data-mode="${id}" aria-pressed="${mode === id}">${DS.t(key)}</button>`).join('')
-    + (kind ? `<button class="chip" type="button" data-clear aria-pressed="true">${DS.esc(DS.pick(D.kinds.find((k) => k.id === kind)))} ✕</button>` : '');
+  DS.$('#modes').innerHTML = MODES.map(([id, key]) => `<button class="chip" type="button" data-mode="${id}" aria-pressed="${mode === id}">${DS.t(key)}</button>`).join('');
   DS.$$('#modes [data-mode]').forEach((b) => b.addEventListener('click', () => { mode = b.dataset.mode; renderModes(); renderGrid(true); }));
-  const c = DS.$('#modes [data-clear]'); if (c) c.addEventListener('click', () => { kind = null; renderKinds(); renderModes(); renderGrid(true); });
 }
 function matches(p) {
   if (kind && p.kind !== kind) return false;
@@ -129,7 +227,6 @@ function matches(p) {
   return true;
 }
 function renderGrid(changed) {
-  renderModes();
   const list = D.products.filter(matches);
   const makers = new Set(list.map((p) => p.maker.slug)).size;
   DS.$('#countLine').textContent = DS.t('nItems', { n: DS.num(list.length), m: DS.num(makers) });
@@ -138,19 +235,11 @@ function renderGrid(changed) {
   if (changed) DSM.swap(g);
   DSM.reveal(g);
 }
-function renderMakers() {
-  DS.$('#makers').innerHTML = D.makers.map((m) => DS.makerCard(m)).join('');
-  DS.$('#makersSec').classList.toggle('hidden', !D.makers.length);
-  DSM.reveal(DS.$('#makers'));
-}
-function renderOcc() {
-  DS.$('#occ').innerHTML = D.occasions.map((o) => `<div class="card flat" data-reveal><b>${DS.esc(DS.pick(o))}</b><span class="small">${DS.esc(DS.t('arrives', { d: DS.date(o.ships) }))}</span><br><span class="pill ${o.open ? 'amber' : ''}" style="margin-top:10px">${DS.esc(DS.t('closes', { d: DS.date(o.closes) }))}</span></div>`).join('');
-  DSM.reveal(DS.$('#occ'));
-}
+function renderAll() { renderHero(); renderYear(); renderShops(); renderModes(); renderKinds(); renderGrid(); }
 
 let qt;
 DS.$('#q').addEventListener('input', (e) => { clearTimeout(qt); qt = setTimeout(() => { query = e.target.value.trim().toLowerCase(); renderGrid(); }, 140); });
-document.addEventListener('lang', () => { if (D) { renderKinds(); renderGrid(); renderMakers(); renderOcc(); } });
+document.addEventListener('lang', () => { if (D) renderAll(); });
 
 DS.$('#sIcon').outerHTML = DS.ICON.search;
 DS.$('#grid').innerHTML = DS.skeletonGrid(4);
@@ -158,7 +247,7 @@ DSM.reveal();
 DS.api('/api/market').then((r) => {
   if (!r.ok) { DS.$('#grid').innerHTML = `<div class="empty">${DS.t('wrong')}</div>`; return; }
   D = r.data;
-  renderKinds(); renderMakers(); renderGrid(); renderOcc();
+  renderAll();
 });
 </script>
 </body>

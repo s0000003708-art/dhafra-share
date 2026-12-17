@@ -38,6 +38,16 @@
     justNow: { en: 'just now', ar: 'الآن' },
     minAgo: { en: '{n} min ago', ar: 'قبل {n} د' },
     hAgo: { en: '{n} h ago', ar: 'قبل {n} س' },
+    photoComing: { en: 'Photo coming', ar: 'الصورة قريباً' },
+    fromTown: { en: 'From {town}', ar: 'من {town}' },
+    sample: { en: 'Sample', ar: 'نموذج' },
+    kd_dates: { en: 'Dates', ar: 'تمور' },
+    kd_sweets: { en: 'Sweets', ar: 'حلويات' },
+    kd_bukhoor: { en: 'Bukhoor & oud', ar: 'بخور وعود' },
+    kd_spices: { en: 'Spices & food', ar: 'بهارات وأطعمة' },
+    kd_craft: { en: 'Crafts', ar: 'حِرف' },
+    kd_honey: { en: 'Honey & dairy', ar: 'عسل وألبان' },
+    kd_other: { en: 'Other goods', ar: 'منتجات أخرى' },
   };
   const lang = () => (document.documentElement.lang === 'ar' ? 'ar' : 'en');
   const add = (dict) => Object.assign(STR, dict);
@@ -201,14 +211,22 @@
 
   // ---------- builders ----------
   const imgUrl = (id) => '/img/' + encodeURIComponent(id);
-  const art = (kind) => `<div class="art k-${esc(kind || 'other')}">${ICON[kind] || ICON.other}</div>`;
+  // no photo yet: say so plainly. The line icon is kept only for small thumbnails (see .thumb .art in style.css).
+  const kindName = (kind) => t('kd_' + (ICON[kind] && STR['kd_' + kind] ? kind : 'other'));
+  const art = (kind) => `<div class="art k-${esc(kind || 'other')}" role="img" aria-label="${esc(kindName(kind) + ', ' + t('photoComing'))}">${ICON[kind] || ICON.other}<span class="art-k">${esc(kindName(kind))}</span><span class="art-n">${ICON.camera}${esc(t('photoComing'))}</span></div>`;
   const media = (photo, kind, alt) => (photo ? `<img src="${imgUrl(photo)}" alt="${esc(alt || '')}" loading="lazy" decoding="async">` : art(kind));
   const avatar = (m, cls) => `<span class="avatar ${cls || ''}">${m.photo ? `<img src="${imgUrl(m.photo)}" alt="" loading="lazy">` : initial(m.name)}</span>`;
   const verifiedTag = (m) => (m.verified ? `<span class="verified" title="${esc(t('verified'))}">${ICON.seal}</span>` : '');
   const testTag = (m) => (m.test ? ` <span class="pill">${t('test')}</span>` : '');
   function months(list) {
     if (!list || !list.length) return '';
-    const s = [...list].sort((a, b) => a - b);
+    // a season can run across the new year (December to February): start after the longest gap
+    let s = [...new Set(list)].sort((a, b) => a - b);
+    if (s.length > 1 && s.length < 12) {
+      let at = 0, gap = -1;
+      s.forEach((m, i) => { const g = (s[(i + 1) % s.length] - m + 12) % 12; if (g > gap) { gap = g; at = (i + 1) % s.length; } });
+      s = [...s.slice(at), ...s.slice(0, at)];
+    }
     return s.length > 2 ? `${monthName(s[0])} – ${monthName(s[s.length - 1])}` : s.map(monthName).join(', ');
   }
   // the one-line availability label used everywhere
@@ -227,17 +245,34 @@
   function productCard(p, opts) {
     const a = availLabel(p);
     return `<a class="pcard" href="/p/${encodeURIComponent(p.id)}" data-pid="${esc(p.id)}" ${opts && opts.reveal ? 'data-reveal' : ''}>
-      <div class="media">${media(p.photo, p.kind, p.name)}<span class="pill ${a.cls}">${esc(a.text)}</span></div>
+      <div class="media">${media(p.photo, p.kind, p.name)}<span class="pill ${a.cls}">${esc(a.text)}</span>${p.maker.test ? `<span class="sample">${t('test')}</span>` : ''}</div>
       <div class="meta">
-        <div class="name">${esc(p.name)}</div>
-        <div class="by">${esc(p.maker.name)}${verifiedTag(p.maker)}${p.maker.test ? ` · ${t('test')}` : ''}</div>
-        <div class="price">${esc(money(p.price))}${p.unit ? ` <span class="small">· ${esc(p.unit)}</span>` : ''}</div>
+        <div class="name"><bdi>${esc(p.name)}</bdi></div>
+        <div class="by"><bdi>${esc(p.maker.name)}</bdi>${verifiedTag(p.maker)}${p.maker.town ? `<span class="town">· ${esc(p.maker.town)}</span>` : ''}</div>
+        <div class="price">${esc(money(p.price))}${p.unit ? ` <span class="small">· <bdi>${esc(p.unit)}</bdi></span>` : ''}</div>
       </div></a>`;
   }
   function makerCard(m, opts) {
     return `<a class="mcard" href="/m/${encodeURIComponent(m.slug)}" ${opts && opts.reveal ? 'data-reveal' : ''}>${avatar(m)}
       <div class="grow"><div class="row" style="gap:6px"><b>${esc(m.name)}</b>${verifiedTag(m)}${testTag(m)}</div>
       <div class="small">${esc(m.town || '')}${m.rating && m.rating.count ? ` · ★ ${num(m.rating.avg)}` : ''}</div></div></a>`;
+  }
+  // the maker's chosen colour; only the six keys defined in style.css are accepted
+  const ACCENTS = ['palm', 'date', 'henna', 'saffron', 'sea', 'oud'];
+  const accent = (m) => (m && ACCENTS.includes(m.accent) ? m.accent : 'palm');
+  // a shop's cover: its own cover photo, else a soft crop of its first product photo, else a sand panel with the town.
+  // m: maker (uses m.cover, m.town); photo: id of a product photo or null
+  function cover(m, photo, cls) {
+    const rule = '<span class="rule" aria-hidden="true"></span>';
+    if (m.cover) return `<div class="cover ${cls || ''}"><img src="${imgUrl(m.cover)}" alt="" decoding="async">${rule}</div>`;
+    if (photo) return `<div class="cover from-product ${cls || ''}"><img src="${imgUrl(photo)}" alt="" decoding="async" aria-hidden="true"><span class="peek"><img src="${imgUrl(photo)}" alt="" loading="lazy" decoding="async"></span>${rule}</div>`;
+    return `<div class="cover plain ${cls || ''}"><span class="place" aria-hidden="true">${esc(m.town || '')}</span>${rule}</div>`;
+  }
+  // a shop on the home shelf: cover strip, avatar, name, town
+  function shopCard(m, photo, opts) {
+    return `<a class="scard ${m.test ? 'sample' : ''}" href="/m/${encodeURIComponent(m.slug)}" data-accent="${accent(m)}" ${opts && opts.reveal ? 'data-reveal' : ''}>${cover(m, photo)}
+      <div class="who">${avatar(m)}<div class="grow"><div class="row" style="gap:6px"><b><bdi>${esc(m.name)}</bdi></b>${verifiedTag(m)}${testTag(m)}</div>
+      <div class="small">${m.town ? `${ICON.pin.replace('<svg', '<svg style="width:13px;height:13px"')}${esc(m.town)}` : ''}${m.rating && m.rating.count ? ` · ★ ${num(m.rating.avg)}` : ''}</div></div></div></a>`;
   }
   const stars = (n) => `<span style="color:var(--gold);letter-spacing:1px">${'★'.repeat(Math.round(n))}<span style="color:var(--line-2)">${'★'.repeat(5 - Math.round(n))}</span></span>`;
   const skeletonGrid = (n) => `<div class="grid products">${Array.from({ length: n }, () => '<div><div class="skel square"></div><div class="skel line" style="width:70%;margin-top:14px"></div><div class="skel line" style="width:40%"></div></div>').join('')}</div>`;
@@ -293,6 +328,6 @@
   window.DS = {
     t, add, pick, lang, setLang, initLang, applyText, ICON, num, money, date, monthName, months, ago, esc, $, $$, qs, initial, waLink,
     api, errText, LS, bag, mine, me, vid, src, track, nav, navPlain, footer, imgUrl, art, media, avatar, verifiedTag, testTag,
-    availLabel, productCard, makerCard, stars, skeletonGrid, toast, sheet, contactFields,
+    availLabel, productCard, makerCard, shopCard, cover, accent, kindName, stars, skeletonGrid, toast, sheet, contactFields,
   };
 })();

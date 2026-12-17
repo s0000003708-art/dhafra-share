@@ -37,6 +37,22 @@
   .composer .btn { flex: none; }
   @media (max-width: 560px) { .facts { grid-template-columns: 1fr; } .acts .btn { flex: 1; } }
   .empty h2 { color: var(--ink); }
+  .pay-h { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; }
+  .pay-h h2 { margin: 0; }
+  .pay-amt { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding-bottom: 14px; margin-bottom: 14px; border-bottom: 1px solid var(--line); }
+  .pay-amt b { font-size: 22px; font-weight: 700; letter-spacing: -.02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .pay-m { font-size: 14px; color: var(--muted); }
+  .pay-claimed { background: var(--palm-soft); color: var(--palm-2); border-radius: var(--r-m); padding: 14px 16px; font-size: 15px; }
+  .pay-foot { font-size: 13px; color: var(--muted); margin: 14px 0 0; }
+  .rc-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; margin: 0 0 16px; }
+  .rc-facts dt { font-size: 13px; color: var(--muted); }
+  .rc-facts dd { margin: 2px 0 0; font-weight: 620; }
+  .cy-pay { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 14.5px; color: var(--ink-2); }
+  @media print {
+    #app > div > :not(.rc-sec) { display: none !important; }
+    .rc-sec { margin: 0; }
+    .rc-sec .card { box-shadow: none; border: 1px solid #ccc; }
+  }
 </style>
 </head>
 <body>
@@ -62,7 +78,7 @@ DS.add({
   hStandingOff: { en: 'This standing order was cancelled.', ar: 'تم إلغاء هذا الطلب الدائم.' },
   tNew: { en: 'Order placed', ar: 'أُرسل الطلب' },
   tAccepted: { en: 'Accepted by the maker', ar: 'قبله المتجر' },
-  tPaid: { en: 'Paid', ar: 'تم الدفع' },
+  tPaid: { en: 'Payment confirmed', ar: 'تأكد الدفع' },
   tSent: { en: 'Sent', ar: 'أُرسل' },
   tSentCollect: { en: 'Ready to collect', ar: 'جاهز للاستلام' },
   tReceived: { en: 'Received', ar: 'تم الاستلام' },
@@ -75,16 +91,42 @@ DS.add({
   makerH: { en: 'Your maker', ar: 'المتجر' },
   waBtn: { en: 'WhatsApp', ar: 'واتساب' },
   waText: { en: 'Hello, this is about my Dhafra Share order {id}.', ar: 'مرحباً، بخصوص طلبي {id} في حصة الظفرة.' },
-  payH: { en: 'Paying', ar: 'الدفع' },
-  payLink: { en: 'Pay {m} by their link', ar: 'ادفع لـ{m} عبر رابط الدفع' },
-  payCash: { en: 'Or pay in cash when you collect or receive it.', ar: 'أو ادفع نقداً عند الاستلام.' },
-  payCashOnly: { en: 'Pay {m} in cash when you collect or receive it.', ar: 'ادفع لـ{m} نقداً عند الاستلام.' },
-  payNone: { en: 'Ask {m} on WhatsApp how they prefer to be paid.', ar: 'اسأل {m} عبر واتساب عن طريقة الدفع المفضلة.' },
-  payWait: { en: 'Wait until the maker accepts, then pay the maker directly. The app never takes or holds money.', ar: 'انتظر قبول الطلب، ثم ادفع للمتجر مباشرة. التطبيق لا يأخذ المال ولا يحتفظ به.' },
-  payNow: { en: 'Pay the maker directly. The app never takes or holds money.', ar: 'ادفع للمتجر مباشرة. التطبيق لا يأخذ المال ولا يحتفظ به.' },
-  payDone: { en: '{m} marked this order as paid.', ar: 'سُجّل الطلب مدفوعاً لدى {m}.' },
-  payStanding: { en: 'Pay {m} directly for each occasion you confirm. Nothing is charged by the app.', ar: 'ادفع لـ{m} مباشرة عن كل مناسبة تؤكدها. التطبيق لا يخصم شيئاً.' },
-  receipt: { en: 'Receipt', ar: 'الفاتورة' },
+  payH: { en: 'Payment', ar: 'الدفع' },
+  pmLink: { en: 'By the maker’s pay link', ar: 'عبر رابط الدفع الخاص بالمتجر' },
+  pmCash: { en: 'Cash on collection or delivery', ar: 'نقداً عند الاستلام أو التوصيل' },
+  pmArrange: { en: 'Arranged with the maker', ar: 'بالتنسيق مع المتجر' },
+  psDue: { en: 'Due', ar: 'مستحق' },
+  psClaimed: { en: 'Waiting for the maker to confirm', ar: 'بانتظار تأكيد المتجر' },
+  psConfirmed: { en: 'Paid', ar: 'مدفوع' },
+  amountDue: { en: 'Amount due to {m}', ar: 'المبلغ المستحق لـ{m}' },
+  payWaitLink: { en: 'The pay link appears here once the maker accepts the order.', ar: 'يظهر رابط الدفع هنا بعد قبول المتجر للطلب.' },
+  openLink: { en: 'Open the maker’s pay link', ar: 'فتح رابط الدفع' },
+  iPaid: { en: 'I’ve paid', ar: 'دفعتُ المبلغ' },
+  iPaidP: { en: 'This tells the maker you paid. It counts as paid only when the maker confirms the money arrived.', ar: 'يصل هذا الإشعار إلى المتجر. يُحتسب الطلب مدفوعاً فقط بعد أن يؤكد المتجر وصول المبلغ.' },
+  refL: { en: 'Reference (optional)', ar: 'المرجع (اختياري)' },
+  refH: { en: 'For example the transfer reference. Up to 40 characters.', ar: 'مثل رقم مرجع التحويل. حتى ٤٠ حرفاً.' },
+  iPaidYes: { en: 'Tell the maker', ar: 'إبلاغ المتجر' },
+  claimedNote: { en: 'The maker was told you paid. The maker confirms once the money arrives.', ar: 'تم إبلاغ المتجر بالدفع. يؤكد المتجر بعد وصول المبلغ.' },
+  refShow: { en: 'Reference: {r}', ar: 'المرجع: {r}' },
+  editRef: { en: 'Change the reference', ar: 'تعديل المرجع' },
+  claimDone: { en: 'Sent. The maker will confirm the payment.', ar: 'تم الإرسال. سيؤكد المتجر وصول الدفع.' },
+  cashLine: { en: 'Pay {a} in cash when you collect or receive it.', ar: 'الدفع نقداً بمبلغ {a} عند الاستلام.' },
+  cashConfirm: { en: 'The maker confirms the payment on handover.', ar: 'يؤكد المتجر وصول الدفع عند التسليم.' },
+  arrangeLine: { en: 'The maker will message you how to pay.', ar: 'سيراسلك المتجر بطريقة الدفع.' },
+  toMsgs: { en: 'Go to messages', ar: 'الانتقال إلى الرسائل' },
+  neverHolds: { en: 'Paid directly to the maker. Dhafra Share never holds money.', ar: 'يُدفع المبلغ للمتجر مباشرة. حصة الظفرة لا تحتفظ بالمال أبداً.' },
+  payStanding: { en: 'Each occasion you confirm is paid to the maker directly. The app charges nothing.', ar: 'تُدفع كل مناسبة مؤكدة للمتجر مباشرة. التطبيق لا يخصم شيئاً.' },
+  rcH: { en: 'Receipt', ar: 'إيصال الدفع' },
+  rcOrder: { en: 'Order', ar: 'الطلب' },
+  rcMaker: { en: 'Maker', ar: 'المتجر' },
+  rcMethod: { en: 'Paid by', ar: 'طريقة الدفع' },
+  rcDate: { en: 'Payment confirmed', ar: 'تأكيد الدفع' },
+  rcRef: { en: 'Reference', ar: 'المرجع' },
+  rcAmount: { en: 'Amount paid', ar: 'المبلغ المدفوع' },
+  print: { en: 'Print', ar: 'طباعة' },
+  cyClaimed: { en: 'You told the maker it is paid.', ar: 'تم إبلاغ المتجر بالدفع.' },
+  cyDue: { en: 'Paid the maker for this one?', ar: 'هل دُفع المبلغ للمتجر عن هذه المناسبة؟' },
+  summary: { en: 'Order summary', ar: 'ملخص الطلب' },
   goods: { en: 'Goods', ar: 'المنتجات' },
   delivery: { en: 'Delivery', ar: 'التوصيل' },
   handling: { en: 'Handling', ar: 'التجهيز' },
@@ -224,31 +266,81 @@ function makerCard() {
     ${wa ? `<a class="btn sm soft" href="${DS.esc(wa)}" target="_blank" rel="noopener noreferrer">${DS.ICON.wa}${DS.t('waBtn')}</a>` : ''}
   </div></div></section>`;
 }
+// ---------- payment: the buyer pays the maker directly; the app only records who said what ----------
+const PM = { link: 'pmLink', cash: 'pmCash', arrange: 'pmArrange' };
 function payBlock() {
   const m = O.maker;
   if (O.type === 'once' && ['declined', 'cancelled'].includes(O.status)) return '';
-  if (O.type === 'standing' && O.cancelled) return '';
-  const paid = O.type === 'once' && (O.history || []).some((h) => h.s === 'paid');
-  const waiting = O.type === 'once' && O.status === 'new';
-  let body;
-  if (paid) body = `<div class="notice">${DS.ICON.tick}<p class="body" style="margin:0">${DS.esc(DS.t('payDone', { m: m.name }))}</p></div>`;
-  else {
-    const link = m.payLink ? `<a class="btn wide ${waiting ? 'line' : ''}" href="${DS.esc(m.payLink)}" target="_blank" rel="noopener noreferrer">${DS.esc(DS.t('payLink', { m: m.name }))}</a>` : '';
-    const cash = m.cash ? `<p class="small" style="margin:${link ? '12px' : '0'} 0 0">${DS.esc(m.payLink ? DS.t('payCash') : DS.t('payCashOnly', { m: m.name }))}</p>` : '';
-    const none = !m.payLink && !m.cash ? `<p class="small" style="margin:0">${DS.esc(DS.t('payNone', { m: m.name }))}</p>` : '';
-    const lead = O.type === 'standing' ? DS.t('payStanding', { m: m.name }) : waiting ? DS.t('payWait') : DS.t('payNow');
-    body = `<p class="body">${DS.esc(lead)}</p>${link}${cash}${none}`;
+  if (O.type === 'standing') {
+    if (O.cancelled) return '';
+    const link = m.payLink ? `<a class="btn wide line" href="${DS.esc(m.payLink)}" target="_blank" rel="noopener noreferrer">${DS.t('openLink')}</a>` : '';
+    const how = m.payLink ? '' : m.cash ? `<p class="small" style="margin:0">${DS.t('cashConfirm')}</p>` : `<p class="small" style="margin:0">${DS.t('arrangeLine')}</p>`;
+    return `<section class="sec"><h2>${DS.t('payH')}</h2><div class="card"><p class="body">${DS.t('payStanding')}</p>${link}${how}<p class="pay-foot">${DS.t('neverHolds')}</p></div></section>`;
   }
-  return `<section class="sec"><h2>${DS.t('payH')}</h2><div class="card">${body}</div></section>`;
+  const p = O.pay || { method: 'arrange', state: 'due' };
+  if (p.state === 'confirmed') return receiptBlock();
+  const accepted = ['accepted', 'sent', 'received'].includes(O.status);
+  const pill = p.state === 'claimed' ? `<span class="pill amber">${DS.t('psClaimed')}</span>` : `<span class="pill">${DS.t('psDue')}</span>`;
+  let body = '';
+  if (p.method === 'link') {
+    if (p.state === 'claimed') {
+      body = `<div class="pay-claimed">${DS.t('claimedNote')}${p.ref ? `<br><span class="small">${DS.esc(DS.t('refShow', { r: '' }))}<bdi>${DS.esc(p.ref)}</bdi></span>` : ''}</div>
+        <p style="margin:12px 0 0"><button class="textbtn" type="button" data-claim>${DS.t('editRef')}</button></p>`;
+    } else if (!accepted) body = `<p class="body" style="margin:0">${DS.t('payWaitLink')}</p>`;
+    else body = `<div class="stack">${m.payLink ? `<a class="btn wide" href="${DS.esc(m.payLink)}" target="_blank" rel="noopener noreferrer">${DS.t('openLink')}</a>` : `<p class="body" style="margin:0">${DS.t('arrangeLine')}</p>`}
+        <button class="btn wide line" type="button" data-claim>${DS.t('iPaid')}</button></div>`;
+  } else if (p.method === 'cash') {
+    body = `<p class="body" style="margin:0">${DS.esc(DS.t('cashLine', { a: DS.money(O.total) }))}</p><p class="small" style="margin:8px 0 0">${DS.t('cashConfirm')}</p>`;
+  } else {
+    body = `<p class="body" style="margin:0">${DS.t('arrangeLine')}</p>${O.thread ? `<p style="margin:10px 0 0"><button class="textbtn" type="button" data-tomsgs>${DS.t('toMsgs')}</button></p>` : ''}`;
+  }
+  return `<section class="sec" id="pay"><div class="pay-h"><h2>${DS.t('payH')}</h2>${pill}</div><div class="card">
+    <div class="pay-amt"><div><div class="small">${tName('amountDue', mName())}</div><div class="pay-m">${DS.t(PM[p.method] || 'pmArrange')}</div></div><b>${DS.esc(DS.money(O.total))}</b></div>
+    ${body}<p class="pay-foot">${DS.t('neverHolds')}</p></div></section>`;
+}
+function feeLines() {
+  const f = O.fees || { delivery: 0, handling: 0 };
+  return `${O.lines.map((l) => `<li><span>${DS.esc(l.name)} <span class="sub">× ${DS.num(l.qty)}</span></span><span>${DS.esc(DS.money(l.price * l.qty))}</span></li>`).join('')}
+    <li class="sub"><span>${DS.t('delivery')}</span><span>${DS.esc(f.delivery ? DS.money(f.delivery) : DS.t('free'))}</span></li>
+    <li class="sub"><span>${DS.t('handling')}</span><span>${DS.esc(f.handling ? DS.money(f.handling) : DS.t('free'))}</span></li>`;
+}
+function receiptBlock() {
+  const p = O.pay;
+  const when = p.confirmedAt ? DS.date(new Date(p.confirmedAt).toISOString(), { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+  return `<section class="sec rc-sec" id="pay"><div class="pay-h"><h2>${DS.t('rcH')}</h2><button class="btn sm line noprint" type="button" data-print>${DS.t('print')}</button></div><div class="card">
+    <dl class="rc-facts">
+      <div><dt>${DS.t('rcOrder')}</dt><dd>${DS.esc(O.id)}</dd></div>
+      <div><dt>${DS.t('rcMaker')}</dt><dd><bdi>${DS.esc(O.maker.name)}</bdi></dd></div>
+      <div><dt>${DS.t('rcMethod')}</dt><dd>${DS.t(PM[p.method] || 'pmArrange')}</dd></div>
+      <div><dt>${DS.t('rcDate')}</dt><dd>${DS.esc(when)}</dd></div>
+      ${p.ref ? `<div><dt>${DS.t('rcRef')}</dt><dd><bdi>${DS.esc(p.ref)}</bdi></dd></div>` : ''}
+    </dl>
+    <ul class="lines">${feeLines()}<li class="total"><span>${DS.t('rcAmount')}</span><span>${DS.esc(DS.money(O.total))}</span></li></ul>
+    <p class="pay-foot">${DS.t('neverHolds')}</p></div></section>`;
 }
 function receipt() {
+  // the price breakdown; once payment is confirmed the receipt above carries it instead
+  if (O.pay && O.pay.state === 'confirmed') return '';
   const f = O.fees || { delivery: 0, handling: 0 };
-  return `<section class="sec"><h2>${DS.t('receipt')}</h2><div class="card"><ul class="lines">
-    ${O.lines.map((l) => `<li><span>${DS.esc(l.name)} <span class="sub">× ${DS.num(l.qty)}</span></span><span>${DS.esc(DS.money(l.price * l.qty))}</span></li>`).join('')}
-    <li class="sub"><span>${DS.t('delivery')}</span><span>${DS.esc(f.delivery ? DS.money(f.delivery) : DS.t('free'))}</span></li>
-    <li class="sub"><span>${DS.t('handling')}</span><span>${DS.esc(f.handling ? DS.money(f.handling) : DS.t('free'))}</span></li>
+  return `<section class="sec"><h2>${DS.t('summary')}</h2><div class="card"><ul class="lines">
+    ${feeLines()}
     <li class="total"><span>${DS.t('total')}</span><span>${DS.esc(DS.money(O.total))}</span></li></ul>
     ${f.delivery || f.handling ? `<p class="tiny" style="margin:8px 0 0">${DS.t('estNote')}</p>` : ''}</div></section>`;
+}
+function claimSheet(occasion) {
+  const cur = occasion ? ((O.occasions || []).find((x) => x.id === occasion) || {}).ref : (O.pay || {}).ref;
+  const { el, close } = DS.sheet(`<form novalidate><h2 style="margin-top:8px">${DS.t('iPaid')}</h2><p class="small" style="margin-bottom:18px">${DS.t('iPaidP')}</p>
+    <label class="field"><span class="label">${DS.t('refL')}</span><input type="text" name="ref" maxlength="40" dir="auto" autocomplete="off" value="${DS.esc(cur || '')}"><span class="hint">${DS.t('refH')}</span></label>
+    <button class="btn wide lg" type="submit">${DS.t('iPaidYes')}</button></form>`);
+  const f = el.querySelector('form');
+  f.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    f.querySelector('button').disabled = true;
+    const body = { action: 'paid', ref: f.elements.ref.value.trim().slice(0, 40) };
+    if (occasion) body.occasion = occasion;
+    await act(body, 'claimDone');
+    close();
+  });
 }
 function onceActions() {
   if (O.status === 'sent') return `<section class="sec"><div class="card"><h3>${DS.esc(DS.t('gotItP', { m: mName() }))}</h3><button class="btn wide lg" type="button" data-act="received" style="margin-top:14px">${DS.t('gotIt')}</button></div></section>`;
@@ -283,7 +375,13 @@ function occCard(o) {
       <div class="pills">${!o.open && st === 'pending' ? `<span class="pill">${DS.t('sClosed')}</span>` : `<span class="pill ${pill}">${DS.t('s' + st[0].toUpperCase() + st.slice(1))}</span>`}${o.paid ? `<span class="pill green">${DS.t('sPaid')}</span>` : ''}${o.sent ? `<span class="pill dark">${DS.t('sSent')}</span>` : ''}</div></div>
     ${st === 'skipped' ? '' : `<ul class="lines" style="margin-top:8px">${o.lines.map((l) => `<li><span>${DS.esc(l.name)} <span class="sub">× ${DS.num(l.qty)}</span></span><span>${DS.esc(DS.money(l.price * l.qty))}</span></li>`).join('')}
       <li class="total"><span>${DS.t('total')}</span><span>${DS.esc(DS.money(o.total))}</span></li></ul>`}
-    ${acts}</div>`;
+    ${acts}${cyclePay(o)}</div>`;
+}
+function cyclePay(o) {
+  if (O.cancelled || o.status !== 'confirmed') return '';
+  if (o.paid) return '';
+  if (o.claimed) return `<div class="cy-pay"><span>${DS.t('cyClaimed')}${o.ref ? ` · <bdi>${DS.esc(o.ref)}</bdi>` : ''}</span><span class="pill amber">${DS.t('psClaimed')}</span></div>`;
+  return `<div class="cy-pay"><span>${DS.t('cyDue')}</span><button class="btn sm line" type="button" data-claim="${DS.esc(o.id)}">${DS.t('iPaid')}</button></div>`;
 }
 
 // ---------- messages ----------
@@ -311,8 +409,8 @@ function render() {
       : `${O.cancelled ? '' : `<div class="card sand" style="margin-top:22px"><h3>${DS.t('promiseH')}</h3><p class="body" style="margin:0">${DS.esc(DS.t('promise', { m: mName() }))}</p></div>`}
          <section class="sec">${O.occasions.map(occCard).join('')}</section>`}
     ${once ? onceActions() : ''}
-    ${makerCard()}
     ${payBlock()}
+    ${makerCard()}
     ${once ? receipt() : ''}
     ${messages()}
     <div class="quiet">
@@ -325,6 +423,9 @@ function render() {
 
 function wire() {
   const on = (sel, fn) => DS.$$(sel, app).forEach((b) => b.addEventListener('click', (e) => fn(b, e)));
+  on('[data-claim]', (b) => claimSheet(b.dataset.claim || null));
+  on('[data-print]', () => window.print());
+  on('[data-tomsgs]', () => { const c = DS.$('#msgs', app); if (c) { c.scrollIntoView({ behavior: DSM.can() ? 'smooth' : 'auto', block: 'start' }); const t = DS.$('#msg', app); t && t.focus({ preventScroll: true }); } });
   on('[data-act="received"]', async (b) => { b.disabled = true; await act({ action: 'received' }, 'thanks'); });
   on('[data-star]', (b) => { stars = Number(b.dataset.star); DS.$$('[data-star]', app).forEach((x) => { const n = Number(x.dataset.star); x.classList.toggle('on', n <= stars); x.setAttribute('aria-checked', String(n === stars)); }); DSM.pop(b); });
   const rt = DS.$('#revText', app); rt && rt.addEventListener('input', () => { draft = rt.value; });
@@ -407,7 +508,7 @@ function startPoll() { stopPoll(); poll = setInterval(async () => {
   const r = await DS.api(H); if (!r.ok) return;
   const before = O; O = r.data;
   const typing = document.activeElement && app.contains(document.activeElement) && /TEXTAREA|INPUT/.test(document.activeElement.tagName);
-  if (!editing && !typing && (before.status !== O.status || JSON.stringify(before.occasions) !== JSON.stringify(O.occasions))) render();
+  if (!editing && !typing && (before.status !== O.status || JSON.stringify(before.pay) !== JSON.stringify(O.pay) || JSON.stringify(before.occasions) !== JSON.stringify(O.occasions))) render();
   else if (((before.thread || {}).msgs || []).length !== ((O.thread || {}).msgs || []).length) { paintChat(true); DS.api(H, { action: 'read' }); }
 }, 20000); }
 function stopPoll() { clearInterval(poll); poll = null; }

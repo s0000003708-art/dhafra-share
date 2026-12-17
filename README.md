@@ -2,7 +2,7 @@
 
 A year-round marketplace for home makers in Al Dhafra, UAE. Built for the Tatweer Hackathon, Edition 2, Track 2 (Community): "From visitors to opportunity".
 
-A visitor who meets a maker at a festival stall in Liwa scans her QR card and becomes a customer for the rest of the year.
+A visitor who meets a maker at a festival stall in Liwa scans the shop's QR card and becomes a customer for the rest of the year.
 
 Live pilot: https://dhafra-share.vercel.app (makers marked "Test" are samples)
 
@@ -18,7 +18,7 @@ Live pilot: https://dhafra-share.vercel.app (makers marked "Test" are samples)
 
 ## Money and privacy
 
-- Buyers pay each maker directly, by her own pay link or in cash. The app never holds money.
+- Buyers pay each maker directly, by the maker's own pay link or in cash. The app never holds money.
 - A buyer's number is shared only with the maker they order from or message, after they agree to it.
 - Buyers can delete their details at any time.
 - View counts keep no personal data.

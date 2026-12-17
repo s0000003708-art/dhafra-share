@@ -7,23 +7,49 @@
 <title>Dhafra Share</title>
 <link rel="stylesheet" href="/style.css">
 <style>
-  .top { display: grid; grid-template-columns: auto 1fr auto; gap: 28px; align-items: center; padding: 44px 0 30px; }
-  .top .story { max-width: 40em; color: var(--ink-2); margin: 10px 0 0; }
-  .stats { display: flex; gap: 22px; margin-top: 14px; font-size: 14px; color: var(--muted); flex-wrap: wrap; }
-  .stats b { color: var(--ink); font-variant-numeric: tabular-nums; }
-  .acts { display: grid; gap: 10px; min-width: 210px; }
-  .occ { display: flex; gap: 18px; align-items: center; justify-content: space-between; padding: 22px 26px; border-radius: var(--r-l); background: var(--palm); color: #fff; margin-bottom: 34px; }
-  .occ p { margin: 4px 0 0; opacity: .85; font-size: 15px; }
-  .occ .btn { background: #fff; color: var(--palm-2); }
-  .closed { padding: 16px 20px; border-radius: var(--r-l); background: var(--date-soft); color: var(--date); margin-bottom: 24px; font-weight: 550; }
+  /* the shop's own colour drives its buttons and rules; product badges keep their shared meaning */
+  .shophead, .how { --palm: var(--accent); --palm-2: var(--accent-ink); --palm-soft: var(--accent-soft); }
+  .shophead .cover { aspect-ratio: 1120 / 300; margin-top: 22px; }
+  .shophead .cover.plain { aspect-ratio: 1120 / 170; }
+  .ident { display: grid; grid-template-columns: auto 1fr auto; gap: 8px 26px; align-items: start; padding: 18px 8px 0; position: relative; z-index: 3; }
+  .ident .acts { padding-top: 6px; }
+  .ident .avatar { margin-top: -62px; box-shadow: 0 0 0 5px var(--bg); background: var(--accent-soft); color: var(--accent-ink); font-family: var(--serif); font-weight: 600; }
+  .ident h1 { margin: 0; }
+  .ident .meta { display: flex; gap: 6px 16px; flex-wrap: wrap; align-items: center; margin-top: 6px; }
+  .ident .since { font-size: 14px; color: var(--muted); }
+  .acts { display: flex; gap: 10px; align-items: center; }
+  .acts .iconbtn { box-shadow: inset 0 0 0 1px var(--line-2); width: 46px; height: 46px; }
+  .body2 { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 40px; align-items: end; padding: 34px 8px 8px; }
+  .stats { display: flex; gap: 22px; font-size: 14px; color: var(--muted); flex-wrap: wrap; }
+  .stats b { color: var(--ink); font-variant-numeric: tabular-nums; font-size: 17px; }
+  .how { margin: 34px 0 10px; border-block: 1px solid var(--line); display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); }
+  .how > div { padding: 20px 22px 22px; border-inline-start: 1px solid var(--line); display: grid; gap: 6px; align-content: start; }
+  .how > div:first-child { border-inline-start: 0; padding-inline-start: 8px; }
+  .how .ht { display: flex; align-items: center; gap: 8px; font-weight: 650; }
+  .how .ht svg { width: 19px; height: 19px; color: var(--accent); }
+  .how .small { color: var(--ink-2); font-size: 14.5px; }
+  .how .btn { justify-self: start; margin-top: 6px; }
+  .closed { padding: 16px 20px; border-radius: var(--r-m); background: var(--date-soft); color: var(--date); margin: 24px 0 0; font-weight: 550; }
   .rev { padding: 16px 0; border-bottom: 1px solid var(--line); }
-  @media (max-width: 760px) { .top { grid-template-columns: auto 1fr; padding-top: 28px; } .acts { grid-column: 1 / -1; grid-template-columns: 1fr 1fr; } .occ { flex-direction: column; align-items: flex-start; } }
+  @media (max-width: 760px) {
+    .shophead .cover { aspect-ratio: 16 / 8; margin-top: 12px; border-radius: var(--r-m); }
+    .shophead .cover.plain { aspect-ratio: 16 / 5; }
+    .ident { grid-template-columns: 1fr; padding: 0 4px; gap: 10px; }
+    .ident .avatar.lg { width: 76px; height: 76px; font-size: 30px; margin-top: -40px; }
+    .ident .acts { margin-top: 6px; }
+    .ident .acts .btn { flex: 1; }
+    .ident h1 { font-size: 30px; }
+    .body2 { grid-template-columns: 1fr; gap: 18px; padding: 26px 4px 4px; }
+    .how { grid-template-columns: 1fr; }
+    .how > div { border-inline-start: 0; border-top: 1px solid var(--line); padding-inline: 4px; }
+    .how > div:first-child { border-top: 0; padding-inline-start: 4px; }
+  }
 </style>
 </head>
 <body>
 <main>
   <div class="wrap" id="root">
-    <div class="top"><div class="skel" style="width:88px;height:88px;border-radius:50%"></div><div><div class="skel title"></div><div class="skel line"></div></div></div>
+    <div class="skel" style="aspect-ratio:1120/300;margin-top:22px;border-radius:var(--r-l)"></div><div style="padding:24px 8px"><div class="skel title"></div><div class="skel line" style="width:40%"></div></div>
   </div>
 </main>
 <script src="/ui.js"></script>
@@ -53,32 +79,65 @@ DS.add({
   mConsent: { en: 'Share my name and number with this maker so they can reply.', ar: 'شارك اسمي ورقمي مع هذا المتجر ليتمكن من الرد عليّ.' },
   send: { en: 'Send', ar: 'إرسال' },
   copied: { en: 'Link copied', ar: 'تم نسخ الرابط' },
+  storyBy: { en: 'In the words of {n}', ar: 'بكلمات {n}' },
+  howH: { en: 'How this shop works', ar: 'كيف يعمل هذا المتجر' },
+  hReady: { en: 'Ready now', ar: 'جاهز الآن' },
+  hReadyP: { en: 'Packed and waiting. Ships on the weekly run, or collect in Al Dhafra.', ar: 'مُعبّأ وجاهز. يُشحن مع الدفعة الأسبوعية، أو استلمه من الظفرة.' },
+  hMade: { en: 'Made to order', ar: 'يُصنع حسب الطلب' },
+  hMadeP: { en: 'Made for you after you order, in about {n} days.', ar: 'يُصنع لك بعد الطلب، خلال {n} أيام تقريباً.' },
+  hSeason: { en: 'In its season', ar: 'في موسمه' },
+  hSeasonP: { en: 'Some goods are only made in their season: {m}.', ar: 'بعض المنتجات لا تُصنع إلا في موسمها: {m}.' },
+  hOcc: { en: 'Occasions', ar: 'المناسبات' },
 });
 DS.nav('shop'); DS.initLang(); DS.footer(); DSM.arrive();
 const slug = location.pathname.split('/')[2];
 let M = null;
 const followed = () => DS.LS.get('ds-follows', []).includes(slug);
 
+// lead time as "4" or "4 to 6"
+function leadText(list) {
+  const l = [...new Set(list.map((p) => p.lead || 7))].sort((x, y) => x - y);
+  return l.length > 1 ? (DS.lang() === 'ar' ? `${DS.num(l[0])} إلى ${DS.num(l[l.length - 1])}` : `${DS.num(l[0])} to ${DS.num(l[l.length - 1])}`) : DS.num(l[0]);
+}
+// one column per mode this shop really has
+function how() {
+  const ps = M.products, out = [];
+  if (ps.some((p) => p.mode === 'ready')) out.push([DS.ICON.box, DS.t('hReady'), DS.t('hReadyP')]);
+  const made = ps.filter((p) => p.mode === 'made');
+  if (made.length) out.push([DS.ICON.calendar, DS.t('hMade'), DS.t('hMadeP', { n: leadText(made) })]);
+  const season = ps.filter((p) => p.mode === 'season');
+  if (season.length) out.push([DS.ICON.calendar, DS.t('hSeason'), DS.t('hSeasonP', { m: DS.months([...new Set(season.flatMap((p) => p.months || []))]) })]);
+  if (M.standing) out.push([DS.ICON.heart, DS.t('hOcc'), DS.t('occP'), M.open ? `<a class="btn sm" href="/reserve?maker=${encodeURIComponent(M.slug)}">${DS.t('reserve')}</a>` : '']);
+  if (!out.length) return '';
+  return `<section class="how" style="--n:${out.length}" aria-label="${DS.esc(DS.t('howH'))}" data-reveal>${out.map(([i, h, p, x]) => `<div><span class="ht">${i}${DS.esc(h)}</span><span class="small">${DS.esc(p)}</span>${x || ''}</div>`).join('')}</section>`;
+}
 function render() {
   document.title = M.name + ' · ' + DS.t('brand');
+  const photo = (M.products.find((p) => p.photo) || {}).photo || null;
+  DS.$('#root').dataset.accent = DS.accent(M);
   DS.$('#root').innerHTML = `
-  <div class="top">
-    ${DS.avatar(M, 'lg')}
-    <div>
-      <h1 style="margin:0" class="row wrap-ok">${DS.esc(M.name)} ${M.verified ? `<span class="verified" style="font-size:14px">${DS.ICON.seal}${DS.t('verified')}</span>` : ''}${DS.testTag(M)}</h1>
-      <div class="small row" style="gap:5px;margin-top:4px">${DS.ICON.pin.replace('<svg', '<svg style="width:15px;height:15px"')}${DS.esc(M.town || '')} · ${DS.esc(DS.t('since', { d: DS.date(new Date(M.since).toISOString(), { month: 'long', year: 'numeric' }) }))}</div>
-      ${M.story ? `<p class="story">${DS.esc(M.story)}</p>` : ''}
+  <header class="shophead">
+    ${DS.cover(M, photo)}
+    <div class="ident">
+      ${DS.avatar(M, 'lg')}
+      <div>
+        <h1 class="row wrap-ok" style="gap:10px"><bdi>${DS.esc(M.name)}</bdi>${M.verified ? `<span class="verified" style="font-size:14px;font-family:var(--latin)">${DS.ICON.seal}${DS.t('verified')}</span>` : ''}${DS.testTag(M)}</h1>
+        <div class="meta">${M.town ? `<span class="from">${DS.ICON.pin}<span>${DS.esc(DS.t('fromTown', { town: '' }))}<b>${DS.esc(M.town)}</b></span></span>` : ''}<span class="since">${DS.esc(DS.t('since', { d: DS.date(new Date(M.since).toISOString(), { month: 'long', year: 'numeric' }) }))}</span></div>
+      </div>
+      <div class="acts">
+        <button class="btn ${followed() ? 'soft' : ''}" id="follow" type="button">${DS.ICON.heart}${DS.t(followed() ? 'following' : 'follow')}</button>
+        <button class="btn line" id="msg" type="button">${DS.ICON.chat}${DS.t('message')}</button>
+        <button class="iconbtn" id="share" type="button" aria-label="${DS.esc(DS.t('share'))}" title="${DS.esc(DS.t('share'))}">${DS.ICON.share}</button>
+      </div>
+    </div>
+    <div class="body2">
+      ${M.story ? `<blockquote class="quote"><span dir="auto" style="display:block">${DS.esc(M.story)}</span><cite>${DS.esc(DS.t('storyBy', { n: M.name }))}</cite></blockquote>` : '<div></div>'}
       <div class="stats"><span><b>${DS.num(M.products.length)}</b> ${DS.t('products')}</span><span><b>${DS.num(M.followers)}</b> ${DS.t('followers')}</span>${M.rating.count ? `<span>${DS.stars(M.rating.avg)} <b>${DS.num(M.rating.avg)}</b> (${DS.num(M.rating.count)})</span>` : ''}</div>
     </div>
-    <div class="acts">
-      <button class="btn ${followed() ? 'soft' : ''}" id="follow" type="button">${DS.ICON.heart}${DS.t(followed() ? 'following' : 'follow')}</button>
-      <button class="btn line" id="msg" type="button">${DS.ICON.chat}${DS.t('message')}</button>
-      <button class="btn ghost" id="share" type="button" style="grid-column:1/-1">${DS.ICON.share}${DS.t('share')}</button>
-    </div>
-  </div>
+  </header>
   ${!M.open ? `<div class="closed">${DS.t('shopClosed')}</div>` : ''}
-  ${M.standing && M.open ? `<div class="occ" data-reveal><div><b style="font-size:19px">${DS.t('occH')}</b><p>${DS.t('occP')}</p></div><a class="btn" href="/reserve?maker=${encodeURIComponent(M.slug)}">${DS.ICON.calendar}${DS.t('reserve')}</a></div>` : ''}
-  <section class="section tight" style="padding-top:0"><h2>${DS.t('catalog')}</h2>
+  ${how()}
+  <section class="section tight"><p class="kicker">${DS.t('catalog')}</p>
     ${M.products.length ? `<div class="grid products">${M.products.map((p) => DS.productCard(p, { reveal: true })).join('')}</div>` : `<p class="small">${DS.t('none')}</p>`}
   </section>
   ${M.reviews.length ? `<section class="section tight" data-reveal><h2>${DS.t('reviews')}</h2>${M.reviews.map((r) => `<div class="rev">${DS.stars(r.stars)} <b>${DS.esc(r.name)}</b> <span class="tiny">${DS.esc(r.product || '')} · ${DS.esc(DS.ago(r.at))}</span>${r.text ? `<p style="margin:6px 0 0">${DS.esc(r.text)}</p>` : ''}</div>`).join('')}</section>` : ''}`;
@@ -121,7 +180,7 @@ function sheet(kind) {
 document.addEventListener('lang', () => M && render());
 DS.api('/api/maker?slug=' + encodeURIComponent(slug)).then((r) => {
   if (!r.ok) { DS.$('#root').innerHTML = `<div class="empty section">${DS.ICON.search}<h2>${DS.t('notFound')}</h2><a class="btn" href="/">${DS.t('shop')}</a></div>`; return; }
-  M = r.data; render();
+  M = r.data; render(); DSM.settle(DS.$('.shophead .cover'));
   DS.track('shop', M.slug);
 });
 </script>

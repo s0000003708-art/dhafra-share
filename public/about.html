@@ -33,6 +33,13 @@
   .feats b { display: block; font-size: 16px; }
   .feats span { font-size: 15px; color: var(--muted); }
   .fees { margin-top: 22px; }
+  .paysteps { margin: 22px 0 0; }
+  .paysteps ol { list-style: none; margin: 0; padding: 0; counter-reset: ps; }
+  .paysteps h3 { font-size: 16px; margin: 0 0 10px; }
+  .paysteps li { display: grid; grid-template-columns: 28px 1fr; gap: 12px; align-items: start; padding: 10px 0; counter-increment: ps; }
+  .paysteps li::before { content: counter(ps); width: 28px; height: 28px; border-radius: 50%; background: var(--palm-soft); color: var(--palm-2); font-size: 13px; font-weight: 700; display: grid; place-items: center; }
+  .paysteps b { display: block; font-size: 15.5px; }
+  .paysteps span { font-size: 14.5px; color: var(--muted); }
   .fees .lines li { align-items: baseline; }
   .fees .fee-sub { display: block; }
   .fees .fee-v { font-weight: 650; white-space: nowrap; }
@@ -112,6 +119,7 @@
         <p class="eyebrow"><span class="num-ey">4</span><span data-t="s4ey">Money</span></p>
         <h2 data-t="s4h">You pay the maker. Directly.</h2>
         <p class="lede" data-t="s4p">Buyers pay the maker directly, by the shop’s payment link or in cash when they collect. The app never takes or holds money. Delivery and handling are shown before you order, never added later.</p>
+        <div id="payHow"></div>
         <div class="fees hidden" id="fees"><p class="small" data-t="feesH">Delivery and handling, per order</p><ul class="lines" id="feeLines"></ul><p class="tiny" data-t="feesNote">Pilot estimates until a courier quote is in place.</p></div>
       </div>
       <div class="pic" aria-hidden="true">
@@ -194,6 +202,13 @@ DS.add({
   s4ey: { en: 'Money', ar: 'المال' },
   s4h: { en: 'You pay the maker. Directly.', ar: 'تدفع للمتجر. مباشرة.' },
   s4p: { en: 'Buyers pay the maker directly, by the shop’s payment link or in cash when they collect. The app never takes or holds money. Delivery and handling are shown before you order, never added later.', ar: 'يدفع المشترون للمتجر مباشرة، عبر رابط الدفع الخاص به أو نقداً عند الاستلام. التطبيق لا يأخذ المال ولا يحتفظ به. رسوم التوصيل والمناولة تظهر قبل الطلب، ولا تُضاف لاحقاً.' },
+  payHowH: { en: 'How payment works', ar: 'كيف يتم الدفع' },
+  ph1: { en: 'Choose how to pay', ar: 'اختيار طريقة الدفع' },
+  ph1s: { en: 'At checkout, pick the maker’s pay link or cash. If neither is set, the maker messages you.', ar: 'عند إتمام الطلب، يُختار رابط دفع المتجر أو الدفع نقداً. إن لم يتوفر أي منهما، يراسلك المتجر.' },
+  ph2: { en: 'Pay the maker directly', ar: 'الدفع للمتجر مباشرة' },
+  ph2s: { en: 'After the maker accepts, pay by the link and tap “I’ve paid”, or pay cash on handover.', ar: 'بعد قبول الطلب، يتم الدفع عبر الرابط ثم الضغط على «دفعتُ المبلغ»، أو الدفع نقداً عند التسليم.' },
+  ph3: { en: 'The maker confirms', ar: 'المتجر يؤكد' },
+  ph3s: { en: 'Only the maker marks it paid, once the money arrives. You then get a receipt.', ar: 'المتجر وحده يؤكد الدفع بعد وصول المبلغ، ثم يظهر لك إيصال الدفع.' },
   feesH: { en: 'Delivery and handling, per order', ar: 'التوصيل والمناولة، لكل طلب' },
   feesNote: { en: 'Pilot estimates until a courier quote is in place.', ar: 'تقديرات للتجربة إلى أن يتوفر عرض سعر من شركة توصيل.' },
   free: { en: 'Free', ar: 'مجاناً' },
@@ -226,6 +241,7 @@ function render() {
   DS.$('#buyerFeats').innerHTML = feats([['box', 'b1'], ['tick', 'b2'], ['calendar', 'b3'], ['heart', 'b4']]);
   DS.$('#makerFeats').innerHTML = feats([['qr', 'm1'], ['chat', 'm2'], ['eye', 'm3'], ['user', 'm4'], ['chart', 'm5']]);
   DS.$('#privFeats').innerHTML = feats([['wa', 'p1'], ['x', 'p2'], ['eye', 'p3']]);
+  DS.$('#payHow').innerHTML = `<div class="paysteps"><h3>${DS.t('payHowH')}</h3><ol>${['ph1', 'ph2', 'ph3'].map((k) => `<li><div><b>${DS.t(k)}</b><span>${DS.t(k + 's')}</span></div></li>`).join('')}</ol></div>`;
   if (CFG) {
     DS.$('#feeLines').innerHTML = Object.entries(CFG.delivery).map(([, d]) => `<li><span>${DS.esc(DS.pick(d))}${d.fee + d.handling ? `<span class="small fee-sub">${DS.esc(DS.t('feeSum', { d: DS.money(d.fee), h: DS.money(d.handling) }))}</span>` : ''}</span><span class="fee-v">${d.fee + d.handling ? DS.esc(DS.money(d.fee + d.handling)) : DS.t('free')}</span></li>`).join('');
     DS.$('#fees').classList.remove('hidden');

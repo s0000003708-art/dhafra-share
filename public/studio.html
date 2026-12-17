@@ -73,6 +73,9 @@
   .occmini + .card { margin-top: 0; }
   .cyc { display: flex; gap: 18px; flex-wrap: wrap; margin-top: 10px; }
   .cyc .switch { min-height: 40px; color: var(--ink-2); }
+  .claim-l { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; background: var(--date-soft); color: var(--date); border-radius: var(--r-s); padding: 10px 12px; margin-top: 10px; font-size: 14.5px; font-weight: 620; }
+  .claim-l svg { width: 18px; height: 18px; flex: none; }
+  .pay-l { font-size: 13.5px; color: var(--muted); margin-top: 10px; }
   .switch input:disabled { opacity: .45; cursor: not-allowed; }
   .thr { display: grid; grid-template-columns: 44px 1fr auto; gap: 12px; align-items: center; width: 100%; padding: 14px 4px; border: 0; border-bottom: 1px solid var(--line); background: none; text-align: start; cursor: pointer; font: inherit; color: inherit; }
   .thr .avatar { width: 44px; height: 44px; font-size: 17px; }
@@ -118,6 +121,15 @@
     .mbars { gap: 8px; }
     .ocard .acts .btn { flex: 1 1 40%; }
   }
+  .swatches { display: flex; flex-wrap: wrap; gap: 10px; }
+  .sw { display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px 7px 8px; border: 1px solid var(--line, #e4ddd2); border-radius: 999px; cursor: pointer; font-size: 14px; }
+  .sw i { width: 20px; height: 20px; border-radius: 50%; display: block; }
+  .sw:has(input:checked) { border-color: var(--ink, #1c1a17); box-shadow: 0 0 0 1px var(--ink, #1c1a17); }
+  .sw:has(input:focus-visible) { outline: 2px solid var(--palm, #1f5a4b); outline-offset: 2px; }
+  .coverp { display: block; border-radius: 14px; overflow: hidden; aspect-ratio: 16 / 6; background: var(--sand, #efe8dc); }
+  .coverp img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .coverp.add svg { width: 26px; height: 26px; }
+  .coverp.add { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; border: 1px dashed var(--line, #d8cfc1); cursor: pointer; color: var(--muted, #6b655c); font-size: 14px; }
 </style>
 </head>
 <body>
@@ -161,7 +173,10 @@ DS.add({
   s_tNewD: { en: 'Accept or decline so the buyer knows.', ar: 'القبول أو الاعتذار، ليعرف المشتري.' },
   s_tSend: { en: '{n} orders to send', ar: '{n} طلبات بانتظار الإرسال' },
   s_tSend1: { en: '1 order to send', ar: 'طلب واحد بانتظار الإرسال' },
-  s_tSendD: { en: 'Mark them paid and sent as you go.', ar: 'تعليم الدفع والإرسال أولاً بأول.' },
+  s_tSendD: { en: 'Confirm payments and mark them sent as you go.', ar: 'تأكيد الدفع والإرسال أولاً بأول.' },
+  s_tClaim: { en: '{n} buyers say they paid', ar: '{n} مشترين أفادوا بالدفع' },
+  s_tClaim1: { en: '1 buyer says they paid', ar: 'مشترٍ واحد أفاد بالدفع' },
+  s_tClaimD: { en: 'Check the money arrived, then confirm.', ar: 'التحقق من وصول المبلغ، ثم التأكيد.' },
   s_tMsg: { en: '{n} unread messages', ar: '{n} رسائل غير مقروءة' },
   s_tMsg1: { en: '1 unread message', ar: 'رسالة واحدة غير مقروءة' },
   s_tMsgD: { en: 'Buyers are waiting for your reply.', ar: 'المشترون بانتظار ردّك.' },
@@ -196,7 +211,7 @@ DS.add({
   s_d_orders: { en: '{n} added to a bag', ar: '{n} إضافة إلى السلة' },
   s_d_conv: { en: 'Orders per 100 visitors', ar: 'طلبات لكل ١٠٠ زائر' },
   s_d_followers: { en: 'Can hear from you first', ar: 'يسمعون منك أولاً' },
-  s_d_paid: { en: '{m} agreed in total', ar: '{m} متفق عليه إجمالاً' },
+  s_d_paid: { en: 'Confirmed payments only · {m} agreed', ar: 'الدفعات المؤكدة فقط · {m} متفق عليه' },
   s_last30: { en: 'Last 30 days', ar: 'آخر ٣٠ يوماً' },
   s_viewsDay: { en: 'Views per day', ar: 'المشاهدات يومياً' },
   s_barT: { en: '{d}: {v} views, {u} visitors', ar: '{d}: {v} مشاهدة، {u} زائر' },
@@ -297,12 +312,25 @@ DS.add({
   s_waitBuyer: { en: 'Waiting for the buyer to confirm it arrived.', ar: 'بانتظار تأكيد المشتري للاستلام.' },
   s_accept: { en: 'Accept', ar: 'قبول' },
   s_decline: { en: 'Decline', ar: 'اعتذار' },
-  s_markPaid: { en: 'Mark paid', ar: 'تم الدفع' },
-  s_markSent: { en: 'Mark sent', ar: 'تم الإرسال' },
+  s_payConfirm: { en: 'Confirm payment received', ar: 'تأكيد وصول الدفع' },
+  s_markSent: { en: 'Mark sent or handed over', ar: 'تم الإرسال أو التسليم' },
+  s_claimed: { en: 'Buyer says paid', ar: 'أفاد المشتري بالدفع' },
+  s_claimRef: { en: 'ref {r}', ar: 'المرجع {r}' },
+  s_pm: { en: 'Payment: {m} · {s}', ar: 'الدفع: {m} · {s}' },
+  s_pm_link: { en: 'pay link', ar: 'رابط الدفع' },
+  s_pm_cash: { en: 'cash on handover', ar: 'نقداً عند التسليم' },
+  s_pm_arrange: { en: 'arranged by message', ar: 'بالتنسيق عبر الرسائل' },
+  s_ps_due: { en: 'not received yet', ar: 'لم يصل بعد' },
+  s_ps_claimed: { en: 'buyer says paid', ar: 'أفاد المشتري بالدفع' },
+  s_ps_confirmed: { en: 'received', ar: 'وصل' },
+  s_payCH: { en: 'Confirm payment for order {id}', ar: 'تأكيد الدفع للطلب {id}' },
+  s_payCP: { en: 'Confirm only when {a} is with you. The buyer then gets a receipt. Dhafra Share never holds money.', ar: 'يكون التأكيد فقط بعد وصول {a}. بعدها يظهر للمشتري إيصال الدفع. حصة الظفرة لا تحتفظ بالمال أبداً.' },
+  s_paidToo: { en: 'Payment received too', ar: 'وصل الدفع أيضاً' },
+  s_paidTooD: { en: 'Tick this if the buyer paid on handover.', ar: 'يُعلَّم هذا إن تم الدفع عند التسليم.' },
   s_whatsapp: { en: 'WhatsApp', ar: 'واتساب' },
   s_message: { en: 'Message', ar: 'مراسلة' },
   s_acceptH: { en: 'Accept order {id}', ar: 'قبول الطلب {id}' },
-  s_acceptP: { en: 'The buyer sees that you accepted, and the date it will be ready. Then they pay you by your link or in cash.', ar: 'يرى المشتري أن الطلب قُبل، وموعد تجهيزه. ثم يدفع لك عبر رابطك أو نقداً.' },
+  s_acceptP: { en: 'The buyer sees that you accepted, and the date it will be ready. Then the buyer pays you directly, the way they chose.', ar: 'يرى المشتري أن الطلب قُبل، وموعد تجهيزه. ثم يكون الدفع لك مباشرة بالطريقة المختارة.' },
   s_readyQ: { en: 'Ready by (optional)', ar: 'جاهز قبل (اختياري)' },
   s_declineH: { en: 'Decline order {id}', ar: 'الاعتذار عن الطلب {id}' },
   s_declineP: { en: 'The buyer sees a short reason. Any ready stock goes back to your shop.', ar: 'يرى المشتري سبباً مختصراً. يعود أي مخزون جاهز إلى متجرك.' },
@@ -314,7 +342,7 @@ DS.add({
   s_noteP: { en: 'For example, with the Wednesday shipment', ar: 'مثلاً: مع شحنة الأربعاء' },
   s_done_accepted: { en: 'Order accepted', ar: 'قُبل الطلب' },
   s_done_declined: { en: 'Order declined', ar: 'تم الاعتذار عن الطلب' },
-  s_done_paid: { en: 'Marked as paid', ar: 'عُلّم كمدفوع' },
+  s_done_paid: { en: 'Payment confirmed', ar: 'تم تأكيد الدفع' },
   s_done_sent: { en: 'Marked as sent', ar: 'عُلّم كمُرسل' },
   s_makeList: { en: 'What to make', ar: 'المطلوب صنعه' },
   s_col_p: { en: 'Product', ar: 'المنتج' },
@@ -330,9 +358,9 @@ DS.add({
   s_cy_confirmed: { en: 'Confirmed', ar: 'مؤكد' },
   s_cy_skipped: { en: 'Skipping this one', ar: 'تم تخطّي هذه المناسبة' },
   s_cy_cancelled: { en: 'Cancelled', ar: 'ملغى' },
-  s_cyPaid: { en: 'Paid', ar: 'مدفوع' },
+  s_cyPaid: { en: 'Payment received', ar: 'وصل الدفع' },
   s_cySent: { en: 'Sent', ar: 'أُرسل' },
-  s_cyHint: { en: 'Paid can be ticked once the buyer confirms. Nothing is charged automatically.', ar: 'يمكن تعليم «مدفوع» بعد تأكيد المشتري. لا يُخصم شيء تلقائياً.' },
+  s_cyHint: { en: 'Tick Payment received only when the money is with you. Nothing is charged automatically.', ar: 'يُعلَّم «وصل الدفع» فقط بعد وصول المبلغ فعلاً. لا يُخصم شيء تلقائياً.' },
   s_stEmpty: { en: 'No standing orders yet. When a product is offered for occasions, families can reserve a share of your next batch, and the list of what to make appears here.', ar: 'لا طلبات دائمة بعد. عندما يكون المنتج متاحاً للمناسبات، تحجز العائلات حصة من إنتاجك القادم، وتظهر هنا قائمة المطلوب صنعه.' },
   s_noBuyers: { en: 'No reservations for this occasion yet.', ar: 'لا حجوزات لهذه المناسبة بعد.' },
   // messages
@@ -360,6 +388,13 @@ DS.add({
   s_profile: { en: 'Your shop page', ar: 'صفحة متجرك' },
   s_photo: { en: 'Your photo or logo', ar: 'صورتك أو شعارك' },
   s_changePhoto: { en: 'Change photo', ar: 'تغيير الصورة' },
+  s_cover: { en: 'Cover photo', ar: 'صورة الغلاف' },
+  s_coverH: { en: 'A wide photo of your farm, kitchen or stall. Shown at the top of your shop.', ar: 'صورة عريضة للمزرعة أو المطبخ أو الكشك. تظهر أعلى صفحة المتجر.' },
+  s_coverAdd: { en: 'Add cover photo', ar: 'إضافة صورة غلاف' },
+  s_coverRm: { en: 'Remove cover', ar: 'حذف الغلاف' },
+  s_accent: { en: 'Shop colour', ar: 'لون المتجر' },
+  ac_palm: { en: 'Palm', ar: 'نخيل' }, ac_date: { en: 'Date', ar: 'تمر' }, ac_henna: { en: 'Henna', ar: 'حناء' },
+  ac_saffron: { en: 'Saffron', ar: 'زعفران' }, ac_sea: { en: 'Sea', ar: 'بحر' }, ac_oud: { en: 'Oud', ar: 'عود' },
   s_name: { en: 'Shop or maker name', ar: 'اسم المتجر أو اسمك' },
   s_town: { en: 'Town', ar: 'المدينة' },
   s_story: { en: 'Your story', ar: 'قصتك' },
@@ -451,6 +486,11 @@ function todo() {
     items.push({ ic: 'calendar', cls: 'amber', title: n <= 0 ? T('s_tOcc0', { o: DS.pick(x) }) : T('s_tOcc', { o: DS.pick(x), n: num(n) }), d: T('s_tOccD', { r: num(r), c: num(c) }), go: ['orders', 'occasions'] });
   });
   if (send) items.push({ ic: 'truck', title: plural(send, 's_tSend1', 's_tSend'), d: T('s_tSendD'), go: ['orders', 'send'] });
+  // buyers who say they paid come first: money is what a maker checks most
+  const claimO = D.orders.filter((o) => o.type === 'once' && o.pay && o.pay.state === 'claimed');
+  const claimC = D.orders.filter((o) => o.type === 'standing' && !o.cancelled && o.occasions.some((c) => c.claimed));
+  const nClaim = claimO.length + claimC.length;
+  if (nClaim) items.unshift({ ic: 'tick', cls: 'amber', title: plural(nClaim, 's_tClaim1', 's_tClaim'), d: T('s_tClaimD'), go: claimO.length ? ['orders', claimO[0].id] : ['orders', 'occasions'] });
   return items;
 }
 
@@ -545,6 +585,23 @@ function today() {
 function afterToday() {
   DS.$$('[data-go]', panel).forEach((b) => b.addEventListener('click', () => setTab(b.dataset.go, b.dataset.sub || null)));
   const s = DS.$('#share', panel); s && s.addEventListener('click', shareShop);
+  const saveCover = async (id) => {
+    const m = D.maker;
+    const r = await act({ action: 'profile', name: m.name, town: m.town, story: m.story, wa: m.wa, payLink: m.payLink, cash: m.cash, photo: m.photo || null, cover: id, accent: m.accent || null }, { toast: T('s_saved') });
+    if (r.ok) { const z = DS.$('#coverz', panel); z.innerHTML = coverBox(D.maker); DSM.swap(z); bindCover(); }
+  };
+  const bindCover = () => {
+    const inp = DS.$('#pcover', panel);
+    inp && inp.addEventListener('change', async (e) => {
+      const file = e.target.files[0]; if (!file) return;
+      const lbl = DS.$('#cvl span', panel); if (lbl) lbl.textContent = T('s_uploading');
+      const id = await upload(file).catch(() => null);
+      if (!id) { if (lbl) lbl.textContent = T('s_coverAdd'); DS.toast(esc(T('s_upErr'))); return; }
+      saveCover(id);
+    });
+    const rm = DS.$('#cvrm', panel); rm && rm.addEventListener('click', () => saveCover(null));
+  };
+  bindCover();
   const ro = DS.$('#reopen', panel); ro && ro.addEventListener('click', () => act({ action: 'reopen' }, { toast: T('s_openedT') }));
 }
 async function shareShop() {
@@ -758,9 +815,15 @@ function orderCard(o) {
   const lines = o.lines.map((l) => `<li><span><bdi>${esc(num(l.qty))} × ${esc(l.name)}</bdi>${l.unit ? ` <span class="sub">· ${U(l.unit)}</span>` : ''}</span><span>${esc(money(l.price * l.qty))}</span></li>`).join('');
   const pillCls = { new: 'dark', accepted: 'amber', paid: 'green', sent: 'green', received: 'green', declined: 'red', cancelled: 'red' }[o.status] || '';
   const acts = [];
+  const pay = o.pay || { method: 'arrange', state: 'due' };
+  const canPay = ['accepted', 'paid', 'sent', 'received'].includes(o.status) && pay.state !== 'confirmed';
+  const payBtn = `<button class="btn sm" type="button" data-act="pay">${T('s_payConfirm')}</button>`;
   if (o.status === 'new') acts.push(`<button class="btn sm" type="button" data-act="accept">${T('s_accept')}</button>`, `<button class="btn line sm" type="button" data-act="decline">${T('s_decline')}</button>`);
-  if (o.status === 'accepted') acts.push(`<button class="btn sm" type="button" data-act="paid">${T('s_markPaid')}</button>`, `<button class="btn soft sm" type="button" data-act="sent">${T('s_markSent')}</button>`, `<button class="btn line sm" type="button" data-act="decline">${T('s_decline')}</button>`);
+  if (o.status === 'accepted') acts.push(payBtn, `<button class="btn soft sm" type="button" data-act="sent">${T('s_markSent')}</button>`, `<button class="btn line sm" type="button" data-act="decline">${T('s_decline')}</button>`);
   if (o.status === 'paid') acts.push(`<button class="btn sm" type="button" data-act="sent">${T('s_markSent')}</button>`);
+  if (['sent', 'received'].includes(o.status) && canPay) acts.push(payBtn);
+  const claim = pay.state === 'claimed' ? `<div class="claim-l">${I.tick}<span>${T('s_claimed')}${pay.ref ? ' · ' + esc(T('s_claimRef', { r: '' })) + U(pay.ref) : ''}</span></div>` : '';
+  const payLine = ['declined', 'cancelled'].includes(o.status) ? '' : `<div class="pay-l">${esc(T('s_pm', { m: T('s_pm_' + pay.method), s: T('s_ps_' + pay.state) }))}</div>`;
   const wa = (o.thread ? `<button class="btn line sm" type="button" data-msg="${esc(o.thread.id)}">${I.chat}${T('s_message')}</button>` : '') + waBtn(o.wa, 'order', { b: o.name, id: o.id });
   const info = [];
   if (o.note) info.push(T('s_buyerNote', { t: iso(o.note) }));
@@ -771,9 +834,11 @@ function orderCard(o) {
   return `<article class="card ocard ${hlOrder === o.id ? 'hl' : ''}" data-oid="${esc(o.id)}">
     <div class="top"><div><b style="font-size:17px">${esc(o.name || '·')}</b><div class="meta-l">${esc(cityName(o.city))} · ${esc(DS.pick(o.deliveryInfo) || '')}</div><div class="tiny">${esc(o.id)} · ${esc(DS.ago(o.created))}</div></div>
       <span class="pill ${pillCls}">${T('s_st_' + o.status)}</span></div>
+    ${claim}
     <ul class="lines" style="margin-top:8px">${lines}
       <li class="total" style="font-size:16px"><span>${T('s_goods')}</span><span>${esc(money(o.goods))}</span></li>
       <li><span class="sub" style="font-size:13.5px">${T('s_buyerTotal')}</span><span class="sub" style="font-size:13.5px">${esc(money(o.total))}</span></li></ul>
+    ${payLine}
     ${info.map((x) => `<div class="info-l">${esc(x)}</div>`).join('')}
     ${acts.length || wa ? `<div class="acts">${acts.join('')}${wa}</div>` : ''}
   </article>`;
@@ -796,6 +861,7 @@ function standingSection() {
       const canSent = !o.cancelled && (c.paid || D.maker.cash);
       return `<li data-cy="${esc(o.id)}-${esc(x.id)}" style="display:block"><div class="row between" style="align-items:flex-start"><div style="min-width:0"><b>${esc(o.name || '·')}</b> <span class="pill ${status === 'confirmed' ? 'green' : status === 'pending' ? 'amber' : ''}" style="margin-inline-start:4px">${T('s_cy_' + status)}</span><div class="meta-l">${esc(cityName(o.city))} · ${c.lines.map((l) => U(num(l.qty) + ' × ' + l.name)).join(', ')} · <span class="num">${esc(money(c.goods))}</span></div></div>
         ${waBtn(o.wa, 'standing', { b: o.name, o: { en: x.en, ar: x.ar } })}</div>
+        ${c.claimed && !o.cancelled ? `<div class="claim-l">${I.tick}<span>${T('s_claimed')}${c.ref ? ' · ' + esc(T('s_claimRef', { r: '' })) + U(c.ref) : ''}</span></div>` : ''}
         <div class="cyc"><label class="switch"><input type="checkbox" data-cycle="paid" data-id="${esc(o.id)}" data-occ="${esc(x.id)}" ${c.paid ? 'checked' : ''} ${canPaid ? '' : 'disabled'}>${T('s_cyPaid')}</label>
         <label class="switch"><input type="checkbox" data-cycle="sent" data-id="${esc(o.id)}" data-occ="${esc(x.id)}" ${c.sent ? 'checked' : ''} ${canSent ? '' : 'disabled'}>${T('s_cySent')}</label></div></li>`;
     }).join('');
@@ -833,7 +899,6 @@ function bindOrderBody() {
   DS.$$('[data-oid] [data-act]', panel).forEach((b) => b.addEventListener('click', () => {
     const o = D.orders.find((x) => x.id === b.closest('[data-oid]').dataset.oid);
     const a = b.dataset.act;
-    if (a === 'paid') { b.disabled = true; act({ action: 'order', id: o.id, status: 'paid' }, { toast: T('s_done_paid') }); return; }
     orderSheet(o, a);
   }));
   DS.$$('[data-msg]', panel).forEach((b) => b.addEventListener('click', () => { openThread = b.dataset.msg; setTab('messages', 'thread'); }));
@@ -845,17 +910,19 @@ function orderSheet(o, kind) {
   const cfg = {
     accept: { h: 's_acceptH', p: 's_acceptP', field: `<label class="field"><span class="label">${T('s_readyQ')}</span><input type="date" name="v" min="${todayIso()}" value="${esc(o.ready || '')}"></label>`, btn: `<button class="btn lg wide" type="submit">${T('s_accept')}</button>`, status: 'accepted' },
     decline: { h: 's_declineH', p: 's_declineP', field: `<label class="field"><span class="label">${T('s_reasonQ')}</span><input type="text" name="v" maxlength="200" placeholder="${esc(T('s_reasonP'))}"></label>`, btn: `<button class="btn lg wide danger" type="submit">${T('s_decline')}</button>`, status: 'declined' },
-    sent: { h: 's_sentH', p: 's_sentP', field: `<label class="field"><span class="label">${T('s_noteQ')}</span><input type="text" name="v" maxlength="200" placeholder="${esc(T('s_noteP'))}"></label>`, btn: `<button class="btn lg wide" type="submit">${T('s_markSent')}</button>`, status: 'sent' },
+    sent: { h: 's_sentH', p: 's_sentP', field: `<label class="field"><span class="label">${T('s_noteQ')}</span><input type="text" name="v" maxlength="200" placeholder="${esc(T('s_noteP'))}"></label>${o.pay && o.pay.state !== 'confirmed' ? `<label class="switchrow"><span><b>${T('s_paidToo')}</b><span class="small">${T('s_paidTooD')}</span></span><span class="switch"><input type="checkbox" name="paidToo" ${o.pay.method === 'cash' ? 'checked' : ''}></span></label>` : ''}`, btn: `<button class="btn lg wide" type="submit">${T('s_markSent')}</button>`, status: 'sent' },
+    // the maker confirms the money is with them; the app never takes part in the payment
+    pay: { h: 's_payCH', p: 's_payCP', field: '', btn: `<button class="btn lg wide" type="submit">${T('s_payConfirm')}</button>`, status: 'paid' },
   }[kind];
-  const { el, close } = DS.sheet(`<form novalidate><h2 style="font-size:24px;margin:4px 0 6px">${esc(T(cfg.h, { id: o.id }))}</h2><p class="small" style="margin-bottom:20px">${T(cfg.p)}</p>${cfg.field}<p class="error hidden" role="alert"></p>${cfg.btn}</form>`);
+  const { el, close } = DS.sheet(`<form novalidate><h2 style="font-size:24px;margin:4px 0 6px">${esc(T(cfg.h, { id: o.id }))}</h2><p class="small" style="margin-bottom:20px">${esc(T(cfg.p, { a: money(o.total) }))}</p>${cfg.field}<p class="error hidden" role="alert"></p>${cfg.btn}</form>`);
   const f = el.querySelector('form');
   f.addEventListener('submit', async (e) => {
     e.preventDefault();
-    const v = f.elements.v.value.trim();
-    const body = { action: 'order', id: o.id, status: cfg.status };
+    const v = f.elements.v ? f.elements.v.value.trim() : '';
+    const body = kind === 'pay' ? { action: 'payment', id: o.id } : { action: 'order', id: o.id, status: cfg.status };
     if (kind === 'accept' && v) body.ready = v;
     if (kind === 'decline') body.reason = v;
-    if (kind === 'sent') body.note = v;
+    if (kind === 'sent') { body.note = v; if (f.elements.paidToo && f.elements.paidToo.checked) body.paid = true; }
     f.querySelector('button[type=submit]').disabled = true;
     const r = await act(body, { toast: T('s_done_' + cfg.status), swap: `[data-oid="${CSS.escape(o.id)}"]` });
     if (r.ok || (r.data && r.data.error === 'state')) close();
@@ -925,11 +992,17 @@ function people() {
 }
 
 // ---------- Settings ----------
+const ACC = [['palm', '#1f5a4b'], ['date', '#8b5a2b'], ['henna', '#a3452a'], ['saffron', '#8a6414'], ['sea', '#2c5c6e'], ['oud', '#5e3b4f']];
+const coverBox = (m) => m.cover
+  ? `<div class="coverp"><img src="${DS.imgUrl(m.cover)}" alt=""></div><div class="btnrow" style="margin-top:10px"><label class="btn line sm" id="cvl">${I.camera}<span>${T('s_changePhoto')}</span><input type="file" accept="image/*" class="sr" id="pcover"></label><button class="btn line sm" type="button" id="cvrm">${T('s_coverRm')}</button></div>`
+  : `<label class="coverp add" id="cvl">${I.camera}<span>${T('s_coverAdd')}</span><input type="file" accept="image/*" class="sr" id="pcover"></label>`;
 function settings() {
   const m = D.maker;
   return `<div class="sec"><h2>${T('s_profile')}</h2></div>
     <form class="card" id="pform" novalidate>
       <div class="row" style="margin-bottom:20px">${DS.avatar(m, 'pick')}<div><b style="display:block;font-weight:600">${T('s_photo')}</b><label class="btn line sm" style="margin-top:6px" id="phl">${I.camera}<span>${T('s_changePhoto')}</span><input type="file" accept="image/*" class="sr" id="pphoto"></label></div></div>
+      <div class="field"><span class="label">${T('s_cover')}</span><div id="coverz">${coverBox(m)}</div><span class="hint">${T('s_coverH')}</span></div>
+      <div class="field"><span class="label">${T('s_accent')}</span><div class="swatches" role="radiogroup" aria-label="${esc(T('s_accent'))}">${ACC.map(([k, hex]) => `<label class="sw"><input type="radio" name="accent" value="${k}" class="sr" ${(m.accent || 'palm') === k ? 'checked' : ''}><i style="background:${hex}"></i><span>${T('ac_' + k)}</span></label>`).join('')}</div></div>
       <label class="field"><span class="label">${T('s_name')}</span><input type="text" name="name" maxlength="60" value="${esc(m.name)}"></label>
       <label class="field"><span class="label">${T('s_town')}</span><input type="text" name="town" maxlength="40" value="${esc(m.town)}"></label>
       <label class="field"><span class="label">${T('s_story')}</span><textarea name="story" maxlength="400">${esc(m.story)}</textarea></label>
@@ -954,7 +1027,7 @@ function settings() {
 function afterSettings() {
   const f = DS.$('#pform', panel);
   const err = DS.$('#pferr', panel);
-  const body = (extra) => ({ action: 'profile', name: f.elements.name.value, town: f.elements.town.value, story: f.elements.story.value, wa: f.elements.wa.value, payLink: f.elements.payLink.value, cash: f.elements.cash.checked, photo: D.maker.photo, ...extra });
+  const body = (extra) => ({ action: 'profile', name: f.elements.name.value, town: f.elements.town.value, story: f.elements.story.value, wa: f.elements.wa.value, payLink: f.elements.payLink.value, cash: f.elements.cash.checked, photo: D.maker.photo, cover: D.maker.cover || null, accent: (f.querySelector('input[name=accent]:checked') || {}).value || null, ...extra });
   f.addEventListener('submit', async (e) => {
     e.preventDefault(); err.classList.add('hidden');
     const b = f.querySelector('button[type=submit]'); b.disabled = true;
@@ -968,7 +1041,7 @@ function afterSettings() {
     const id = await upload(file).catch(() => null);
     if (!id) { lbl.textContent = T('s_changePhoto'); DS.toast(esc(T('s_upErr'))); return; }
     const m = D.maker;
-    const r = await act({ action: 'profile', name: m.name, town: m.town, story: m.story, wa: m.wa, payLink: m.payLink, cash: m.cash, photo: id }, { toast: T('s_saved') });
+    const r = await act({ action: 'profile', name: m.name, town: m.town, story: m.story, wa: m.wa, payLink: m.payLink, cash: m.cash, photo: id, cover: m.cover || null, accent: m.accent || null }, { toast: T('s_saved') });
     if (r.ok) DSM.pop(DS.$('.avatar.pick', panel));
   });
   const ro = DS.$('#reopen', panel); ro && ro.addEventListener('click', () => act({ action: 'reopen' }, { toast: T('s_openedT'), swap: '#shopstate' }));

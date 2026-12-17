@@ -31,8 +31,20 @@
   --d-fast: 160ms; --d-base: 280ms; --d-slow: 520ms;
   --latin: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", system-ui, "Helvetica Neue", Arial, sans-serif;
   --arabic: "SF Arabic", "Geeza Pro", "Noto Naskh Arabic", "Segoe UI", system-ui, sans-serif;
+  /* display faces: an old-style book serif for Latin, a Naskh for Arabic. System fonts only, nothing downloaded. */
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --serif-ar: "Iowan Old Style", Palatino, "Noto Naskh Arabic", "Al Nile", "Times New Roman", "Traditional Arabic", serif;
+  /* the shop's own colour; a maker page sets data-accent, everything else stays palm */
+  --accent: var(--palm); --accent-ink: var(--palm-2); --accent-soft: var(--palm-soft);
   --max: 1120px;
 }
+/* six curated earthy accents a maker can choose (maker.accent); unknown keys fall back to palm */
+[data-accent="palm"] { --accent: #1f5a4b; --accent-ink: #17483c; --accent-soft: #e4eee8; }
+[data-accent="date"] { --accent: #8b5a2b; --accent-ink: #6e4520; --accent-soft: #f5ebdf; }
+[data-accent="henna"] { --accent: #a3452a; --accent-ink: #84361f; --accent-soft: #f8e6df; }
+[data-accent="saffron"] { --accent: #8a6414; --accent-ink: #6e500f; --accent-soft: #f6edd6; }
+[data-accent="sea"] { --accent: #2c5c6e; --accent-ink: #214756; --accent-soft: #e2edf0; }
+[data-accent="oud"] { --accent: #5e3b4f; --accent-ink: #4a2e3e; --accent-soft: #efe5ea; }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; overflow-x: clip; }
 body {
@@ -52,13 +64,20 @@ button { font: inherit; color: inherit; }
 ::selection { background: var(--palm-soft); }
 
 /* ---------- type ---------- */
-.display { font-size: clamp(38px, 6vw, 64px); line-height: 1.04; letter-spacing: -.035em; font-weight: 700; margin: 0; overflow-wrap: break-word; text-wrap: balance; }
-h1, .h1 { font-size: clamp(32px, 4.6vw, 48px); line-height: 1.08; letter-spacing: -.03em; font-weight: 700; margin: 0 0 12px; }
-h2, .h2 { font-size: clamp(24px, 3vw, 32px); line-height: 1.15; letter-spacing: -.022em; font-weight: 680; margin: 0 0 10px; }
+.display { font-family: var(--serif); font-size: clamp(38px, 5.6vw, 62px); line-height: 1.06; letter-spacing: -.012em; font-weight: 600; margin: 0; overflow-wrap: break-word; text-wrap: balance; }
+h1, .h1 { font-family: var(--serif); font-size: clamp(32px, 4.4vw, 46px); line-height: 1.1; letter-spacing: -.01em; font-weight: 600; margin: 0 0 12px; }
+h2, .h2 { font-family: var(--serif); font-size: clamp(24px, 2.8vw, 31px); line-height: 1.18; letter-spacing: -.006em; font-weight: 600; margin: 0 0 10px; }
 h3, .h3 { font-size: 19px; line-height: 1.3; letter-spacing: -.014em; font-weight: 650; margin: 0 0 4px; }
-html[lang="ar"] :is(.display, h1, .h1, h2, .h2, h3, .h3) { letter-spacing: 0; line-height: 1.35; }
+html[lang="ar"] :is(.display, h1, .h1, h2, .h2, h3, .h3) { letter-spacing: 0; line-height: 1.45; }
+html[lang="ar"] :is(.display, h1, .h1, h2, .h2) { font-family: var(--serif-ar); font-weight: 700; }
+.serif { font-family: var(--serif); }
+html[lang="ar"] .serif { font-family: var(--serif-ar); }
 .eyebrow { font-size: 13px; font-weight: 650; text-transform: uppercase; letter-spacing: .08em; color: var(--date); margin: 0 0 10px; }
+html[lang="ar"] .pill { font-family: var(--arabic); }
 html[lang="ar"] .eyebrow { text-transform: none; letter-spacing: 0; font-size: 14px; }
+/* a quieter label with a short rule, used where a page has several sections in a row */
+.kicker { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600; color: var(--date); margin: 0 0 8px; }
+.kicker::before { content: ""; width: 22px; height: 1.5px; background: currentColor; opacity: .7; }
 .lede { font-size: clamp(18px, 2.1vw, 22px); color: var(--muted); line-height: 1.42; margin: 0 0 24px; max-width: 36em; }
 .body { color: var(--ink-2); }
 .small { font-size: 14px; color: var(--muted); }
@@ -140,7 +159,7 @@ main { min-height: calc(100vh - 56px); padding-bottom: 80px; }
 .chip { flex: none; border: 0; cursor: pointer; padding: 9px 16px; border-radius: 999px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); font-size: 14px; color: var(--ink-2); transition: background var(--d-fast), color var(--d-fast), box-shadow var(--d-fast); }
 .chip:hover { box-shadow: inset 0 0 0 1px var(--line-2); }
 .chip[aria-pressed="true"] { background: var(--ink); color: #fff; box-shadow: none; }
-.pill { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: var(--bg-2); color: var(--ink-2); white-space: nowrap; }
+.pill { font-family: var(--latin); letter-spacing: 0; display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: var(--bg-2); color: var(--ink-2); white-space: nowrap; }
 .pill.green { background: var(--palm-soft); color: var(--palm-2); }
 .pill.amber { background: var(--date-soft); color: var(--date); }
 .pill.red { background: var(--warn-soft); color: var(--warn); }
@@ -160,27 +179,33 @@ main { min-height: calc(100vh - 56px); padding-bottom: 80px; }
 /* product card: image first, then three lines of text */
 .pcard { display: block; color: inherit; border-radius: var(--r-l); }
 .pcard:hover { text-decoration: none; }
-.pcard .media { position: relative; aspect-ratio: 1 / 1; border-radius: var(--r-l); overflow: hidden; background: var(--surface); box-shadow: var(--shadow-1); transition: box-shadow var(--d-slow) var(--ease-out); }
+.pcard .media { position: relative; aspect-ratio: 1 / 1; border-radius: var(--r-m); overflow: hidden; background: var(--bg-2); box-shadow: inset 0 0 0 1px rgba(29, 27, 24, .06); transition: box-shadow var(--d-slow) var(--ease-out); }
 .pcard .media > img, .pcard .media > .art { width: 100%; height: 100%; object-fit: cover; transition: transform 900ms var(--ease-out); }
-.pcard:hover .media { box-shadow: var(--shadow-2); }
+.pcard:hover .media { box-shadow: inset 0 0 0 1px rgba(29, 27, 24, .1), var(--shadow-2); }
 .pcard:hover .media > img, .pcard:hover .media > .art { transform: scale(1.035); }
-.pcard .media .pill { position: absolute; top: 12px; inset-inline-start: 12px; box-shadow: 0 1px 2px rgba(0,0,0,.06); }
+.pcard .media .pill { position: absolute; top: 10px; inset-inline-start: 10px; border-radius: 6px; background: rgba(255, 255, 255, .92); box-shadow: 0 1px 2px rgba(0,0,0,.06); }
+.pcard .media .pill.green { color: var(--palm-2); } .pcard .media .pill.amber { color: var(--date); } .pcard .media .pill.red { color: var(--warn); }
 .pcard .meta { padding: 14px 4px 0; }
 .pcard .name { font-size: 16px; font-weight: 620; letter-spacing: -.012em; line-height: 1.3; color: var(--ink); }
-.pcard .by { font-size: 13.5px; color: var(--muted); margin-top: 2px; display: flex; align-items: center; gap: 5px; }
-.pcard .price { font-size: 15px; margin-top: 6px; color: var(--ink); font-variant-numeric: tabular-nums; }
+.pcard .by { font-size: 13.5px; color: var(--muted); margin-top: 2px; display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+.pcard .by .town { color: var(--faint); }
+.pcard .media .sample { position: absolute; top: 10px; inset-inline-end: 10px; font-size: 11.5px; font-weight: 600; color: var(--muted); background: rgba(246, 243, 238, .9); border: 1px solid var(--line-2); border-radius: 5px; padding: 1px 6px; }
+.pcard .price { font-size: 15px; margin-top: 6px; color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+.pcard .price .small { font-weight: 400; }
 
-/* illustrated stand-in when a maker has not added a photo yet */
-.art { display: grid; place-items: center; background: linear-gradient(155deg, #f4ece0, #e6d6bf); color: var(--date); position: relative; }
-.art::after { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 50% 38%, rgba(255,255,255,.55), transparent 60%); }
-.art svg { width: 38%; height: 38%; position: relative; z-index: 1; stroke-width: 1.3; }
-.art.k-dates { background: linear-gradient(155deg, #f3e6d3, #e0c7a4); }
-.art.k-sweets { background: linear-gradient(155deg, #f6e8dc, #e8cdb6); }
-.art.k-bukhoor { background: linear-gradient(155deg, #ece5dd, #d6c8b9); }
-.art.k-spices { background: linear-gradient(155deg, #f5e4d0, #e3c29d); }
-.art.k-craft { background: linear-gradient(155deg, #efe2dc, #dcc4b8); }
-.art.k-honey { background: linear-gradient(155deg, #f7ebcf, #e9cf96); }
-.art.k-other { background: linear-gradient(155deg, #ece8e0, #dad3c6); }
+/* honest stand-in when a maker has not added a photo yet: a plain sand panel, the kind of goods
+   in words and a small "Photo coming" note. No drawn product, so nothing pretends to be the real thing. */
+.art { display: grid; place-items: center; align-content: center; gap: 8px; text-align: center; padding: 12%; background: var(--bg-2); color: var(--muted); position: relative; }
+.art .art-k { font-family: var(--serif); font-size: clamp(17px, 2.2vw, 22px); color: var(--ink-2); line-height: 1.2; }
+html[lang="ar"] .art .art-k { font-family: var(--serif-ar); }
+.art .art-n { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--muted); }
+.art .art-n svg { width: 14px; height: 14px; }
+.art > svg { display: none; }
+.art::before { content: ""; position: absolute; inset: 10px; border: 1px dashed var(--line-2); border-radius: calc(var(--r-m) - 6px); pointer-events: none; }
+/* small places (thumbnails, avatars) keep only a quiet outline of the kind */
+.thumb .art, .art.mini { padding: 0; }
+.thumb .art::before, .art.mini::before, .thumb .art .art-k, .thumb .art .art-n, .art.mini .art-k, .art.mini .art-n { display: none; }
+.thumb .art > svg, .art.mini > svg { display: block; width: 30px; height: 30px; color: var(--faint); stroke-width: 1.4; }
 
 /* maker card */
 .mcard { display: flex; gap: 14px; align-items: center; padding: 16px; border-radius: var(--r-l); background: var(--surface); box-shadow: var(--shadow-1); color: inherit; transition: box-shadow var(--d-slow) var(--ease-out), transform var(--d-slow) var(--ease-out); }
@@ -189,6 +214,41 @@ main { min-height: calc(100vh - 56px); padding-bottom: 80px; }
 .avatar img { width: 100%; height: 100%; object-fit: cover; }
 .avatar.lg { width: 88px; height: 88px; font-size: 34px; }
 .avatar.sm { width: 36px; height: 36px; font-size: 15px; }
+
+/* ---------- a shop's own face: cover, place, story ---------- */
+/* cover: the maker's own cover photo, else a crop of their first product photo, else a sand panel with the town */
+.cover { position: relative; overflow: hidden; background: var(--bg-2); border-radius: var(--r-l); }
+.cover > img { width: 100%; height: 100%; object-fit: cover; }
+.cover.from-product > img { filter: blur(18px) saturate(1.05); transform: scale(1.25); opacity: .9; }
+.cover.from-product::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(246, 243, 238, 0) 30%, rgba(246, 243, 238, .55)); }
+.cover.from-product .peek { position: absolute; z-index: 1; inset-block: 14%; inset-inline-end: 6%; aspect-ratio: 1; border-radius: var(--r-m); overflow: hidden; box-shadow: var(--shadow-2); border: 4px solid rgba(255, 255, 255, .9); }
+.cover.from-product .peek img { width: 100%; height: 100%; object-fit: cover; }
+.cover.plain { display: grid; align-items: end; padding: 18px 26px 22px; background: linear-gradient(180deg, var(--bg-2), #e8e0d2); }
+.cover.plain .place { font-family: var(--serif); font-size: clamp(40px, 7vw, 84px); line-height: 1; color: rgba(58, 54, 47, .16); letter-spacing: -.01em; }
+html[lang="ar"] .cover.plain .place { font-family: var(--serif-ar); }
+.cover .rule { position: absolute; z-index: 2; inset-inline: 0; bottom: 0; height: 4px; background: var(--accent); }
+.from { display: inline-flex; align-items: center; gap: 6px; font-size: 15px; color: var(--ink-2); }
+.from svg { width: 16px; height: 16px; color: var(--accent); }
+.from b { font-weight: 650; }
+.quote { position: relative; margin: 0; padding-inline-start: 22px; border-inline-start: 3px solid var(--accent); font-family: var(--serif); font-size: clamp(19px, 2.1vw, 23px); line-height: 1.45; color: var(--ink); max-width: 34em; }
+html[lang="ar"] .quote { font-family: var(--serif-ar); line-height: 1.8; }
+.quote cite { display: block; margin-top: 10px; font-family: var(--latin); font-style: normal; font-size: 14px; color: var(--muted); }
+html[lang="ar"] .quote cite { font-family: var(--arabic); }
+
+/* shop card on the home shelf: a strip of the cover, then the shop's name and town */
+.scard { display: block; color: inherit; border-radius: var(--r-m); background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); overflow: hidden; transition: box-shadow var(--d-slow) var(--ease-out); }
+.scard:hover { text-decoration: none; box-shadow: inset 0 0 0 1px var(--line-2), var(--shadow-2); }
+.scard .cover { aspect-ratio: 16 / 7; border-radius: 0; }
+.scard .cover.plain { padding: 12px 16px; }
+.scard .cover.plain .place { font-size: 40px; }
+.scard .cover.from-product .peek { inset-block: 16%; border-width: 3px; }
+.scard .who { display: flex; gap: 12px; align-items: center; padding: 14px 16px 16px; }
+.scard .who b { display: block; font-size: 16px; font-weight: 650; line-height: 1.25; }
+.scard .who .small { display: flex; gap: 5px; align-items: center; flex-wrap: wrap; }
+.scard .avatar { width: 44px; height: 44px; font-size: 17px; margin-top: -34px; box-shadow: 0 0 0 3px var(--surface); background: var(--accent-soft); color: var(--accent-ink); position: relative; z-index: 3; align-self: flex-start; }
+.scard.sample { box-shadow: inset 0 0 0 1px var(--line); background: transparent; }
+.scard.sample .cover { aspect-ratio: 16 / 4; }
+.scard.sample .cover.plain .place { font-size: 30px; }
 
 /* ---------- forms ---------- */
 .field { display: block; margin: 0 0 18px; }

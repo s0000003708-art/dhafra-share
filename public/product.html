@@ -8,20 +8,25 @@
 <link rel="stylesheet" href="/style.css">
 <style>
   .pd { display: grid; grid-template-columns: 1.08fr .92fr; gap: 56px; padding-top: 32px; align-items: start; }
-  .gallery .main { aspect-ratio: 1; border-radius: var(--r-xl); overflow: hidden; background: var(--surface); box-shadow: var(--shadow-1); }
+  .gallery .main { aspect-ratio: 1; overflow: hidden; }
   .gallery .main > img, .gallery .main > .art { width: 100%; height: 100%; object-fit: cover; view-transition-name: hero; }
   .gallery .thumbs { display: flex; gap: 10px; margin-top: 12px; }
   .gallery .thumbs button { width: 68px; height: 68px; padding: 0; border: 0; border-radius: var(--r-s); overflow: hidden; cursor: pointer; opacity: .55; transition: opacity var(--d-base); box-shadow: inset 0 0 0 1px var(--line); }
   .gallery .thumbs button[aria-pressed="true"] { opacity: 1; box-shadow: 0 0 0 2px var(--ink); }
   .gallery .thumbs img { width: 100%; height: 100%; object-fit: cover; }
-  .buy { position: sticky; top: 84px; }
+  .buy { position: sticky; top: 84px; --palm: var(--accent); --palm-2: var(--accent-ink); --palm-soft: var(--accent-soft); }
+  .buy h1 { margin: 14px 0 8px; }
+  .byline { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: center; font-size: 15px; color: var(--muted); margin-bottom: 6px; }
+  .byline a { color: var(--ink); font-weight: 600; }
+  .gallery .main { border-radius: var(--r-l); background: var(--bg-2); box-shadow: inset 0 0 0 1px rgba(29,27,24,.06); }
   .buy .price { font-size: 26px; font-weight: 650; letter-spacing: -.02em; margin: 4px 0 18px; font-variant-numeric: tabular-nums; }
   .facts { display: grid; gap: 12px; margin: 22px 0; padding: 18px 0; border-block: 1px solid var(--line); }
   .fact { display: grid; grid-template-columns: 22px 1fr; gap: 12px; font-size: 15px; color: var(--ink-2); }
   .fact svg { width: 20px; height: 20px; color: var(--palm); margin-top: 2px; }
   .ctas { display: grid; gap: 10px; }
-  .makerlink { display: flex; align-items: center; gap: 12px; padding: 16px; border-radius: var(--r-l); background: var(--surface); box-shadow: var(--shadow-1); color: inherit; margin-top: 22px; }
-  .makerlink:hover { text-decoration: none; box-shadow: var(--shadow-2); }
+  .makerlink { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: var(--r-m); background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); border-inline-start: 4px solid var(--accent); color: inherit; margin-top: 22px; }
+  .makerlink:hover { text-decoration: none; box-shadow: inset 0 0 0 1px var(--line-2), var(--shadow-2); }
+  .makerlink .avatar { background: var(--accent-soft); color: var(--accent-ink); }
   .desc { white-space: pre-wrap; color: var(--ink-2); }
   .rev { padding: 16px 0; border-bottom: 1px solid var(--line); }
   .rev:last-child { border-bottom: 0; }
@@ -65,6 +70,7 @@ DS.add({
   notifyConsent: { en: 'Share my name and number with this maker for this.', ar: 'شارك اسمي ورقمي مع هذا المتجر لهذا الغرض.' },
   notifyOk: { en: 'Done. The maker will let you know.', ar: 'تم. سيخبرك المتجر.' },
   openChat: { en: 'Open chat', ar: 'فتح المحادثة' },
+  byShop: { en: 'By {n}', ar: 'من متجر {n}' },
 });
 DS.nav('shop'); DS.initLang(); DS.footer(); DSM.arrive();
 const id = location.pathname.split('/')[2];
@@ -84,6 +90,7 @@ function render() {
   const m = P.makerFull, a = P.avail, label = DS.availLabel(P);
   const photos = P.photos.length ? P.photos : [null];
   document.title = P.name + ' · ' + DS.t('brand');
+  DS.$('#root').dataset.accent = DS.accent(m);
   DS.$('#root').innerHTML = `
   <div class="pd">
     <div class="gallery">
@@ -92,8 +99,9 @@ function render() {
     </div>
     <div class="buy">
       <span class="pill ${label.cls}">${DS.esc(label.text)}</span>
-      <h1 style="margin-top:14px">${DS.esc(P.name)}</h1>
-      <div class="small">${DS.esc(P.unit || '')}${P.rating.count ? ` · ${DS.stars(P.rating.avg)} ${DS.num(P.rating.avg)}` : ''}</div>
+      <h1><bdi>${DS.esc(P.name)}</bdi></h1>
+      <div class="byline"><a href="/m/${encodeURIComponent(m.slug)}">${DS.esc(DS.t('byShop', { n: m.name }))}</a>${m.town ? `<span class="from">${DS.ICON.pin}${DS.esc(DS.t('fromTown', { town: m.town }))}</span>` : ''}</div>
+      <div class="small"><bdi>${DS.esc(P.unit || '')}</bdi>${P.rating.count ? ` · ${DS.stars(P.rating.avg)} ${DS.num(P.rating.avg)}` : ''}</div>
       <div class="price">${DS.esc(DS.money(P.price))}</div>
       <div class="ctas">
         ${a.buy ? `<div class="row between"><span class="small">${DS.t('qtyL')}</span><div class="qty"><button type="button" data-q="-1" aria-label="-">−</button><output id="qty">${DS.num(qty)}</output><button type="button" data-q="1" aria-label="+">+</button></div></div>

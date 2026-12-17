@@ -90,6 +90,23 @@ const goodsOf = (lines) => lines.reduce((s, l) => s + l.price * l.qty, 0);
 const feesOf = (mode) => { const d = config.delivery[mode] || config.delivery.pickup; return { delivery: d.fee, handling: d.handling }; };
 const totalOf = (lines, mode) => { const f = feesOf(mode); return goodsOf(lines) + f.delivery + f.handling; };
 
+// ---------- payment (the app records it; money goes from buyer to maker directly) ----------
+// A once-order carries pay: { method: 'link'|'cash'|'arrange', state: 'due'|'claimed'|'confirmed', ref, claimedAt, confirmedAt }.
+// Orders made before this field existed read as 'arrange', confirmed only if the maker had marked them paid.
+const PAY_METHODS = ['link', 'cash', 'arrange'];
+const payOptions = (m) => [m && m.payLink ? 'link' : null, m && m.cash ? 'cash' : null].filter(Boolean);
+function payOf(o) {
+  if (o.pay) return o.pay;
+  const at = (o.history || []).find((h) => h.s === 'paid');
+  return { method: 'arrange', state: at || o.status === 'paid' ? 'confirmed' : 'due', ref: '', claimedAt: null, confirmedAt: at ? at.at : null };
+}
+const payDone = (o) => payOf(o).state === 'confirmed';
+// The maker confirms the money arrived. An accepted order also moves to 'paid' so the status line stays whole.
+function confirmPay(db, o) {
+  o.pay = { ...payOf(o), state: 'confirmed', confirmedAt: Date.now() };
+  if (o.status === 'accepted') setStatus(db, o, 'paid');
+}
+
 function reservedFor(db, productId, occId, exceptOrderId) {
   let n = 0;
   for (const o of db.orders) {
@@ -116,7 +133,7 @@ function ratingOf(db, filter) {
 function makerCard(db, m) {
   const ps = productsOf(db, m).filter((p) => p.active);
   return {
-    slug: m.slug, name: m.name, town: m.town, story: m.story, photo: m.photo || null, verified: !!m.verified, test: !!m.test, open: !m.off,
+    slug: m.slug, name: m.name, town: m.town, story: m.story, photo: m.photo || null, cover: m.cover || null, accent: m.accent || null, verified: !!m.verified, test: !!m.test, open: !m.off,
     since: m.created, products: ps.length, followers: db.follows.filter((f) => f.maker === m.id && f.active).length,
     rating: ratingOf(db, (r) => r.maker === m.id), kinds: [...new Set(ps.map((p) => p.kind))],
   };
@@ -158,14 +175,17 @@ function orderView(db, o) {
   };
   if (o.type === 'once') {
     const f = feesOf(o.delivery);
-    return { ...base, lines: o.lines, goods: goodsOf(o.lines), fees: f, total: totalOf(o.lines, o.delivery), status: o.status, history: o.history, ready: o.ready || null, declineReason: o.declineReason || '', sentNote: o.sentNote || '' };
+    const p = payOf(o);
+    return { ...base, lines: o.lines, goods: goodsOf(o.lines), fees: f, total: totalOf(o.lines, o.delivery), status: o.status, history: o.history, ready: o.ready || null, declineReason: o.declineReason || '', sentNote: o.sentNote || '',
+      pay: { method: p.method, state: p.state, ref: p.ref || '', claimedAt: p.claimedAt || null, confirmedAt: p.confirmedAt || null } };
   }
   return {
     ...base, lines: o.lines,
     products: o.lines.map((l) => { const p = db.products.find((x) => x.id === l.product); return p ? { id: p.id, name: p.name, unit: p.unit, price: l.price, kind: p.kind, photo: (p.photos || [])[0] || null } : null; }).filter(Boolean),
     occasions: config.occasions.filter((x) => o.occasions.includes(x.id)).map((x) => {
       const lines = linesFor(o, x.id);
-      return { ...occasionView(x), status: statusFor(o, x.id), paid: !!cycleOf(o, x.id).paid, sent: !!cycleOf(o, x.id).sent, lines, goods: goodsOf(lines), total: totalOf(lines, o.delivery) };
+      const c = cycleOf(o, x.id);
+      return { ...occasionView(x), status: statusFor(o, x.id), paid: !!c.paid, paidAt: c.paidAt || null, claimed: !!c.claimed && !c.paid, ref: c.ref || '', claimedAt: c.claimedAt || null, sent: !!c.sent, lines, goods: goodsOf(lines), total: totalOf(lines, o.delivery) };
     }),
   };
 }
@@ -191,7 +211,8 @@ function insights(db, stats, m) {
   const mine = db.orders.filter((o) => o.maker === m.id);
   const recent = mine.filter((o) => o.created >= since);
   const counted = (o) => o.type === 'once' ? ['accepted', 'paid', 'sent', 'received'].includes(o.status) : !o.cancelled;
-  const paidVal = (o) => o.type === 'once' ? (['paid', 'sent', 'received'].includes(o.status) ? goodsOf(o.lines) : 0)
+  // "Paid to you" counts only payments the maker confirmed, never a buyer's claim
+  const paidVal = (o) => o.type === 'once' ? (payDone(o) && !['declined', 'cancelled'].includes(o.status) ? goodsOf(o.lines) : 0)
     : o.occasions.reduce((s, id) => s + (cycleOf(o, id).paid ? goodsOf(linesFor(o, id)) : 0), 0);
   const committedVal = (o) => o.type === 'once' ? (counted(o) ? goodsOf(o.lines) : 0)
     : o.cancelled ? 0 : o.occasions.reduce((s, id) => s + (statusFor(o, id) === 'confirmed' ? goodsOf(linesFor(o, id)) : 0), 0);
@@ -224,7 +245,7 @@ function studioView(db, stats, m) {
     products: ps.filter((p) => p.standing).map((p) => ({ id: p.id, name: p.name, unit: p.unit, cap: p.cap, reserved: reservedFor(db, p.id, x.id), confirmed: db.orders.filter((o) => o.type === 'standing' && !o.cancelled && o.occasions.includes(x.id) && statusFor(o, x.id) === 'confirmed').reduce((s, o) => s + linesFor(o, x.id).filter((l) => l.product === p.id).reduce((a, l) => a + l.qty, 0), 0) })),
   }));
   return {
-    maker: { id: m.id, code: m.code, slug: m.slug, name: m.name, town: m.town, story: m.story, wa: m.wa, payLink: m.payLink, cash: !!m.cash, photo: m.photo || null, verified: !!m.verified, test: !!m.test, off: !!m.off, created: m.created },
+    maker: { id: m.id, code: m.code, slug: m.slug, name: m.name, town: m.town, story: m.story, wa: m.wa, payLink: m.payLink, cash: !!m.cash, photo: m.photo || null, cover: m.cover || null, accent: m.accent || null, verified: !!m.verified, test: !!m.test, off: !!m.off, created: m.created },
     products: ps.map((p) => ({ ...p, avail: availability(p, m), left: p.standing ? Object.fromEntries(config.occasions.map((o) => [o.id, leftFor(db, p, o.id)])) : null })),
     orders, make,
     threads: db.threads.filter((t) => t.maker === m.id).sort((a, b) => (b.msgs.at(-1) || {}).at - (a.msgs.at(-1) || {}).at).map((t) => ({ ...threadView(t, 'm'), wa: t.wa })),
@@ -243,7 +264,7 @@ function profileFrom(b) {
   if (!name) return { error: 'name' };
   if (!wa) return { error: 'number' };
   if (payLink === null) return { error: 'link' };
-  return { name, town: clean(b.town, 40), story: clean(b.story, 400), wa, payLink, cash: b.cash !== false, photo: /^[\w-]{6,40}$/.test(b.photo || '') ? b.photo : null };
+  return { name, town: clean(b.town, 40), story: clean(b.story, 400), wa, payLink, cash: b.cash !== false, photo: /^[\w-]{6,40}$/.test(b.photo || '') ? b.photo : null, cover: /^[\w-]{6,40}$/.test(b.cover || '') ? b.cover : null, accent: config.accents.includes(b.accent) ? b.accent : null };
 }
 function productFrom(b) {
   const name = clean(b.name, 60);
@@ -343,7 +364,10 @@ async function api(req, res, url) {
       if (!p || !live(m)) return null;
       return { ...productCard(db, p, m), qty: int(it.qty, 1, 99) || 1 };
     }).filter(Boolean);
-    return send(res, 200, { lines, delivery: config.delivery, cities: config.cities, shipDay: config.shipDay });
+    // how each maker can be paid (yes/no only; the link itself is shown on the order page)
+    const pay = {};
+    lines.forEach((l) => { if (!pay[l.maker.slug]) { const m = db.makers.find((x) => x.slug === l.maker.slug); pay[l.maker.slug] = payOptions(m); } });
+    return send(res, 200, { lines, pay, delivery: config.delivery, cities: config.cities, shipDay: config.shipDay });
   }
   if (route === 'POST /api/track') {
     const b = await readBody(req, 2000);
@@ -375,6 +399,16 @@ async function api(req, res, url) {
         (groups[m.id] = groups[m.id] || []).push({ p, qty });
       }
       if (!Object.keys(groups).length) return fail('empty');
+      // the buyer picks how to pay each maker, from what that maker accepts
+      const picks = b.pay && typeof b.pay === 'object' ? b.pay : {};
+      const methods = {};
+      for (const mid of Object.keys(groups)) {
+        const m = makerOf(db, mid); const opts = payOptions(m); const want = picks[m.slug];
+        if (!opts.length) methods[mid] = 'arrange';
+        else if (opts.includes(want)) methods[mid] = want;
+        else if (opts.length === 1 && !want) methods[mid] = opts[0];
+        else return fail('pay');
+      }
       const made = [];
       for (const [mid, list] of Object.entries(groups)) {
         const m = makerOf(db, mid);
@@ -385,12 +419,13 @@ async function api(req, res, url) {
           lines: list.map(({ p, qty }) => snapshot(p, qty)), delivery, city: delivery === 'collect' ? 'al-dhafra' : city,
           name, wa, note: clean(b.note, 300), consentAt: Date.now(), created: Date.now(), src: ['qr', 'link', 'market'].includes(b.src) ? b.src : 'market',
           status: 'new', history: [{ s: 'new', at: Date.now() }], ready: new Date(Date.now() + lead * 864e5).toISOString().slice(0, 10),
+          pay: { method: methods[mid], state: 'due', ref: '', claimedAt: null, confirmedAt: null },
         };
         const th = { id: nextId(db, 'thread', 'H', 4), t: token(12), maker: mid, order: o.id, name, wa, created: Date.now(), msgs: [], mUnread: 0, cUnread: 0 };
         if (o.note) { th.msgs.push({ from: 'c', text: o.note, at: Date.now() }); th.mUnread = 1; }
         o.thread = th.id;
         db.orders.push(o); db.threads.push(th);
-        made.push({ id: o.id, t: o.t, maker: m.name, total: totalOf(o.lines, delivery) });
+        made.push({ id: o.id, t: o.t, maker: m.name, total: totalOf(o.lines, delivery), pay: o.pay.method });
       }
       return ok({ orders: made });
     });
@@ -460,6 +495,8 @@ async function api(req, res, url) {
       } else if (a === 'forget') {
         o.cancelled = true; if (o.type === 'once' && ['new', 'accepted'].includes(o.status)) { setStatus(db, o, 'cancelled'); }
         o.name = ''; o.wa = ''; o.note = ''; if (th) { th.name = ''; th.wa = ''; }
+        if (o.pay) o.pay.ref = '';
+        Object.values(o.cycles || {}).forEach((c) => { c.ref = ''; });
       } else if (o.type === 'once') {
         if (a === 'cancel') {
           if (o.status !== 'new') return fail('state');
@@ -467,6 +504,11 @@ async function api(req, res, url) {
         } else if (a === 'received') {
           if (o.status !== 'sent') return fail('state');
           setStatus(db, o, 'received');
+        } else if (a === 'paid') {
+          // "I've paid": a claim only. It never counts as paid until the maker confirms.
+          const p = payOf(o);
+          if (p.method !== 'link' || p.state === 'confirmed' || !['accepted', 'sent', 'received'].includes(o.status)) return fail('state');
+          o.pay = { ...p, state: 'claimed', ref: clean(b.ref, 40), claimedAt: Date.now() };
         } else if (a === 'review') {
           if (o.status !== 'received' || o.reviewed) return fail('state');
           const stars = int(b.stars, 1, 5); if (!stars) return fail('stars');
@@ -479,6 +521,13 @@ async function api(req, res, url) {
         if (a === 'cancel') { o.cancelled = true; return ok(orderView(db, o)); }
         const occ = occById(b.occasion);
         if (!occ || !o.occasions.includes(occ.id)) return fail('occasion');
+        if (a === 'paid') {
+          // the buyer says this occasion is paid (allowed after it closes); the maker confirms
+          const c = cycleOf(o, occ.id);
+          if (statusFor(o, occ.id) !== 'confirmed' || c.paid) return fail('state');
+          Object.assign(o.cycles[occ.id], { claimed: true, ref: clean(b.ref, 40), claimedAt: Date.now() });
+          return ok(orderView(db, o));
+        }
         if (!isOpen(occ)) return fail('closed');
         o.cycles[occ.id] = o.cycles[occ.id] || {};
         const c = o.cycles[occ.id];
@@ -662,12 +711,23 @@ async function api(req, res, url) {
         if (to === 'declined') o.declineReason = clean(b.reason, 200);
         if (to === 'sent') o.sentNote = clean(b.note, 200);
         if (to === 'accepted' && b.ready && /^\d{4}-\d{2}-\d{2}$/.test(b.ready)) o.ready = b.ready;
-        setStatus(db, o, to);
+        // "paid" now means the maker confirms the money arrived
+        if (to === 'paid') confirmPay(db, o);
+        else {
+          // handing over a cash order: payment can be confirmed in the same step
+          if (to === 'sent' && b.paid === true && !payDone(o)) confirmPay(db, o);
+          setStatus(db, o, to);
+        }
+      } else if (a === 'payment') {
+        // confirm payment received at any point after accepting, also after it was sent or received
+        const o = db.orders.find((x) => x.id === b.id && x.maker === m.id && x.type === 'once'); if (!o) return fail('unknown', 404);
+        if (!['accepted', 'paid', 'sent', 'received'].includes(o.status) || payDone(o)) return fail('state');
+        confirmPay(db, o);
       } else if (a === 'cycle') {
         const o = db.orders.find((x) => x.id === b.id && x.maker === m.id && x.type === 'standing'); if (!o) return fail('unknown', 404);
         const occ = occById(b.occasion); if (!occ || !o.occasions.includes(occ.id)) return fail('occasion');
         const c = (o.cycles[occ.id] = o.cycles[occ.id] || {});
-        if (b.field === 'paid') { if (statusFor(o, occ.id) !== 'confirmed') return fail('state'); c.paid = !!b.value; }
+        if (b.field === 'paid') { if (statusFor(o, occ.id) !== 'confirmed') return fail('state'); c.paid = !!b.value; c.paidAt = c.paid ? Date.now() : null; }
         else if (b.field === 'sent') { if (!c.paid && !m.cash) return fail('state'); c.sent = !!b.value; }
         else return fail('field');
       } else if (a === 'reply') {
@@ -695,7 +755,7 @@ async function api(req, res, url) {
       const occ = occById(q.get('occasion')) || config.occasions.find(isOpen) || config.occasions[0];
       const standing = db.orders.filter((o) => o.type === 'standing' && !o.cancelled && o.occasions.includes(occ.id) && statusFor(o, occ.id) === 'confirmed');
       const once = db.orders.filter((o) => o.type === 'once' && ['accepted', 'paid'].includes(o.status) && o.delivery !== 'collect');
-      const box = (o, lines) => { const m = makerOf(db, o.maker) || {}; return { id: o.id, type: o.type, maker: m.name, town: m.town, test: !!m.test, name: o.name, wa: o.wa, city: o.city, delivery: o.delivery, lines, paid: o.type === 'once' ? o.status === 'paid' : !!cycleOf(o, occ.id).paid }; };
+      const box = (o, lines) => { const m = makerOf(db, o.maker) || {}; return { id: o.id, type: o.type, maker: m.name, town: m.town, test: !!m.test, name: o.name, wa: o.wa, city: o.city, delivery: o.delivery, lines, paid: o.type === 'once' ? payDone(o) : !!cycleOf(o, occ.id).paid }; };
       return send(res, 200, {
         occasion: occasionView(occ), occasions: config.occasions.map(occasionView), cities: config.cities, delivery: config.delivery,
         week: once.map((o) => box(o, o.lines)), boxes: standing.map((o) => box(o, linesFor(o, occ.id))),
@@ -728,7 +788,7 @@ async function api(req, res, url) {
       const os = db.orders.filter((o) => ids.has(o.maker));
       const once = os.filter((o) => o.type === 'once');
       const st = os.filter((o) => o.type === 'standing' && !o.cancelled);
-      const paidOnce = once.filter((o) => ['paid', 'sent', 'received'].includes(o.status)).reduce((s, o) => s + goodsOf(o.lines), 0);
+      const paidOnce = once.filter((o) => payDone(o) && !['declined', 'cancelled'].includes(o.status)).reduce((s, o) => s + goodsOf(o.lines), 0);
       const confOnce = once.filter((o) => ['accepted', 'paid', 'sent', 'received'].includes(o.status)).reduce((s, o) => s + goodsOf(o.lines), 0);
       const confSt = st.reduce((s, o) => s + o.occasions.reduce((a, id) => a + (statusFor(o, id) === 'confirmed' ? goodsOf(linesFor(o, id)) : 0), 0), 0);
       const paidSt = st.reduce((s, o) => s + o.occasions.reduce((a, id) => a + (cycleOf(o, id).paid ? goodsOf(linesFor(o, id)) : 0), 0), 0);

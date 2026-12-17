@@ -34,4 +34,5 @@ module.exports = {
   ],
   maxProducts: 24,
   maxPhotos: 4,
+  accents: ['palm', 'date', 'henna', 'saffron', 'sea', 'oud'],
 };

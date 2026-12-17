@@ -12,6 +12,8 @@
    5. Controls       the segmented control and the tab underline glide to the chosen item.
    6. Data           chart bars grow from the baseline and key figures count up, once, on first view.
    7. Success        the check mark draws itself.
+   8. Place          a shop's cover settles from 1.04 to its resting crop as the shop opens, once,
+                     so the page arrives at a place before it shows goods.
    Reduced motion: none of the above moves; every element is shown in its final state at once,
    and the setting is followed live if it changes. No decorative loops anywhere.            */
 (function () {
@@ -134,5 +136,13 @@
     el.animate([{ opacity: 0, transform: `translateX(${18 * d}px)` }, { opacity: 1, transform: 'none' }], { duration: 440, easing: OUT });
   }
 
-  window.DSM = { can, arrive, reveal, pop, roll, nudge, toastIn, toastOut, sheetIn, sheetOut, segGlide, tabInk, swap, bars, count, drawCheck, CHECK, step };
+  // 8. place: the shop cover settles once
+  function settle(el) {
+    if (!el || !can()) return;
+    // move what sits inside the frame, never the frame itself, so nothing pushes past the page edge
+    const t = el.querySelector('.peek') || el.querySelector(':scope > img') || el.querySelector('.place');
+    if (t) t.animate([{ transform: 'scale(1.04)', opacity: .5 }, { transform: 'none', opacity: 1 }], { duration: 900, easing: OUT });
+  }
+
+  window.DSM = { settle, can, arrive, reveal, pop, roll, nudge, toastIn, toastOut, sheetIn, sheetOut, segGlide, tabInk, swap, bars, count, drawCheck, CHECK, step };
 })();

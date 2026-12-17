@@ -32,6 +32,11 @@
   .summary-who { font-size: 15px; color: var(--ink-2); }
   @media (max-width: 560px) { .actionbar .btn { padding: 0 20px; } }
   .empty h2 { color: var(--ink); }
+  .pay-group { margin-bottom: 14px; }
+  .pay-group .options { margin-top: 12px; }
+  .pay-arrange { display: flex; gap: 12px; align-items: flex-start; margin-top: 12px; background: var(--bg-2); border-radius: var(--r-m); padding: 14px 16px; font-size: 15px; color: var(--ink-2); }
+  .pay-arrange svg { flex: none; width: 20px; height: 20px; color: var(--palm); margin-top: 2px; }
+  .pay-pick { display: flex; justify-content: space-between; gap: 12px; padding-top: 10px; margin-top: 6px; border-top: 1px solid var(--line); font-size: 14.5px; color: var(--ink-2); }
 </style>
 </head>
 <body>
@@ -74,9 +79,10 @@ DS.add({
   placeN: { en: 'Place {n} orders', ar: 'أرسل {n} طلبات' },
   placing: { en: 'Placing…', ar: 'جارٍ الإرسال…' },
   back: { en: 'Back', ar: 'رجوع' },
-  s1: { en: 'Step 1 of 3', ar: 'الخطوة ١ من ٣' },
-  s2: { en: 'Step 2 of 3', ar: 'الخطوة ٢ من ٣' },
-  s3: { en: 'Step 3 of 3', ar: 'الخطوة ٣ من ٣' },
+  s1: { en: 'Step 1 of 4', ar: 'الخطوة ١ من ٤' },
+  s2: { en: 'Step 2 of 4', ar: 'الخطوة ٢ من ٤' },
+  s3: { en: 'Step 3 of 4', ar: 'الخطوة ٣ من ٤' },
+  s4: { en: 'Step 4 of 4', ar: 'الخطوة ٤ من ٤' },
   dH: { en: 'How should it reach you?', ar: 'كيف تصلك طلبيتك؟' },
   dP: { en: 'Prices are per maker order. Delivery and handling are pilot estimates.', ar: 'الأسعار لكل طلب من كل متجر. رسوم التوصيل والتجهيز تقديرية خلال التجربة.' },
   free: { en: 'Free', ar: 'مجاناً' },
@@ -95,7 +101,18 @@ DS.add({
   handling: { en: 'Handling', ar: 'التجهيز' },
   orderTotal: { en: 'Order total', ar: 'مجموع الطلب' },
   allTotal: { en: 'Total', ar: 'المجموع' },
-  payLine: { en: 'Nothing is paid now. Each maker confirms your order first, then you pay the maker directly, by their payment link or in cash. Never through this app.', ar: 'لا تدفع شيئاً الآن. يؤكد كل متجر طلبك أولاً، ثم تدفع له مباشرة عبر رابط الدفع الخاص به أو نقداً. لا يمر أي دفع عبر هذا التطبيق.' },
+  payLine: { en: 'Nothing is paid now. Each maker accepts your order first. Then you pay the maker directly, the way you chose. Dhafra Share never holds money.', ar: 'لا دفع الآن. يقبل كل متجر الطلب أولاً، ثم يكون الدفع للمتجر مباشرة بالطريقة المختارة. حصة الظفرة لا تحتفظ بالمال أبداً.' },
+  pH: { en: 'How will you pay?', ar: 'كيف سيتم الدفع؟' },
+  pP: { en: 'You pay each maker directly. Nothing is paid now, and no money passes through this app.', ar: 'الدفع لكل متجر مباشرة. لا دفع الآن، ولا يمر أي مبلغ عبر هذا التطبيق.' },
+  pDue: { en: 'Due to this maker: {a}', ar: 'المبلغ المستحق لهذا المتجر: {a}' },
+  pLink: { en: 'Pay by the maker’s link', ar: 'الدفع عبر رابط المتجر' },
+  pLinkD: { en: 'After the maker accepts, the pay link appears on your order page.', ar: 'بعد قبول الطلب، يظهر رابط الدفع في صفحة طلبك.' },
+  pCash: { en: 'Cash on collection or delivery', ar: 'نقداً عند الاستلام أو التوصيل' },
+  pCashD: { en: 'Pay in cash when you collect or receive it.', ar: 'الدفع نقداً عند استلام الطلب.' },
+  pArrange: { en: 'This maker will message you how to pay.', ar: 'سيراسلك المتجر بطريقة الدفع.' },
+  pArrangeS: { en: 'The maker messages you', ar: 'بالتنسيق مع المتجر' },
+  payK: { en: 'Payment', ar: 'الدفع' },
+  ePay: { en: 'Please choose how you will pay each maker.', ar: 'يُرجى اختيار طريقة الدفع لكل متجر.' },
   to: { en: 'To', ar: 'إلى' },
   edit: { en: 'Edit', ar: 'تعديل' },
   okH: { en: 'Your order is placed.', ar: 'تم إرسال طلبك.' },
@@ -116,12 +133,13 @@ DS.add({
 });
 DS.nav(); DS.initLang(); DS.footer(); DSM.arrive();
 
-const ERR = { name: 'eName', number: 'eNumber', consent: 'eConsent', delivery: 'eDelivery', city: 'eCity', item: 'eItem', unavailable: 'eUnavailable', stock: 'eStock', empty: 'eEmpty' };
-const ORDER = ['bag', 'delivery', 'details', 'review', 'done'];
+const ERR = { name: 'eName', number: 'eNumber', consent: 'eConsent', delivery: 'eDelivery', city: 'eCity', item: 'eItem', unavailable: 'eUnavailable', stock: 'eStock', empty: 'eEmpty', pay: 'ePay' };
+const ORDER = ['bag', 'delivery', 'pay', 'details', 'review', 'done'];
 const app = DS.$('#app'), bar = DS.$('#bar');
 let lines = null, cfg = null, step = 'bag', err = '', busy = false, done = [];
 const saved = DS.me.get();
-const form = { delivery: null, city: '', name: saved.name || '', wa: saved.wa || '', note: '', consent: false };
+const form = { delivery: null, city: '', name: saved.name || '', wa: saved.wa || '', note: '', consent: false, pay: {} };
+let payOpts = {};
 
 const groups = () => {
   const g = [];
@@ -135,7 +153,7 @@ const maxOf = (l) => Math.min(99, (l.avail && l.avail.max) || 99);
 const blocked = () => (lines || []).some((l) => !l.avail.buy);
 const icon = (k) => DS.ICON[k] || '';
 
-function steps(n) { return `<div class="steps" aria-hidden="true">${[1, 2, 3].map((i) => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</div><p class="eyebrow">${DS.t('s' + n)}</p>`; }
+function steps(n) { return `<div class="steps" aria-hidden="true">${[1, 2, 3, 4].map((i) => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</div><p class="eyebrow">${DS.t('s' + n)}</p>`; }
 function backBtn() { return `<button class="textbtn back" type="button" data-back>${DS.ICON.back}${DS.t('back')}</button>`; }
 function errBox() { return `<p class="error" id="err" role="alert">${err ? DS.esc(err) : ''}</p>`; }
 
@@ -186,8 +204,24 @@ function viewDelivery() {
     </div>${errBox()}`;
 }
 
+// how each maker can be paid: the maker's link, cash, or (if neither is set) arranged by message
+const optsOf = (slug) => payOpts[slug] || [];
+const methodOf = (slug) => { const o = optsOf(slug); return !o.length ? 'arrange' : o.includes(form.pay[slug]) ? form.pay[slug] : o.length === 1 ? o[0] : null; };
+const methodLabel = (m) => DS.t({ link: 'pLink', cash: 'pCash', arrange: 'pArrangeS' }[m] || 'pArrangeS');
+
+function viewPay() {
+  return `${backBtn()}${steps(2)}<h2>${DS.t('pH')}</h2><p class="small" style="margin-bottom:20px">${DS.t('pP')}</p>
+    ${groups().map((x) => {
+      const o = optsOf(x.maker.slug); const cur = methodOf(x.maker.slug);
+      return `<section class="card pay-group"><div class="group-h"><span class="avatar sm">${DS.initial(x.maker.name)}</span><div class="grow"><b>${DS.esc(x.maker.name)}</b><div class="line-meta">${DS.esc(DS.t('pDue', { a: DS.money(goodsOf(x.lines) + fee()) }))}</div></div></div>
+        ${o.length ? `<div class="options" role="group" aria-label="${DS.esc(DS.t('payK'))}">${o.map((m) => `<button class="option" type="button" data-pay="${DS.esc(x.maker.slug)}" data-m="${m}" aria-pressed="${cur === m}"><span class="t">${DS.esc(DS.t(m === 'link' ? 'pLink' : 'pCash'))}</span><div class="d">${DS.esc(DS.t(m === 'link' ? 'pLinkD' : 'pCashD'))}</div></button>`).join('')}</div>`
+          : `<div class="pay-arrange">${DS.ICON.chat}<span>${DS.t('pArrange')}</span></div>`}
+      </section>`;
+    }).join('')}${errBox()}`;
+}
+
 function viewDetails() {
-  return `${backBtn()}${steps(2)}<h2>${DS.t('yH')}</h2><p class="small" style="margin-bottom:20px">${DS.t('yP')}</p>
+  return `${backBtn()}${steps(3)}<h2>${DS.t('yH')}</h2><p class="small" style="margin-bottom:20px">${DS.t('yP')}</p>
     <form id="details" novalidate>${DS.contactFields(form)}
       <label class="field"><span class="label">${DS.t('noteL')}</span><textarea name="note" maxlength="300">${DS.esc(form.note)}</textarea><span class="hint">${DS.t('noteH')}</span></label>
       <label class="check"><input type="checkbox" name="consent" ${form.consent ? 'checked' : ''}><span>${DS.t('consent')}</span></label>
@@ -198,7 +232,7 @@ function viewReview() {
   const g = groups();
   const d = cfg.delivery[form.delivery];
   const city = cfg.cities.find((c) => c.id === form.city);
-  return `${backBtn()}${steps(3)}<h2>${DS.t('rH')}</h2>
+  return `${backBtn()}${steps(4)}<h2>${DS.t('rH')}</h2>
     <div class="card flat" style="margin:18px 0 14px"><div class="row between"><div class="summary-who"><b>${DS.esc(DS.pick(d))}</b>${form.delivery !== 'collect' && city ? ' · ' + DS.esc(DS.pick(city)) : ''}<br><span class="small">${DS.esc(form.name)} · <span dir="ltr">${DS.esc(form.wa)}</span></span></div><button class="textbtn" type="button" data-goto="delivery">${DS.t('edit')}</button></div></div>
     ${g.map((x) => { const gd = goodsOf(x.lines); return `<section class="card">
       <h3>${DS.esc(DS.t('orderFrom', { m: x.maker.name }))}</h3>
@@ -206,6 +240,7 @@ function viewReview() {
         <li class="sub"><span>${DS.t('delivery')}</span><span>${DS.esc(d.fee ? DS.money(d.fee) : DS.t('free'))}</span></li>
         <li class="sub"><span>${DS.t('handling')}</span><span>${DS.esc(d.handling ? DS.money(d.handling) : DS.t('free'))}</span></li>
         <li class="total"><span>${DS.t('orderTotal')}</span><span>${DS.esc(DS.money(gd + d.fee + d.handling))}</span></li></ul>
+      <div class="pay-pick"><span>${DS.t('payK')}: <b>${DS.esc(methodLabel(methodOf(x.maker.slug)))}</b></span><button class="textbtn" type="button" data-goto="pay">${DS.t('edit')}</button></div>
     </section>`; }).join('')}
     ${g.length > 1 ? `<div class="grand"><span>${DS.t('allTotal')}</span><span>${DS.esc(DS.money(grand()))}</span></div>` : ''}
     <p class="pay-line" style="margin-top:18px">${DS.t('payLine')}</p>${errBox()}`;
@@ -214,13 +249,13 @@ function viewReview() {
 function viewDone() {
   return `<div style="padding-top:24px">${DSM.CHECK}<h1>${DS.esc(done.length > 1 ? DS.t('okHN', { n: DS.num(done.length) }) : DS.t('okH'))}</h1>
     <p class="lede">${DS.t('okP')}</p>
-    <div class="card done-orders"><ul class="list">${done.map((o) => `<li><span class="avatar sm">${DS.initial(o.maker)}</span><div class="grow"><b>${DS.esc(o.maker)}</b><div class="small">${DS.esc(DS.t('orderId', { id: o.id }))} · ${DS.esc(DS.money(o.total))}</div></div><a class="btn sm ${done.length > 1 ? 'line' : ''}" href="/o?t=${encodeURIComponent(o.t)}">${DS.t('open')}</a></li>`).join('')}</ul></div>
+    <div class="card done-orders"><ul class="list">${done.map((o) => `<li><span class="avatar sm">${DS.initial(o.maker)}</span><div class="grow"><b>${DS.esc(o.maker)}</b><div class="small">${DS.esc(DS.t('orderId', { id: o.id }))} · ${DS.esc(DS.money(o.total))}${o.pay ? ' · ' + DS.esc(methodLabel(o.pay)) : ''}</div></div><a class="btn sm ${done.length > 1 ? 'line' : ''}" href="/o?t=${encodeURIComponent(o.t)}">${DS.t('open')}</a></li>`).join('')}</ul></div>
     <p class="small" style="margin-top:16px">${DS.t('savedHere')} <a href="/me">${DS.t('myOrders2')}</a></p></div>`;
 }
 
 function render(dir) {
   if (!lines) return;
-  const v = { bag: viewBag, delivery: viewDelivery, details: viewDetails, review: viewReview, done: viewDone }[step];
+  const v = { bag: viewBag, delivery: viewDelivery, pay: viewPay, details: viewDetails, review: viewReview, done: viewDone }[step];
   app.innerHTML = `<div class="stage">${v()}</div>`;
   wire();
   paintBar();
@@ -287,6 +322,11 @@ function wire() {
     if (was && form.delivery !== 'collect') DSM.swap(box);
     showErr(''); paintBar();
   }));
+  DS.$$('[data-pay]', app).forEach((b) => b.addEventListener('click', () => {
+    form.pay[b.dataset.pay] = b.dataset.m;
+    DS.$$(`[data-pay="${CSS.escape(b.dataset.pay)}"]`, app).forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    showErr('');
+  }));
   const c = DS.$('#city', app); c && c.addEventListener('change', () => { form.city = c.value; showErr(''); });
   const f = DS.$('#details', app);
   if (f) {
@@ -302,6 +342,7 @@ function validate() {
     if (!form.delivery) return 'eDelivery';
     if (form.delivery !== 'collect' && !form.city) return 'eCity';
   }
+  if (step === 'pay' && groups().some((x) => !methodOf(x.maker.slug))) return 'ePay';
   if (step === 'details') {
     if (!form.name) return 'eName';
     if (form.wa.replace(/\D/g, '').length < 9) return 'eNumber';
@@ -314,13 +355,15 @@ async function next() {
   if (busy) return;
   const e = validate(); if (e) return showErr(e);
   if (step === 'bag') { if (!blocked()) go('delivery'); return; }
-  if (step === 'delivery') return go('details');
+  if (step === 'delivery') return go('pay');
+  if (step === 'pay') return go('details');
   if (step === 'details') { DS.me.set({ name: form.name, wa: form.wa }); return go('review'); }
   if (step !== 'review') return;
   busy = true; paintBar();
   const r = await DS.api('/api/checkout', {
     items: lines.map((l) => ({ product: l.id, qty: l.qty })), name: form.name, wa: form.wa, note: form.note,
     consent: form.consent === true, delivery: form.delivery, city: form.delivery === 'collect' ? null : form.city, src: DS.src(),
+    pay: Object.fromEntries(groups().map((x) => [x.maker.slug, methodOf(x.maker.slug)])),
   });
   busy = false;
   if (r.ok) {
@@ -335,6 +378,7 @@ async function next() {
   const key = ERR[code] || (code === 'busy' ? 'busy' : 'wrong');
   if (['name', 'number', 'consent'].includes(code)) { go('details'); return showErr(key); }
   if (['delivery', 'city'].includes(code)) { go('delivery'); return showErr(key); }
+  if (code === 'pay') { await load(); go('pay'); return showErr(key); }
   if (['item', 'unavailable', 'stock', 'empty'].includes(code)) { await load(); go('bag'); return showErr(key); }
   paintBar(); showErr(key);
 }
@@ -346,6 +390,7 @@ async function load() {
   if (!r.ok) { app.innerHTML = `<div class="empty">${DS.t('wrong')}</div>`; return false; }
   cfg = { delivery: r.data.delivery, cities: r.data.cities, shipDay: r.data.shipDay };
   lines = r.data.lines;
+  payOpts = r.data.pay || {};
   // keep each amount within what the maker can still sell
   lines.forEach((l) => { if (l.avail.buy && l.qty > maxOf(l)) { l.qty = maxOf(l); DS.bag.qty(l.id, l.qty); } });
   // drop items the server no longer knows, so the bag stays honest

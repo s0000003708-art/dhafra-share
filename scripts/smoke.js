@@ -80,12 +80,17 @@ server.listen(0, async () => {
     assert.strictEqual((await post('/api/checkout', { ...buyer, items: [{ product: rutab.id, qty: 1 }] })).body.error, 'unavailable');
     assert.strictEqual((await post('/api/checkout', { ...buyer, items: [{ product: dates.id, qty: 6 }] })).body.error, 'stock');
     assert.strictEqual((await post('/api/checkout', { ...buyer, city: null, items: [{ product: dates.id, qty: 1 }] })).body.error, 'city');
-    const co = (await post('/api/checkout', { ...buyer, items: [{ product: dates.id, qty: 2 }, { product: bukhoor.id, qty: 1 }] })).body;
+    const pay = (method) => ({ pay: { 'umm-saeed': method } });
+    assert.strictEqual((await post('/api/checkout', { ...buyer, items: [{ product: dates.id, qty: 1 }] })).body.error, 'pay', 'a maker with a link and cash needs a choice');
+    assert.strictEqual((await post('/api/checkout', { ...buyer, ...pay('bank'), items: [{ product: dates.id, qty: 1 }] })).body.error, 'pay', 'only methods the maker accepts');
+    assert.deepStrictEqual((await post('/api/bag', { items: [{ product: dates.id, qty: 1 }] })).body.pay, { 'umm-saeed': ['link', 'cash'] });
+    const co = (await post('/api/checkout', { ...buyer, ...pay('link'), items: [{ product: dates.id, qty: 2 }, { product: bukhoor.id, qty: 1 }] })).body;
     assert.strictEqual(co.orders.length, 1);
     assert.strictEqual(co.orders[0].total, 120 + 45 + 12 + 8);
     assert.strictEqual((await get('/api/product?id=' + dates.id)).body.avail.left, 3, 'stock goes down');
     let ord = (await get('/api/order?t=' + co.orders[0].t)).body;
     assert.strictEqual(ord.status, 'new');
+    assert.deepStrictEqual([ord.pay.method, ord.pay.state], ['link', 'due']);
     assert.strictEqual(ord.thread.msgs[0].text, 'Gift wrap please');
     assert.ok(!('t' in ord) && !('wa' in ord), 'the order page does not echo the buyer token or number');
 
@@ -106,10 +111,47 @@ server.listen(0, async () => {
     assert.strictEqual((await get('/api/maker?slug=umm-saeed')).body.rating.avg, 5);
 
     step('a cancelled order gives its stock back');
-    const co2 = (await post('/api/checkout', { ...buyer, delivery: 'collect', items: [{ product: dates.id, qty: 1 }] })).body;
+    const co2 = (await post('/api/checkout', { ...buyer, ...pay('cash'), delivery: 'collect', items: [{ product: dates.id, qty: 1 }] })).body;
     assert.strictEqual(co2.orders[0].total, 60, 'collecting in Al Dhafra costs nothing extra');
     await post('/api/order?t=' + co2.orders[0].t, { action: 'cancel' });
     assert.strictEqual((await get('/api/product?id=' + dates.id)).body.avail.left, 3);
+
+    step('payment by link: claim with a reference, maker confirms, receipt');
+    const paidNow = async () => (await get(E)).body.insights.paid;
+    assert.strictEqual(await paidNow(), 165);
+    const coL = (await post('/api/checkout', { ...buyer, ...pay('link'), items: [{ product: bukhoor.id, qty: 1 }] })).body;
+    assert.strictEqual(coL.orders[0].pay, 'link');
+    const OL = '/api/order?t=' + coL.orders[0].t;
+    assert.strictEqual((await post(OL, { action: 'paid', ref: 'X' })).body.error, 'state', 'no claim before the maker accepts');
+    await post(E, { action: 'order', id: coL.orders[0].id, status: 'accepted' });
+    ord = (await post(OL, { action: 'paid', ref: 'TRX-2026-0042 ' + 'z'.repeat(60) })).body;
+    assert.strictEqual(ord.pay.state, 'claimed');
+    assert.strictEqual(ord.pay.ref.length, 40, 'the reference is cut to 40 characters');
+    ord = (await post(OL, { action: 'paid', ref: 'TRX-2026-0042' })).body;
+    assert.strictEqual(ord.pay.ref, 'TRX-2026-0042', 'the buyer can correct the reference');
+    assert.strictEqual(ord.status, 'accepted', 'a claim does not change the status');
+    st = (await get(E)).body;
+    assert.strictEqual(st.orders.find((o) => o.id === coL.orders[0].id).pay.state, 'claimed', 'the maker sees the claim');
+    assert.strictEqual(st.insights.paid, 165, 'a claim is not counted as paid');
+    await post(E, { action: 'payment', id: coL.orders[0].id });
+    assert.strictEqual((await post(E, { action: 'payment', id: coL.orders[0].id })).body.error, 'state', 'confirmed once');
+    ord = (await get(OL)).body;
+    assert.strictEqual(ord.status, 'paid');
+    assert.strictEqual(ord.pay.state, 'confirmed');
+    assert.ok(ord.pay.confirmedAt && ord.id && ord.maker.name && ord.lines.length && ord.total === 45 + 12 + 8, 'receipt data is complete');
+    assert.strictEqual(ord.pay.ref, 'TRX-2026-0042');
+    assert.strictEqual(await paidNow(), 165 + 45, 'a confirmed payment counts');
+
+    step('cash: no claim; maker confirms on handover');
+    const coC = (await post('/api/checkout', { ...buyer, ...pay('cash'), delivery: 'collect', items: [{ product: bukhoor.id, qty: 1 }] })).body;
+    const OC = '/api/order?t=' + coC.orders[0].t;
+    await post(E, { action: 'order', id: coC.orders[0].id, status: 'accepted' });
+    assert.strictEqual((await post(OC, { action: 'paid' })).body.error, 'state', 'cash is confirmed by the maker only');
+    await post(E, { action: 'order', id: coC.orders[0].id, status: 'sent', paid: true, note: 'Handed over at the farm' });
+    ord = (await get(OC)).body;
+    assert.deepStrictEqual([ord.status, ord.pay.method, ord.pay.state], ['sent', 'cash', 'confirmed']);
+    assert.deepStrictEqual(ord.history.map((h) => h.s), ['new', 'accepted', 'paid', 'sent'], 'the status line stays whole');
+    assert.strictEqual(await paidNow(), 165 + 45 + 45);
 
     step('standing order: reserve, change, skip, confirm, paid');
     const occ = 'ramadan-2027';
@@ -125,6 +167,23 @@ server.listen(0, async () => {
     const so2 = st.orders.find((o) => o.type === 'standing');
     st = (await post(E, { action: 'cycle', id: so2.id, occasion: occ, field: 'paid', value: true })).body;
     assert.strictEqual(st.make.find((x) => x.id === occ).products[0].confirmed, 4);
+    assert.strictEqual((await post('/api/order?t=' + so.t, { action: 'paid', occasion: occ })).body.error, 'state', 'already confirmed by the maker');
+
+    step('standing order: buyer says an occasion is paid, maker confirms');
+    const so3 = (await post('/api/reserve', { ...resv, name: 'Hessa', wa: '0504445555', occasions: ['eid-fitr-2027'], lines: [{ product: dates.id, qty: 1 }] })).body;
+    const S3 = '/api/order?t=' + so3.t;
+    assert.strictEqual((await post(S3, { action: 'paid', occasion: 'eid-fitr-2027' })).body.error, 'state', 'confirm the occasion first');
+    await post(S3, { action: 'confirm', occasion: 'eid-fitr-2027' });
+    sv = (await post(S3, { action: 'paid', occasion: 'eid-fitr-2027', ref: 'EID-7' })).body;
+    assert.deepStrictEqual([sv.occasions[0].claimed, sv.occasions[0].ref, sv.occasions[0].paid], [true, 'EID-7', false]);
+    st = (await get(E)).body;
+    assert.strictEqual(st.orders.find((o) => o.id === so3.id).occasions[0].claimed, true, 'the maker sees the claim');
+    const beforeCycle = st.insights.paid;
+    await post(E, { action: 'cycle', id: so3.id, occasion: 'eid-fitr-2027', field: 'paid', value: true });
+    sv = (await get(S3)).body;
+    assert.deepStrictEqual([sv.occasions[0].paid, sv.occasions[0].claimed], [true, false]);
+    assert.ok(sv.occasions[0].paidAt);
+    assert.strictEqual(await paidNow(), beforeCycle + 60);
 
     step('follow and insights');
     await post('/api/follow', { maker: 'umm-saeed', name: 'Noura', wa: '0503334444', consent: true });
@@ -137,13 +196,13 @@ server.listen(0, async () => {
     assert.strictEqual(ins.adds, 1);
     assert.strictEqual(ins.followers, 2);
     assert.strictEqual(ins.top[0].id, dates.id);
-    assert.strictEqual(ins.paid, 165 + 240, 'paid = the paid one-off goods + the paid occasion');
+    assert.strictEqual(ins.paid, 165 + 45 + 45 + 240 + 60, 'paid = confirmed one-off goods + confirmed occasions');
     assert.strictEqual(st.followers.length, 2);
 
     step('public count and operator lists');
     const c = (await get('/api/count')).body;
     assert.strictEqual(c.verified.makers, 1);
-    assert.strictEqual(c.verified.paid, 405);
+    assert.strictEqual(c.verified.paid, 555);
     assert.ok(!JSON.stringify(c).includes('Ahmed'), 'the count shows no names');
     const self = (await post('/api/join', { ...profile, name: 'Self Maker' })).body;
     assert.strictEqual(self.code, 'W01');
@@ -151,9 +210,42 @@ server.listen(0, async () => {
     const op = (await get('/api/ops?key=smoke&occasion=' + occ)).body;
     assert.strictEqual(op.boxes.length, 1);
 
+    step('a maker with no pay link and no cash: payment is arranged by message');
+    const E2 = '/api/studio?e=' + self.edit;
+    await post(E2, { action: 'profile', ...profile, name: 'Self Maker', payLink: '', cash: false });
+    const tea = (await post(E2, { action: 'product', name: 'Karak mix', kind: 'spices', mode: 'made', price: 20, unit: 'jar', lead: 2 })).body.products[0];
+    assert.deepStrictEqual((await post('/api/bag', { items: [{ product: tea.id, qty: 1 }] })).body.pay, { 'self-maker': [] });
+    const coA = (await post('/api/checkout', { ...buyer, pay: { 'umm-saeed': 'cash' }, items: [{ product: tea.id, qty: 1 }, { product: bukhoor.id, qty: 1 }] })).body;
+    assert.strictEqual(coA.orders.length, 2, 'one order per maker');
+    assert.deepStrictEqual(coA.orders.map((o) => o.pay).sort(), ['arrange', 'cash'], 'each maker gets its own method');
+    const oA = coA.orders.find((o) => o.pay === 'arrange');
+    assert.strictEqual((await post('/api/order?t=' + oA.t, { action: 'paid' })).body.error, 'state');
+    assert.strictEqual((await post(E2, { action: 'payment', id: oA.id })).body.error, 'state', 'not before accepting');
+    await post(E2, { action: 'order', id: oA.id, status: 'accepted' });
+    await post(E2, { action: 'payment', id: oA.id });
+    assert.deepStrictEqual([(await get('/api/order?t=' + oA.t)).body.pay.state, (await get('/api/order?t=' + oA.t)).body.status], ['confirmed', 'paid']);
+    assert.strictEqual((await get(E2)).body.insights.paid, 20);
+
+    step('orders saved before payment tracking still render');
+    const dbFile = path.join(process.env.DATA_DIR, 'db.json');
+    const raw = JSON.parse(fs.readFileSync(dbFile, 'utf8'));
+    const mid = raw.makers.find((m) => m.slug === 'self-maker').id;
+    const lines = [{ product: tea.id, name: 'Karak mix', unit: 'jar', kind: 'spices', price: 20, photo: null, qty: 2 }];
+    const old = (t, status, hist) => ({ id: 'R9' + t.slice(-3), t, maker: mid, type: 'once', lines, delivery: 'collect', city: 'al-dhafra', name: 'Old', wa: '971500000001', created: Date.now(), status, history: hist.map((s2) => ({ s: s2, at: Date.now() })) });
+    raw.orders.push(old('oldpaid001', 'sent', ['new', 'accepted', 'paid', 'sent']), old('olddue0002', 'accepted', ['new', 'accepted']));
+    fs.writeFileSync(dbFile, JSON.stringify(raw));
+    const oldPaid = (await get('/api/order?t=oldpaid001')).body;
+    assert.deepStrictEqual([oldPaid.pay.method, oldPaid.pay.state], ['arrange', 'confirmed'], 'marked paid before: confirmed');
+    const oldDue = (await get('/api/order?t=olddue0002')).body;
+    assert.deepStrictEqual([oldDue.pay.method, oldDue.pay.state], ['arrange', 'due']);
+    st = (await get(E2)).body;
+    assert.strictEqual(st.insights.paid, 20 + 40, 'an old paid order still counts');
+    await post(E2, { action: 'payment', id: 'R9002' });
+    assert.strictEqual((await get('/api/order?t=olddue0002')).body.pay.state, 'confirmed', 'an old order can be confirmed');
+
     step('maker closes the shop; buyer deletes their details');
     await post(E, { action: 'close' });
-    assert.strictEqual((await get('/api/market')).body.products.length, 0);
+    assert.strictEqual((await get('/api/market')).body.products.filter((x) => x.maker.slug === 'umm-saeed').length, 0);
     assert.strictEqual((await post('/api/checkout', { ...buyer, items: [{ product: bukhoor.id, qty: 1 }] })).body.error, 'unavailable');
     await post(E, { action: 'reopen' });
     const f = (await post('/api/order?t=' + so.t, { action: 'forget' })).body;
