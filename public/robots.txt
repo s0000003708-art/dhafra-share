@@ -1,0 +1,14 @@
+User-agent: *
+Disallow: /studio
+Disallow: /ops
+Disallow: /o
+Disallow: /q
+Disallow: /bag
+Disallow: /join
+Disallow: /report
+Disallow: /me
+Disallow: /reserve
+Disallow: /card
+Disallow: /wa/
+Disallow: /api/
+Allow: /

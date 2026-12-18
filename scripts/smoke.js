@@ -6,14 +6,14 @@ const assert = require('assert');
 
 process.env.DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'ds2-'));
 process.env.ADMIN_KEY = 'smoke';
-const { server, normaliseNumber } = require('../server');
+const { server, normaliseNumber, slugify } = require('../server');
 
 server.listen(0, async () => {
   const base = `http://localhost:${server.address().port}`;
   const get = (p) => fetch(base + p).then(async (r) => ({ status: r.status, body: await r.json().catch(() => null) }));
   const post = (p, b) => fetch(base + p, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) }).then(async (r) => ({ status: r.status, body: r.status === 204 ? null : await r.json().catch(() => null) }));
   const ops = (b) => post('/api/ops?key=smoke', b);
-  const profile = { name: 'Umm Saeed', town: 'Mezairaa', story: 'Khalas dates from our farm.', wa: '050 123 4567', payLink: 'https://pay.example/abc', cash: true, consent: true };
+  const profile = { name: 'Umm Saeed', town: 'Mezairaa', story: 'Khalas dates from our farm.', wa: '050 123 4567', payLink: 'https://pay.example/abc', cash: true, consent: true, terms: true };
   const step = (s) => process.stdout.write('· ' + s + '\n');
   try {
     assert.strictEqual(normaliseNumber('050 123 4567'), '971501234567');
@@ -26,9 +26,12 @@ server.listen(0, async () => {
     const qrRedirect = await fetch(base + '/c/S01', { redirect: 'manual' });
     assert.strictEqual(qrRedirect.headers.get('location'), '/join?claim=S01', 'a new card leads to setup');
     assert.strictEqual((await post('/api/join', { ...profile, claim: 'S01', consent: false })).body.error, 'consent');
+    assert.strictEqual((await post('/api/join', { ...profile, claim: 'S01', terms: false })).body.error, 'terms', 'a maker must accept terms, age and licence');
+    assert.strictEqual((await post('/api/join', { ...profile, claim: 'S01', terms: undefined })).body.error, 'terms');
     assert.strictEqual((await post('/api/join', { ...profile, claim: 'S01', payLink: 'http://x' })).body.error, 'link');
     const me = (await post('/api/join', { ...profile, claim: 'S01' })).body;
     assert.strictEqual(me.slug, 'umm-saeed');
+    assert.ok(JSON.parse(fs.readFileSync(path.join(process.env.DATA_DIR, 'db.json'), 'utf8')).makers.find((m) => m.slug === 'umm-saeed').termsAt > 0, 'the time of agreement is stored');
     assert.strictEqual((await post('/api/join', { ...profile, claim: 'S01' })).status, 409, 'a card is claimed once');
     assert.strictEqual((await fetch(base + '/c/S01', { redirect: 'manual' })).headers.get('location'), '/m/umm-saeed?src=qr');
     await ops({ action: 'verify', code: 'S01', value: true });
@@ -76,7 +79,8 @@ server.listen(0, async () => {
     assert.strictEqual(thr.unread, 1);
 
     step('checkout: ready stock, made to order, and limits');
-    const buyer = { name: 'Ahmed Ali', wa: '0551112222', consent: true, delivery: 'pickup', city: 'dubai', note: 'Gift wrap please' };
+    const buyer = { name: 'Ahmed Ali', wa: '0551112222', consent: true, terms: true, delivery: 'pickup', city: 'dubai', note: 'Gift wrap please' };
+    assert.strictEqual((await post('/api/checkout', { ...buyer, terms: false, items: [{ product: dates.id, qty: 1 }] })).body.error, 'terms', 'checkout needs the terms box');
     assert.strictEqual((await post('/api/checkout', { ...buyer, items: [{ product: rutab.id, qty: 1 }] })).body.error, 'unavailable');
     assert.strictEqual((await post('/api/checkout', { ...buyer, items: [{ product: dates.id, qty: 6 }] })).body.error, 'stock');
     assert.strictEqual((await post('/api/checkout', { ...buyer, city: null, items: [{ product: dates.id, qty: 1 }] })).body.error, 'city');
@@ -155,7 +159,8 @@ server.listen(0, async () => {
 
     step('standing order: reserve, change, skip, confirm, paid');
     const occ = 'ramadan-2027';
-    const resv = { maker: 'umm-saeed', lines: [{ product: dates.id, qty: 3 }], occasions: [occ, 'eid-fitr-2027'], delivery: 'door', city: 'abu-dhabi', name: 'Fatima', wa: '0507776666', consent: true };
+    const resv = { maker: 'umm-saeed', lines: [{ product: dates.id, qty: 3 }], occasions: [occ, 'eid-fitr-2027'], delivery: 'door', city: 'abu-dhabi', name: 'Fatima', wa: '0507776666', consent: true, terms: true };
+    assert.strictEqual((await post('/api/reserve', { ...resv, terms: false })).body.error, 'terms', 'a standing order needs the terms box');
     assert.strictEqual((await post('/api/reserve', { ...resv, lines: [{ product: bukhoor.id, qty: 1 }] })).body.error, 'item', 'only standing products');
     const so = (await post('/api/reserve', resv)).body;
     assert.strictEqual((await post('/api/reserve', { ...resv, lines: [{ product: dates.id, qty: 2 }] })).body.error, 'full', 'never over-promised');
@@ -251,8 +256,195 @@ server.listen(0, async () => {
     const f = (await post('/api/order?t=' + so.t, { action: 'forget' })).body;
     assert.strictEqual(f.name, '');
 
+    step('food products carry ingredients and allergens; other kinds do not');
+    st = (await post(E, { action: 'product', id: dates.id, name: 'Khalas dates', kind: 'dates', mode: 'ready', price: 60, unit: '1 kg box', stock: 5, photos: [photo], standing: true, cap: 4, desc: 'Picked this season.', allergens: 'Khalas dates. May contain traces of sesame.' })).body;
+    assert.strictEqual((await get('/api/product?id=' + dates.id)).body.allergens, 'Khalas dates. May contain traces of sesame.');
+    await post(E, { action: 'product', id: dates.id, name: 'Khalas dates', kind: 'dates', mode: 'ready', price: 60, unit: '1 kg box', stock: 5, photos: [photo], standing: true, cap: 4, allergens: 'x'.repeat(400) });
+    assert.strictEqual((await get('/api/product?id=' + dates.id)).body.allergens.length, 300, 'capped at 300 characters');
+    await post(E, { action: 'product', id: bukhoor.id, name: 'Bukhoor', kind: 'bukhoor', mode: 'made', price: 45, unit: 'jar', lead: 5, allergens: 'should not stick' });
+    assert.strictEqual((await get('/api/product?id=' + bukhoor.id)).body.allergens, '', 'not food, no allergens line');
+
+    step('report a shop or product; operator sees it and hides the listing');
+    assert.strictEqual((await post('/api/report', { maker: 'umm-saeed', reason: 'nonsense' })).body.error, 'reason');
+    assert.strictEqual((await post('/api/report', { maker: 'nobody', reason: 'other' })).status, 404);
+    assert.strictEqual((await post('/api/report', { reason: 'privacy' })).body.error, 'note', 'a general report needs a note');
+    assert.strictEqual((await post('/api/report', { maker: 'umm-saeed', product: bukhoor.id, reason: 'unsafe', note: 'n'.repeat(400), contact: 'reporter@example.com' })).status, 200);
+    assert.strictEqual((await post('/api/report', { reason: 'privacy', note: 'Please delete my number.' })).status, 200);
+    assert.strictEqual((await get('/api/ops?key=wrong')).status, 403, 'reports are private');
+    assert.ok(!JSON.stringify((await get('/api/maker?slug=umm-saeed')).body).includes('reporter@'), 'reports never reach public pages');
+    let rep = (await get('/api/ops?key=smoke')).body.reports;
+    assert.strictEqual(rep.length, 2);
+    const pr = rep.find((x) => x.product);
+    assert.deepStrictEqual([pr.reason, pr.maker.slug, pr.product.id, pr.note.length, pr.contact], ['unsafe', 'umm-saeed', bukhoor.id, 300, 'reporter@example.com']);
+    assert.strictEqual(rep.find((x) => !x.maker).reason, 'privacy');
+    await ops({ action: 'hide.product', id: bukhoor.id, value: true });
+    assert.strictEqual((await get('/api/product?id=' + bukhoor.id)).status, 404, 'a hidden product leaves the site');
+    assert.strictEqual((await post(E, { action: 'product.toggle', id: bukhoor.id })).body.error, 'hidden', 'the maker cannot switch it back on');
+    await post(E, { action: 'product', id: bukhoor.id, name: 'Bukhoor', kind: 'bukhoor', mode: 'made', price: 45, unit: 'jar', lead: 5, active: true });
+    assert.strictEqual((await get('/api/product?id=' + bukhoor.id)).status, 404, 'saving the product does not unhide it');
+    await ops({ action: 'hide.product', id: bukhoor.id, value: false });
+    assert.strictEqual((await get('/api/product?id=' + bukhoor.id)).status, 200, 'shown again');
+    await ops({ action: 'hide', code: 'S01', value: true });
+    assert.strictEqual((await get('/api/maker?slug=umm-saeed')).status, 404, 'a hidden shop leaves the site');
+    assert.strictEqual((await get('/api/market')).body.makers.filter((x) => x.slug === 'umm-saeed').length, 0);
+    assert.strictEqual((await post(E, { action: 'reopen' })).body.error, 'hidden');
+    assert.strictEqual((await get(E)).body.maker.hidden, true, 'the studio still opens and says so');
+    assert.strictEqual((await get('/api/order?t=' + co.orders[0].t)).status, 200, 'existing orders keep working');
+    await ops({ action: 'hide', code: 'S01', value: false });
+    assert.strictEqual((await get('/api/maker?slug=umm-saeed')).status, 200);
+    await ops({ action: 'report.done', id: pr.id, value: true });
+    assert.strictEqual((await get('/api/ops?key=smoke')).body.reports.find((x) => x.id === pr.id).done, true);
+
+    step('B2: a cut-off studio link is refused and never replaces a saved key');
+    assert.strictEqual((await get('/api/studio?e=' + me.edit.slice(0, -3))).status, 403, 'a cut-off key is refused');
+    assert.strictEqual((await get(E)).status, 200, 'the full key still works');
+    const studioSrc = fs.readFileSync(path.join(__dirname, '..', 'public', 'studio.html'), 'utf8');
+    const sets = studioSrc.split('\n').filter((l) => l.includes("setItem('ds-studio'"));
+    assert.ok(sets.length === 1 && /r\.ok/.test(sets[0]), 'the studio saves a key only after the server accepted it');
+    const badFn = studioSrc.slice(studioSrc.indexOf('function bad()'), studioSrc.indexOf('async function load('));
+    assert.ok(!badFn.includes('removeItem') && badFn.includes('savedKey()'), 'a bad link falls back to the saved key and deletes nothing');
+
+    step('B3: the same product on two lines cannot oversell; a cancel gives back only what was taken');
+    const left = async (id) => (await get('/api/product?id=' + id)).body.avail.left;
+    assert.strictEqual(await left(dates.id), 5);
+    assert.strictEqual((await post('/api/checkout', { ...buyer, ...pay('cash'), items: [{ product: dates.id, qty: 3 }, { product: dates.id, qty: 3 }] })).body.error, 'stock', 'quantities are added up per product');
+    const coDup = (await post('/api/checkout', { ...buyer, ...pay('cash'), items: [{ product: dates.id, qty: 2 }, { product: dates.id, qty: 2 }] })).body;
+    assert.strictEqual(await left(dates.id), 1);
+    const dupOrder = (await get('/api/order?t=' + coDup.orders[0].t)).body;
+    assert.deepStrictEqual(dupOrder.lines.map((l) => l.qty), [4], 'two lines of one product become one line');
+    assert.ok(!('taken' in dupOrder), 'stock bookkeeping stays private');
+    await post('/api/order?t=' + coDup.orders[0].t, { action: 'cancel' });
+    assert.strictEqual(await left(dates.id), 5, 'stock is back to exactly what it was');
+
+    step('B4: cancelling a seasonal order with no stock count does not invent stock');
+    const nowM = new Date(Date.now() + 4 * 3600e3).getUTCMonth() + 1;
+    const ships = { 'ramadan-2027': 2, 'eid-fitr-2027': 3, 'eid-adha-2027': 5, 'national-day-2027': 11 };
+    const seasonMonths = [...new Set([nowM, 2])];
+    const offOcc = Object.keys(ships).find((k) => !seasonMonths.includes(ships[k]));
+    st = (await post(E, { action: 'product', name: 'Rutab now', kind: 'dates', mode: 'season', price: 30, unit: 'box', months: seasonMonths, stock: 0, standing: true, cap: 6 })).body;
+    const rnow = st.products.find((x) => x.name === 'Rutab now');
+    assert.strictEqual(rnow.avail.left, null, 'open amount, no stock count');
+    const coS = (await post('/api/checkout', { ...buyer, ...pay('cash'), items: [{ product: rnow.id, qty: 5 }] })).body;
+    await post('/api/order?t=' + coS.orders[0].t, { action: 'cancel' });
+    let rp = (await get('/api/product?id=' + rnow.id)).body;
+    assert.deepStrictEqual([rp.avail.left, rp.avail.max], [null, 20], 'still open after the cancel');
+    const coS2 = (await post('/api/checkout', { ...buyer, ...pay('cash'), items: [{ product: rnow.id, qty: 2 }] })).body;
+    st = (await get(E)).body;
+    await post(E, { action: 'order', id: coS2.orders[0].id, status: 'declined', reason: 'test' });
+    assert.strictEqual((await get('/api/product?id=' + rnow.id)).body.avail.left, null, 'a decline does not invent stock either');
+
+    step('B5: a seasonal product is reserved only for occasions in its season');
+    rp = (await get('/api/product?id=' + rnow.id)).body;
+    assert.ok(rp.offSeason.includes(offOcc) && !rp.offSeason.includes('ramadan-2027'), 'the product page says which occasions are out of season');
+    assert.strictEqual(rp.left[offOcc], 0, 'nothing left to reserve outside the season');
+    const rs = { maker: 'umm-saeed', lines: [{ product: rnow.id, qty: 1 }], delivery: 'collect', name: 'Shamma', wa: '0501230000', consent: true, terms: true };
+    assert.strictEqual((await post('/api/reserve', { ...rs, occasions: ['ramadan-2027', offOcc] })).body.error, 'season', 'the server refuses an occasion outside the season');
+    const rsOk = (await post('/api/reserve', { ...rs, occasions: ['ramadan-2027'] })).body;
+    assert.ok(rsOk.t, 'an occasion inside the season is fine');
+    await post('/api/order?t=' + rsOk.t, { action: 'cancel' });
+
+    step('S1: one plural helper, with Arabic one, two, 3-10 and 11+ forms');
+    {
+      const vm = require('vm');
+      const doc = { documentElement: { lang: 'en' } };
+      const ctx = { window: {}, document: doc, localStorage: {}, navigator: {}, location: { search: '' }, Intl };
+      vm.createContext(ctx); vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'public', 'ui.js'), 'utf8'), ctx);
+      const D = ctx.window.DS;
+      assert.deepStrictEqual([1, 2].map((n) => D.tn('readyIn', n)), ['Ready in 1 day', 'Ready in 2 days']);
+      doc.documentElement.lang = 'ar';
+      assert.deepStrictEqual([1, 2, 3, 11].map((n) => D.tn('readyIn', n)), ['جاهز خلال يوم', 'جاهز خلال يومين', 'جاهز خلال 3 أيام', 'جاهز خلال 11 يوماً']);
+      assert.strictEqual(typeof D.t('readyIn', { n: 5 }), 'string', 't() on a plural string still returns text (the "other" form)');
+      const pub = fs.readdirSync(path.join(__dirname, '..', 'public')).filter((f) => f.endsWith('.html')).map((f) => fs.readFileSync(path.join(__dirname, '..', 'public', f), 'utf8')).join('\n');
+      for (const k of ['followers', 'products', 'hMadeP', 'fMade', 'itemsN', 'prodsN', 'nPkg', 'starN', 's_tOcc', 's_weekViews', 's_nViews', 's_nOrders', 's_avg']) assert.ok(new RegExp(k + ": \\{ en: \\{ one: ").test(pub), k + ' has plural forms');
+      assert.ok(!/DS\.t\('(readyIn|hMadeP|fMade|nItems|nPkg|starN)'/.test(pub), 'counted strings go through DS.tn');
+    }
+
+    step('S2/S3: Arabic digits are accepted; "+971 0 5x" is fixed; numbers that cannot be a UAE mobile are refused');
+    const nn = (x) => normaliseNumber(x);
+    assert.deepStrictEqual(['٠٥٠١٢٣٤٥٦٧', '۰۵۰۱۲۳۴۵۶۷', '+971 0 50 123 4567', '00971501234567', '501234567', '971501234567'].map(nn), Array(6).fill('971501234567'));
+    assert.deepStrictEqual(['1234567890', '04 123 4567', '447700900123', '+971 4 123 4567'].map(nn), ['', '', '', ''], 'not a UAE mobile and no other country code');
+    assert.strictEqual(nn('+44 7700 900123'), '447700900123', 'another country with + and its code');
+    assert.strictEqual((await post('/api/follow', { maker: 'umm-saeed', name: 'Alia', wa: '٠٥٠٢٢٢٣٣٣٣', consent: true })).status, 200, 'Arabic digits in a buyer form');
+    st = (await post(E, { action: 'product', name: 'Arabic price', kind: 'other', mode: 'made', price: '٤٥', lead: '٣' })).body;
+    const arp = st.products.find((x) => x.name === 'Arabic price');
+    assert.deepStrictEqual([arp.price, arp.lead], [45, 3], 'Arabic digits in price and lead time');
+    assert.strictEqual((await post(E, { action: 'profile', ...profile, wa: '+971 0 50 123 4567' })).body.maker.wa, '971501234567');
+    assert.strictEqual((await post(E, { action: 'profile', ...profile, wa: '1234567890' })).body.error, 'number');
+
+    step('S13: a price with fils is refused with a clear reason, never cut');
+    assert.strictEqual((await post(E, { action: 'product', id: arp.id, name: 'Arabic price', kind: 'other', mode: 'made', price: '12.5' })).body.error, 'priceWhole');
+    assert.strictEqual((await post(E, { action: 'product', id: arp.id, name: 'Arabic price', kind: 'other', mode: 'made', price: '1,200' })).body.products.find((x) => x.id === arp.id).price, 1200);
+    assert.strictEqual((await post(E, { action: 'product', id: arp.id, name: 'Arabic price', kind: 'other', mode: 'made', price: '12.00' })).body.products.find((x) => x.id === arp.id).price, 12);
+    await post(E, { action: 'product.delete', id: arp.id });
+
+    step('S4: Arabic shop names get a readable, unique link');
+    assert.strictEqual(slugify('تمور الفيض'), 'tmwr-alfyd');
+    const ar1 = (await post('/api/join', { ...profile, name: 'تمور الفيض' })).body;
+    const ar2 = (await post('/api/join', { ...profile, name: 'تمور الفيض' })).body;
+    const ar3 = (await post('/api/join', { ...profile, name: 'تمور الفيض' })).body;
+    assert.strictEqual(ar1.slug, 'tmwr-alfyd');
+    assert.ok(ar2.slug.startsWith('tmwr-alfyd-') && new Set([ar1.slug, ar2.slug, ar3.slug]).size === 3, 'every clash gets its own link');
+    const emo = (await post('/api/join', { ...profile, name: '🌴🌴' })).body;
+    assert.strictEqual(emo.slug, emo.code.toLowerCase(), 'a name with no letters uses the shop code');
+    assert.strictEqual((await get('/api/maker?slug=umm-saeed')).body.slug, 'umm-saeed', 'existing links stay the same');
+
+    step('S10: WhatsApp from shop and product pages; share previews; favicon; indexing');
+    const shopApi = (await get('/api/maker?slug=umm-saeed')).body;
+    assert.strictEqual(shopApi.hasWa, true);
+    assert.ok(!JSON.stringify(shopApi).includes('971501234567'), 'the shop reply still has no number');
+    let wr = await fetch(base + '/wa/m/umm-saeed?lang=ar', { redirect: 'manual' });
+    let loc = wr.headers.get('location');
+    assert.ok(loc.startsWith('https://wa.me/971501234567?text='), 'opens WhatsApp with the maker');
+    assert.ok(decodeURIComponent(loc).includes('مرحباً Umm Saeed') && decodeURIComponent(loc).includes(base + '/m/umm-saeed?lang=ar'), 'prewritten in the buyer language, with the page link');
+    loc = (await fetch(base + '/wa/p/' + dates.id, { redirect: 'manual' })).headers.get('location');
+    assert.ok(decodeURIComponent(loc).includes('Khalas dates') && decodeURIComponent(loc).includes(base + '/p/' + dates.id), 'a product message names the product');
+    assert.strictEqual((await fetch(base + '/wa/m/nobody', { redirect: 'manual' })).headers.get('location'), '/');
+    st = (await post(E, { action: 'profile', ...profile, name: 'Umm "Saeed" & Daughters', story: 'Dates & "rutab" from our farm' })).body;
+    let res = await fetch(base + '/m/umm-saeed');
+    let html = await res.text();
+    assert.strictEqual(res.headers.get('x-robots-tag'), null, 'a shop page can be indexed');
+    assert.ok(!html.includes('noindex'));
+    assert.ok(html.includes('<title>Umm &quot;Saeed&quot; &amp; Daughters · Dhafra Share</title>'), 'title is escaped');
+    assert.ok(html.includes('<meta property="og:description" content="Dates &amp; &quot;rutab&quot; from our farm">'));
+    assert.ok(html.includes(`<meta property="og:image" content="${base}/img/${photo}">`), 'absolute photo url');
+    assert.ok(html.includes(`<meta property="og:url" content="${base}/m/umm-saeed">`) && html.includes('<meta name="twitter:card" content="summary_large_image">'));
+    assert.ok(html.includes('<meta name="description"'));
+    await post(E, { action: 'profile', ...profile });
+    html = await (await fetch(base + '/p/' + dates.id + '?lang=ar')).text();
+    assert.ok(html.includes('<title>Khalas dates · Umm Saeed · حصة الظفرة</title>') && html.includes('60 درهم') && html.includes('og:locale" content="ar_AE"'));
+    html = await (await fetch(base + '/p/' + bukhoor.id)).text();
+    assert.ok(html.includes(`<meta property="og:image" content="${base}/og.png">`), 'no photo: the default card');
+    html = await (await fetch(base + '/m/nobody')).text();
+    assert.ok(html.includes('noindex') && !html.includes('og:title'), 'an unknown shop has no preview and is not indexed');
+    for (const p of ['/', '/about', '/policies', '/terms', '/privacy', '/rules', '/refunds']) {
+      const r2 = await fetch(base + p); const h2 = await r2.text();
+      assert.ok(r2.headers.get('x-robots-tag') === null && !h2.includes('noindex'), p + ' can be indexed');
+    }
+    for (const p of ['/studio', '/ops', '/o', '/bag', '/join', '/report', '/me', '/q', '/reserve', '/card']) {
+      const r2 = await fetch(base + p); const h2 = await r2.text();
+      assert.ok(r2.headers.get('x-robots-tag') === 'noindex' && h2.includes('noindex'), p + ' stays out of search');
+    }
+    res = await fetch(base + '/favicon.ico');
+    assert.ok(res.status === 200 && res.headers.get('content-type').startsWith('image/svg+xml'));
+    assert.ok((await (await fetch(base + '/robots.txt')).text()).includes('Disallow: /studio'));
+    assert.strictEqual((await fetch(base + '/og.png')).headers.get('content-type'), 'image/png');
+    const orderSrc = fs.readFileSync(path.join(__dirname, '..', 'public', 'order.html'), 'utf8');
+    assert.ok(orderSrc.includes('DS.waLink(m.wa, waSummary())') && orderSrc.includes("'/studio?tab=orders'") && !/waSummary[\s\S]*location\.href[\s\S]*function makerCard/.test(orderSrc), 'the order message carries the summary and never the private page link');
+
+    step('S5 and S11: the toast lets taps through; Arabic page titles');
+    assert.ok(/\.toast \{[^}]*pointer-events: none/.test(fs.readFileSync(path.join(__dirname, '..', 'public', 'style.css'), 'utf8')));
+    for (const f of ['index', 'about', 'bag', 'count', 'me', 'order', 'reserve', 'thread', 'card', 'ops', '404']) assert.ok(/<title data-t="ti_\w+">/.test(fs.readFileSync(path.join(__dirname, '..', 'public', f + '.html'), 'utf8')), f + ' title is translated');
+
+    step('S15: a skipped occasion cannot be marked sent');
+    const rs2 = (await post('/api/reserve', { ...rs, occasions: ['ramadan-2027'] })).body;
+    await post('/api/order?t=' + rs2.t, { action: 'skip', occasion: 'ramadan-2027' });
+    assert.strictEqual((await post(E, { action: 'cycle', id: rs2.id, occasion: 'ramadan-2027', field: 'sent', value: true })).body.error, 'state');
+    await post('/api/order?t=' + rs2.t, { action: 'undo', occasion: 'ramadan-2027' });
+    await post('/api/order?t=' + rs2.t, { action: 'confirm', occasion: 'ramadan-2027' });
+    assert.strictEqual((await post(E, { action: 'cycle', id: rs2.id, occasion: 'ramadan-2027', field: 'sent', value: true })).status, 200, 'a confirmed one can (cash maker)');
+
     step('pages and safety');
-    for (const p of ['/', '/m/umm-saeed', '/p/' + dates.id, '/bag', '/o', '/q', '/me', '/reserve', '/join', '/studio', '/card', '/ops', '/count', '/about', '/style.css', '/ui.js', '/motion.js']) {
+    for (const p of ['/', '/m/umm-saeed', '/p/' + dates.id, '/bag', '/o', '/q', '/me', '/reserve', '/join', '/studio', '/card', '/ops', '/count', '/about', '/policies', '/terms', '/privacy', '/rules', '/refunds', '/report', '/policy.js', '/policy.css', '/style.css', '/ui.js', '/motion.js']) {
       assert.strictEqual((await fetch(base + p)).status, 200, p);
     }
     assert.strictEqual((await fetch(base + '/..%2fserver.js')).status, 404, 'no path traversal');

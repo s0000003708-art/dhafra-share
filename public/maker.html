@@ -3,9 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <title>Dhafra Share</title>
 <link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/policy.css">
 <style>
   /* the shop's own colour drives its buttons and rules; product badges keep their shared meaning */
   .shophead, .how { --palm: var(--accent); --palm-2: var(--accent-ink); --palm-soft: var(--accent-soft); }
@@ -17,7 +18,7 @@
   .ident h1 { margin: 0; }
   .ident .meta { display: flex; gap: 6px 16px; flex-wrap: wrap; align-items: center; margin-top: 6px; }
   .ident .since { font-size: 14px; color: var(--muted); }
-  .acts { display: flex; gap: 10px; align-items: center; }
+  .acts { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
   .acts .iconbtn { box-shadow: inset 0 0 0 1px var(--line-2); width: 46px; height: 46px; }
   .body2 { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 40px; align-items: end; padding: 34px 8px 8px; }
   .stats { display: flex; gap: 22px; font-size: 14px; color: var(--muted); flex-wrap: wrap; }
@@ -38,6 +39,8 @@
     .ident .avatar.lg { width: 76px; height: 76px; font-size: 30px; margin-top: -40px; }
     .ident .acts { margin-top: 6px; }
     .ident .acts .btn { flex: 1; }
+    /* phone: Follow, Message and Share on one row, WhatsApp full width under them */
+    .ident .acts #wa { order: 5; flex-basis: 100%; }
     .ident h1 { font-size: 30px; }
     .body2 { grid-template-columns: 1fr; gap: 18px; padding: 26px 4px 4px; }
     .how { grid-template-columns: 1fr; }
@@ -56,12 +59,14 @@
 <script src="/motion.js"></script>
 <script>
 DS.add({
+  reportM: { en: 'Report this shop', ar: 'الإبلاغ عن هذا المتجر' },
   follow: { en: 'Follow', ar: 'متابعة' },
   following: { en: 'Following', ar: 'تمت المتابعة' },
   message: { en: 'Message', ar: 'مراسلة' },
+  waLabel: { en: 'Message on WhatsApp', ar: 'راسل عبر واتساب' },
   share: { en: 'Share', ar: 'مشاركة' },
-  products: { en: 'products', ar: 'منتجات' },
-  followers: { en: 'followers', ar: 'متابعون' },
+  products: { en: { one: 'product', other: 'products' }, ar: { zero: 'منتج', one: 'منتج', two: 'منتجان', few: 'منتجات', many: 'منتجاً', other: 'منتج' } },
+  followers: { en: { one: 'follower', other: 'followers' }, ar: { zero: 'متابع', one: 'متابع', two: 'متابعان', few: 'متابعين', many: 'متابعاً', other: 'متابع' } },
   since: { en: 'on Dhafra Share since {d}', ar: 'في حصة الظفرة منذ {d}' },
   occH: { en: 'Reserve your share for the occasions', ar: 'احجز حصتك للمناسبات' },
   occP: { en: 'Ramadan, Eid and National Day. Confirm, change or skip before each one.', ar: 'رمضان والعيد واليوم الوطني. أكّد أو عدّل أو تخطَّ قبل كل مناسبة.' },
@@ -84,7 +89,7 @@ DS.add({
   hReady: { en: 'Ready now', ar: 'جاهز الآن' },
   hReadyP: { en: 'Packed and waiting. Ships on the weekly run, or collect in Al Dhafra.', ar: 'مُعبّأ وجاهز. يُشحن مع الدفعة الأسبوعية، أو استلمه من الظفرة.' },
   hMade: { en: 'Made to order', ar: 'يُصنع حسب الطلب' },
-  hMadeP: { en: 'Made for you after you order, in about {n} days.', ar: 'يُصنع لك بعد الطلب، خلال {n} أيام تقريباً.' },
+  hMadeP: { en: { one: 'Made for you after you order, in about 1 day.', other: 'Made for you after you order, in about {n} days.' }, ar: { one: 'يُصنع لك بعد الطلب، خلال يوم تقريباً.', two: 'يُصنع لك بعد الطلب، خلال يومين تقريباً.', few: 'يُصنع لك بعد الطلب، خلال {n} أيام تقريباً.', other: 'يُصنع لك بعد الطلب، خلال {n} يوماً تقريباً.' } },
   hSeason: { en: 'In its season', ar: 'في موسمه' },
   hSeasonP: { en: 'Some goods are only made in their season: {m}.', ar: 'بعض المنتجات لا تُصنع إلا في موسمها: {m}.' },
   hOcc: { en: 'Occasions', ar: 'المناسبات' },
@@ -104,7 +109,7 @@ function how() {
   const ps = M.products, out = [];
   if (ps.some((p) => p.mode === 'ready')) out.push([DS.ICON.box, DS.t('hReady'), DS.t('hReadyP')]);
   const made = ps.filter((p) => p.mode === 'made');
-  if (made.length) out.push([DS.ICON.calendar, DS.t('hMade'), DS.t('hMadeP', { n: leadText(made) })]);
+  if (made.length) out.push([DS.ICON.calendar, DS.t('hMade'), DS.tn('hMadeP', Math.max(...made.map((p) => p.lead || 7)), { n: leadText(made) })]);
   const season = ps.filter((p) => p.mode === 'season');
   if (season.length) out.push([DS.ICON.calendar, DS.t('hSeason'), DS.t('hSeasonP', { m: DS.months([...new Set(season.flatMap((p) => p.months || []))]) })]);
   if (M.standing) out.push([DS.ICON.heart, DS.t('hOcc'), DS.t('occP'), M.open ? `<a class="btn sm" href="/reserve?maker=${encodeURIComponent(M.slug)}">${DS.t('reserve')}</a>` : '']);
@@ -127,12 +132,13 @@ function render() {
       <div class="acts">
         <button class="btn ${followed() ? 'soft' : ''}" id="follow" type="button">${DS.ICON.heart}${DS.t(followed() ? 'following' : 'follow')}</button>
         <button class="btn line" id="msg" type="button">${DS.ICON.chat}${DS.t('message')}</button>
+        ${M.hasWa ? `<a class="btn line" id="wa" href="/wa/m/${encodeURIComponent(M.slug)}${DS.lang() === 'ar' ? '?lang=ar' : ''}" target="_blank" rel="noopener">${DS.ICON.wa}${DS.t('waLabel')}</a>` : ''}
         <button class="iconbtn" id="share" type="button" aria-label="${DS.esc(DS.t('share'))}" title="${DS.esc(DS.t('share'))}">${DS.ICON.share}</button>
       </div>
     </div>
     <div class="body2">
       ${M.story ? `<blockquote class="quote"><span dir="auto" style="display:block">${DS.esc(M.story)}</span><cite>${DS.esc(DS.t('storyBy', { n: M.name }))}</cite></blockquote>` : '<div></div>'}
-      <div class="stats"><span><b>${DS.num(M.products.length)}</b> ${DS.t('products')}</span><span><b>${DS.num(M.followers)}</b> ${DS.t('followers')}</span>${M.rating.count ? `<span>${DS.stars(M.rating.avg)} <b>${DS.num(M.rating.avg)}</b> (${DS.num(M.rating.count)})</span>` : ''}</div>
+      <div class="stats"><span><b>${DS.num(M.products.length)}</b> ${DS.tn('products', M.products.length)}</span><span><b>${DS.num(M.followers)}</b> ${DS.tn('followers', M.followers)}</span>${M.rating.count ? `<span>${DS.stars(M.rating.avg)} <b>${DS.num(M.rating.avg)}</b> (${DS.num(M.rating.count)})</span>` : ''}</div>
     </div>
   </header>
   ${!M.open ? `<div class="closed">${DS.t('shopClosed')}</div>` : ''}
@@ -140,7 +146,8 @@ function render() {
   <section class="section tight"><p class="kicker">${DS.t('catalog')}</p>
     ${M.products.length ? `<div class="grid products">${M.products.map((p) => DS.productCard(p, { reveal: true })).join('')}</div>` : `<p class="small">${DS.t('none')}</p>`}
   </section>
-  ${M.reviews.length ? `<section class="section tight" data-reveal><h2>${DS.t('reviews')}</h2>${M.reviews.map((r) => `<div class="rev">${DS.stars(r.stars)} <b>${DS.esc(r.name)}</b> <span class="tiny">${DS.esc(r.product || '')} · ${DS.esc(DS.ago(r.at))}</span>${r.text ? `<p style="margin:6px 0 0">${DS.esc(r.text)}</p>` : ''}</div>`).join('')}</section>` : ''}`;
+  ${M.reviews.length ? `<section class="section tight" data-reveal><h2>${DS.t('reviews')}</h2>${M.reviews.map((r) => `<div class="rev">${DS.stars(r.stars)} <b>${DS.esc(r.name)}</b> <span class="tiny">${DS.esc(r.product || '')} · ${DS.esc(DS.ago(r.at))}</span>${r.text ? `<p style="margin:6px 0 0">${DS.esc(r.text)}</p>` : ''}</div>`).join('')}</section>` : ''}
+  <p class="reportline"><a href="/report?maker=${encodeURIComponent(M.slug)}">${DS.t('reportM')}</a></p>`;
   DS.$('#follow').addEventListener('click', () => followed() ? null : sheet('follow'));
   DS.$('#msg').addEventListener('click', () => sheet('ask'));
   DS.$('#share').addEventListener('click', async () => {

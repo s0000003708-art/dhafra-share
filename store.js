@@ -8,7 +8,7 @@ const path = require('path');
 const DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
 const HOSTED = !!process.env.BLOB_READ_WRITE_TOKEN && !process.env.DATA_DIR;
 const SHAPES = {
-  db: () => ({ makers: [], products: [], orders: [], threads: [], follows: [], reviews: [], seq: {} }),
+  db: () => ({ makers: [], products: [], orders: [], threads: [], follows: [], reviews: [], reports: [], seq: {} }),
   stats: () => ({ days: {} }),
 };
 const blob = () => require('@vercel/blob');

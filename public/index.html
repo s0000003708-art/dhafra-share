@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="robots" content="noindex">
-<title>Dhafra Share · Made in Al Dhafra</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<title data-t="ti_home">Dhafra Share · Made in Al Dhafra</title>
 <link rel="stylesheet" href="/style.css">
 <style>
   /* 1. hero: words on one side, one real product photo from a real shop on the other */
@@ -157,7 +157,8 @@ DS.add({
   fSeason: { en: 'In season', ar: 'في موسمه' },
   fOcc: { en: 'For occasions', ar: 'للمناسبات' },
   allKinds: { en: 'All kinds', ar: 'كل الأنواع' },
-  nItems: { en: '{n} products from {m} shops', ar: '{n} منتجات من {m} متاجر' },
+  prodsN: { en: { one: '1 product', other: '{n} products' }, ar: { zero: 'لا منتجات', one: 'منتج واحد', two: 'منتجان', few: '{n} منتجات', many: '{n} منتجاً', other: '{n} منتج' } },
+  fromShopsN: { en: { one: 'from 1 shop', other: 'from {n} shops' }, ar: { one: 'من متجر واحد', two: 'من متجرين', few: 'من {n} متاجر', many: 'من {n} متجراً', other: 'من {n} متجر' } },
   none: { en: 'Nothing matches yet. Try another filter.', ar: 'لا نتائج بعد. جرّب تصفية أخرى.' },
 });
 DS.nav('shop'); DS.initLang(); DS.footer(); DSM.arrive();
@@ -229,7 +230,7 @@ function matches(p) {
 function renderGrid(changed) {
   const list = D.products.filter(matches);
   const makers = new Set(list.map((p) => p.maker.slug)).size;
-  DS.$('#countLine').textContent = DS.t('nItems', { n: DS.num(list.length), m: DS.num(makers) });
+  DS.$('#countLine').textContent = DS.tn('prodsN', list.length) + ' ' + DS.tn('fromShopsN', makers);
   const g = DS.$('#grid');
   g.innerHTML = list.length ? `<div class="grid products">${list.map((p) => DS.productCard(p, { reveal: true })).join('')}</div>` : `<div class="empty">${DS.ICON.search}<p>${DS.t('none')}</p></div>`;
   if (changed) DSM.swap(g);

@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="robots" content="noindex">
+<title>Dhafra Share · Report a problem</title>
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/policy.css">
+</head>
+<body>
+<main class="narrow pol" id="root"></main>
+<script src="/ui.js"></script>
+<script src="/motion.js"></script>
+<script>
+DS.add({
+  rp_ey: { en: 'Report', ar: 'إبلاغ' },
+  rp_hShop: { en: 'Report this shop', ar: 'الإبلاغ عن هذا المتجر' },
+  rp_hProduct: { en: 'Report this product', ar: 'الإبلاغ عن هذا المنتج' },
+  rp_hGeneral: { en: 'Contact the pilot team', ar: 'التواصل مع فريق التجربة' },
+  rp_lede: { en: 'Only the pilot team reads reports. The maker is not told who sent it.', ar: 'لا يطّلع على البلاغات إلا فريق التجربة، ولا يُبلَّغ المتجر بهوية المُرسِل.' },
+  rp_ledeG: { en: 'For privacy requests and questions. To report a shop or a product, use the “Report” link at the bottom of its page.', ar: 'لطلبات الخصوصية والأسئلة. للإبلاغ عن متجر أو منتج، يُستخدم رابط «إبلاغ» أسفل صفحته.' },
+  rp_about: { en: 'About', ar: 'بخصوص' },
+  rp_reason: { en: 'What is wrong?', ar: 'ما المشكلة؟' },
+  rp_reasonG: { en: 'What is it about?', ar: 'ما الموضوع؟' },
+  rs_prohibited: { en: 'It is not allowed to be sold', ar: 'منتج لا يجوز بيعه' },
+  rs_unsafe: { en: 'It may be unsafe, for example food or allergens', ar: 'قد يكون غير آمن، مثل الطعام أو مسبّبات الحساسية' },
+  rs_misleading: { en: 'Wrong price, photo or description', ar: 'سعر أو صورة أو وصف غير صحيح' },
+  rs_counterfeit: { en: 'A copy of a brand', ar: 'تقليد لعلامة تجارية' },
+  rs_photo: { en: 'A photo of me or someone else without permission', ar: 'صورة لي أو لشخص آخر دون إذن' },
+  rs_order: { en: 'An order problem the maker has not solved', ar: 'مشكلة في طلب لم يحلّها المتجر' },
+  rs_scam: { en: 'Payment problem or possible scam', ar: 'مشكلة في الدفع أو احتيال محتمل' },
+  rs_privacy: { en: 'My data: see, correct or delete it', ar: 'بياناتي: الاطلاع عليها أو تصحيحها أو حذفها' },
+  rs_other: { en: 'Something else', ar: 'أمر آخر' },
+  rp_note: { en: 'Details', ar: 'التفاصيل' },
+  rp_noteOpt: { en: 'Details (optional)', ar: 'التفاصيل (اختياري)' },
+  rp_noteH: { en: 'Please do not include other people’s numbers or private details.', ar: 'يُرجى عدم كتابة أرقام الآخرين أو بياناتهم الخاصة.' },
+  rp_contact: { en: 'How to reach you (optional)', ar: 'وسيلة التواصل معك (اختياري)' },
+  rp_contactH: { en: 'A WhatsApp number or email, only if you want a reply. Used only for this report.', ar: 'رقم واتساب أو بريد إلكتروني، فقط عند الرغبة في الرد. يُستخدم لهذا البلاغ فقط.' },
+  rp_send: { en: 'Send report', ar: 'إرسال البلاغ' },
+  rp_sending: { en: 'Sending…', ar: 'جارٍ الإرسال…' },
+  rp_doneH: { en: 'Thank you. The report is with the pilot team.', ar: 'شكراً لك. وصل البلاغ إلى فريق التجربة.' },
+  rp_doneP: { en: 'The team reads every report and may hide a listing while checking it.', ar: 'يطّلع الفريق على كل بلاغ، وقد يُخفي المنتج أو المتجر أثناء التحقق.' },
+  rp_back: { en: 'Back to the shop', ar: 'العودة إلى المتجر' },
+  rp_home: { en: 'Back to the catalog', ar: 'العودة إلى المنتجات' },
+  rp_policies: { en: 'Read the policies', ar: 'قراءة السياسات' },
+  rp_eReason: { en: 'Please choose a reason.', ar: 'يُرجى اختيار سبب.' },
+  rp_eNote: { en: 'Please add a few words.', ar: 'يُرجى كتابة بضع كلمات.' },
+  rp_eFull: { en: 'This shop already has many open reports. The team is on it.', ar: 'لدى هذا المتجر بلاغات كثيرة قيد المراجعة، والفريق يتابعها.' },
+  rp_eGone: { en: 'This shop or product is no longer listed.', ar: 'هذا المتجر أو المنتج لم يعد معروضاً.' },
+});
+DS.nav(); DS.initLang(); DS.footer(); DSM.arrive();
+
+const slug = DS.qs('maker') || '';
+const pid = DS.qs('product') || '';
+const SHOP_REASONS = ['prohibited', 'unsafe', 'misleading', 'counterfeit', 'photo', 'order', 'scam', 'other'];
+const GENERAL_REASONS = ['privacy', 'other'];
+const root = DS.$('#root');
+let target = null; // { name, product }
+let gone = false, sent = false;
+const F = { reason: '', note: '', contact: '' };
+
+function render() {
+  if (sent) {
+    root.innerHTML = `<div class="card pad-l" style="text-align:center">${DSM.CHECK}
+      <h1 class="h2" style="margin-top:14px">${DS.t('rp_doneH')}</h1><p class="body">${DS.t('rp_doneP')}</p>
+      <div class="row wrap-ok" style="justify-content:center;gap:10px;margin-top:18px">${slug ? `<a class="btn" href="/m/${encodeURIComponent(slug)}">${DS.t('rp_back')}</a>` : `<a class="btn" href="/">${DS.t('rp_home')}</a>`}<a class="btn line" href="/policies">${DS.t('rp_policies')}</a></div></div>`;
+    DSM.drawCheck(DS.$('.check-draw', root));
+    return;
+  }
+  if (gone) { root.innerHTML = `<div class="empty"><p>${DS.t('rp_eGone')}</p><p><a class="btn line" href="/">${DS.t('rp_home')}</a></p></div>`; return; }
+  const general = !slug;
+  const reasons = general ? GENERAL_REASONS : SHOP_REASONS;
+  const h = general ? 'rp_hGeneral' : pid ? 'rp_hProduct' : 'rp_hShop';
+  document.title = DS.t(h) + ' · ' + DS.t('brand');
+  root.innerHTML = `<header class="ph"><p class="eyebrow"><a href="/policies">${DS.t('rp_ey')}</a></p><h1>${DS.t(h)}</h1><p class="lede">${DS.t(general ? 'rp_ledeG' : 'rp_lede')}</p></header>
+    ${target ? `<div class="about"><span class="small">${DS.t('rp_about')}</span><b><bdi>${DS.esc(target.product ? target.product + ' · ' + target.name : target.name)}</bdi></b></div>` : ''}
+    <form id="rf" novalidate>
+      <fieldset class="reasons"><legend>${DS.t(general ? 'rp_reasonG' : 'rp_reason')}</legend>
+        ${reasons.map((r) => `<label><input type="radio" name="reason" value="${r}" ${F.reason === r ? 'checked' : ''}><span>${DS.t('rs_' + r)}</span></label>`).join('')}
+      </fieldset>
+      <label class="field"><span class="label">${DS.t(general ? 'rp_note' : 'rp_noteOpt')} <span class="count" id="cnt"></span></span><textarea name="note" maxlength="300" rows="4">${DS.esc(F.note)}</textarea><span class="hint">${DS.t('rp_noteH')}</span></label>
+      <label class="field"><span class="label">${DS.t('rp_contact')}</span><input type="text" name="contact" maxlength="80" autocomplete="off" dir="auto" value="${DS.esc(F.contact)}"><span class="hint">${DS.t('rp_contactH')}</span></label>
+      <p class="error hidden" id="err" role="alert"></p>
+      <button class="btn lg wide" type="submit" id="go">${DS.t('rp_send')}</button>
+    </form>`;
+  const f = DS.$('#rf');
+  const cnt = () => { DS.$('#cnt').textContent = `${DS.num(f.note.value.length)} / ${DS.num(300)}`; };
+  cnt();
+  f.addEventListener('input', () => { F.note = f.note.value; F.contact = f.contact.value; F.reason = (f.querySelector('input[name=reason]:checked') || {}).value || ''; cnt(); });
+  f.addEventListener('change', () => { F.reason = (f.querySelector('input[name=reason]:checked') || {}).value || ''; });
+  f.addEventListener('submit', send);
+}
+
+function showErr(key) { const e = DS.$('#err'); e.textContent = DS.t(key); e.classList.remove('hidden'); DSM.nudge(e); }
+
+async function send(e) {
+  e.preventDefault();
+  if (!F.reason) return showErr('rp_eReason');
+  if (!slug && !F.note.trim()) return showErr('rp_eNote');
+  const btn = DS.$('#go'); btn.disabled = true; btn.textContent = DS.t('rp_sending');
+  const r = await DS.api('/api/report', { maker: slug || undefined, product: pid || undefined, reason: F.reason, note: F.note.trim(), contact: F.contact.trim() });
+  btn.disabled = false; btn.textContent = DS.t('rp_send');
+  if (r.ok) { sent = true; render(); window.scrollTo(0, 0); return; }
+  const code = r.data && r.data.error;
+  if (code === 'unknown') { gone = true; return render(); }
+  showErr(code === 'full' ? 'rp_eFull' : code === 'note' ? 'rp_eNote' : code === 'reason' ? 'rp_eReason' : 'wrong');
+}
+
+async function init() {
+  if (slug) {
+    const [m, p] = await Promise.all([DS.api('/api/maker?slug=' + encodeURIComponent(slug)), pid ? DS.api('/api/product?id=' + encodeURIComponent(pid)) : null]);
+    if (!m.ok || (pid && !p.ok)) gone = true;
+    else target = { name: m.data.name, product: p ? p.data.name : null };
+  }
+  render();
+}
+document.addEventListener('lang', render);
+root.innerHTML = '<div class="skel title"></div><div class="skel line"></div>';
+init();
+</script>
+</body>
+</html>

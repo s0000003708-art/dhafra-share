@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta name="robots" content="noindex">
-<title>Your bag · Dhafra Share</title>
+<title data-t="ti_bag">Your bag · Dhafra Share</title>
 <link rel="stylesheet" href="/style.css">
 <style>
   body.has-bar { padding-bottom: 96px; }
@@ -54,13 +55,13 @@
 <script>
 DS.add({
   title: { en: 'Your bag', ar: 'سلتك' },
-  nItems: { en: '{n} items from {m} makers', ar: '{n} قطع من {m} متاجر' },
-  nItems1: { en: '{n} items from one maker', ar: '{n} قطع من متجر واحد' },
+  itemsN: { en: { one: '1 item', other: '{n} items' }, ar: { one: 'قطعة واحدة', two: 'قطعتان', few: '{n} قطع', other: '{n} قطعة' } },
+  fromMakersN: { en: { one: 'from one maker', other: 'from {n} makers' }, ar: { one: 'من متجر واحد', two: 'من متجرين', few: 'من {n} متاجر', many: 'من {n} متجراً', other: 'من {n} متجر' } },
   emptyH: { en: 'Your bag is empty.', ar: 'سلتك فارغة.' },
   emptyP: { en: 'Dates, bukhoor, sweets and crafts from Al Dhafra are waiting in the catalog.', ar: 'التمور والبخور والحلويات والحِرف من الظفرة بانتظارك في المتجر.' },
   browse: { en: 'Browse the catalog', ar: 'تصفّح المنتجات' },
   myOrders2: { en: 'See my orders', ar: 'عرض طلباتي' },
-  eachOwn: { en: 'Each maker gets their own order. You will place {n} orders, one for each maker, and pay each maker directly.', ar: 'كل متجر يستلم طلبه الخاص. ستُنشئ {n} طلبات، طلب لكل متجر، وتدفع لكل متجر مباشرة.' },
+  eachOwn: { en: 'Each maker gets their own order. You will place {n} orders, one for each maker, and pay each maker directly.', ar: { two: 'كل متجر يستلم طلبه الخاص. ستُنشئ طلبين، طلب لكل متجر، وتدفع لكل متجر مباشرة.', few: 'كل متجر يستلم طلبه الخاص. ستُنشئ {n} طلبات، طلب لكل متجر، وتدفع لكل متجر مباشرة.', many: 'كل متجر يستلم طلبه الخاص. ستُنشئ {n} طلباً، طلب لكل متجر، وتدفع لكل متجر مباشرة.', other: 'كل متجر يستلم طلبه الخاص. ستُنشئ {n} طلب، طلب لكل متجر، وتدفع لكل متجر مباشرة.' } },
   eachOwn1: { en: 'Your order goes straight to the maker. You pay the maker directly, by their payment link or in cash.', ar: 'يصل طلبك مباشرة إلى المتجر. تدفع له مباشرة، عبر رابط الدفع الخاص به أو نقداً.' },
   remove: { en: 'Remove', ar: 'إزالة' },
   removed: { en: 'Removed from your bag', ar: 'أُزيل من سلتك' },
@@ -72,11 +73,11 @@ DS.add({
   qtyOf: { en: 'Quantity', ar: 'الكمية' },
   goodsLbl: { en: 'Goods', ar: 'المنتجات' },
   totalLbl: { en: 'Total', ar: 'المجموع' },
-  totalN: { en: 'Total for {n} orders', ar: 'المجموع لـ {n} طلبات' },
+  totalN: { en: 'Total for {n} orders', ar: { two: 'المجموع لطلبين', few: 'المجموع لـ {n} طلبات', many: 'المجموع لـ {n} طلباً', other: 'المجموع لـ {n} طلب' } },
   checkout: { en: 'Checkout', ar: 'إتمام الطلب' },
   continue: { en: 'Continue', ar: 'متابعة' },
   place: { en: 'Place order', ar: 'أرسل الطلب' },
-  placeN: { en: 'Place {n} orders', ar: 'أرسل {n} طلبات' },
+  placeN: { en: 'Place {n} orders', ar: { two: 'أرسل الطلبين', few: 'أرسل {n} طلبات', many: 'أرسل {n} طلباً', other: 'أرسل {n} طلب' } },
   placing: { en: 'Placing…', ar: 'جارٍ الإرسال…' },
   back: { en: 'Back', ar: 'رجوع' },
   s1: { en: 'Step 1 of 4', ar: 'الخطوة ١ من ٤' },
@@ -95,6 +96,8 @@ DS.add({
   noteL: { en: 'A note for the maker (optional)', ar: 'ملاحظة للمتجر (اختياري)' },
   noteH: { en: 'For example a gift message or the best time to reach you.', ar: 'مثل رسالة إهداء أو أنسب وقت للتواصل معك.' },
   consent: { en: 'I agree that the maker will see my name and WhatsApp number to arrange this order.', ar: 'أوافق على أن يرى المتجر اسمي ورقم واتساب لترتيب هذا الطلب.' },
+  terms: { en: 'I am 18 or over, and I agree to the [terms of use](/terms) and the [privacy notice](/privacy), including storage of my details outside the UAE.', ar: 'عمري ١٨ عاماً أو أكثر، وأوافق على [شروط الاستخدام](/terms) و[سياسة الخصوصية](/privacy)، ومنها تخزين بياناتي خارج الدولة.' },
+  eTerms: { en: 'Please tick the second box to confirm your age and agree to the terms.', ar: 'يُرجى وضع علامة في المربع الثاني لتأكيد العمر والموافقة على الشروط.' },
   rH: { en: 'Check and place your order', ar: 'راجع طلبك وأرسله' },
   orderFrom: { en: 'Order from {m}', ar: 'طلب من {m}' },
   delivery: { en: 'Delivery', ar: 'التوصيل' },
@@ -116,13 +119,13 @@ DS.add({
   to: { en: 'To', ar: 'إلى' },
   edit: { en: 'Edit', ar: 'تعديل' },
   okH: { en: 'Your order is placed.', ar: 'تم إرسال طلبك.' },
-  okHN: { en: 'Your {n} orders are placed.', ar: 'تم إرسال طلباتك الـ{n}.' },
+  okHN: { en: 'Your {n} orders are placed.', ar: { two: 'تم إرسال طلبيك.', other: 'تم إرسال طلباتك الـ{n}.' } },
   okP: { en: 'Each maker sees your order now and will reply on your order page or on WhatsApp. Keep these links. They are how you follow each order.', ar: 'يرى كل متجر طلبك الآن، وسيصلك الرد في صفحة الطلب أو عبر واتساب. احتفظ بهذه الروابط، فهي طريقك لمتابعة كل طلب.' },
   open: { en: 'Open', ar: 'فتح' },
   orderId: { en: 'Order {id}', ar: 'طلب {id}' },
   savedHere: { en: 'Saved in My orders on this device.', ar: 'محفوظة في «طلباتي» على هذا الجهاز.' },
   eName: { en: 'Please add your name.', ar: 'أضف اسمك من فضلك.' },
-  eNumber: { en: 'Please check the WhatsApp number.', ar: 'تحقق من رقم واتساب.' },
+  eNumber: { en: 'Please check the WhatsApp number. For a number outside the UAE, start with + and the country code.', ar: 'تحقق من رقم واتساب. للرقم من خارج الإمارات، ابدأ بـ + ورمز الدولة.' },
   eConsent: { en: 'Please tick the box so the maker can reach you.', ar: 'ضع علامة في المربع ليتمكن المتجر من التواصل معك.' },
   eDelivery: { en: 'Please choose how it should reach you.', ar: 'اختر طريقة الاستلام من فضلك.' },
   eCity: { en: 'Please choose your city.', ar: 'اختر مدينتك من فضلك.' },
@@ -133,12 +136,14 @@ DS.add({
 });
 DS.nav(); DS.initLang(); DS.footer(); DSM.arrive();
 
-const ERR = { name: 'eName', number: 'eNumber', consent: 'eConsent', delivery: 'eDelivery', city: 'eCity', item: 'eItem', unavailable: 'eUnavailable', stock: 'eStock', empty: 'eEmpty', pay: 'ePay' };
+// a translated line with [text](/path) links; links open in a new tab so the form keeps its answers
+const linked = (key) => DS.esc(DS.t(key)).replace(/\[([^\]]+)\]\((\/[a-z]*)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+const ERR = { name: 'eName', number: 'eNumber', consent: 'eConsent', terms: 'eTerms', delivery: 'eDelivery', city: 'eCity', item: 'eItem', unavailable: 'eUnavailable', stock: 'eStock', empty: 'eEmpty', pay: 'ePay' };
 const ORDER = ['bag', 'delivery', 'pay', 'details', 'review', 'done'];
 const app = DS.$('#app'), bar = DS.$('#bar');
 let lines = null, cfg = null, step = 'bag', err = '', busy = false, done = [];
 const saved = DS.me.get();
-const form = { delivery: null, city: '', name: saved.name || '', wa: saved.wa || '', note: '', consent: false, pay: {} };
+const form = { delivery: null, city: '', name: saved.name || '', wa: saved.wa || '', note: '', consent: false, terms: false, pay: {} };
 let payOpts = {};
 
 const groups = () => {
@@ -166,8 +171,8 @@ function viewBag() {
   const g = groups();
   const n = lines.reduce((s, l) => s + l.qty, 0);
   return `<h1>${DS.t('title')}</h1>
-    <p class="small" style="margin-bottom:22px">${DS.esc(g.length > 1 ? DS.t('nItems', { n: DS.num(n), m: DS.num(g.length) }) : DS.t('nItems1', { n: DS.num(n) }))}</p>
-    <div class="card sand note-card" style="margin-bottom:18px">${DS.ICON.box}<div class="body">${DS.esc(g.length > 1 ? DS.t('eachOwn', { n: DS.num(g.length) }) : DS.t('eachOwn1'))}</div></div>
+    <p class="small" style="margin-bottom:22px">${DS.esc(DS.tn('itemsN', n) + ' ' + DS.tn('fromMakersN', g.length))}</p>
+    <div class="card sand note-card" style="margin-bottom:18px">${DS.ICON.box}<div class="body">${DS.esc(g.length > 1 ? DS.tn('eachOwn', g.length) : DS.t('eachOwn1'))}</div></div>
     ${err ? `${errBox()}<div style="height:14px"></div>` : ''}
     ${g.map((x) => `<section class="card" data-group="${DS.esc(x.maker.slug)}">
       <div class="group-h"><span class="avatar sm">${DS.initial(x.maker.name)}</span><div class="grow"><a href="/m/${encodeURIComponent(x.maker.slug)}">${DS.esc(x.maker.name)}</a>${DS.verifiedTag(x.maker)}${DS.testTag(x.maker)}<div class="line-meta">${DS.esc(x.maker.town || '')}</div></div></div>
@@ -225,6 +230,7 @@ function viewDetails() {
     <form id="details" novalidate>${DS.contactFields(form)}
       <label class="field"><span class="label">${DS.t('noteL')}</span><textarea name="note" maxlength="300">${DS.esc(form.note)}</textarea><span class="hint">${DS.t('noteH')}</span></label>
       <label class="check"><input type="checkbox" name="consent" ${form.consent ? 'checked' : ''}><span>${DS.t('consent')}</span></label>
+      <label class="check" style="margin-top:12px"><input type="checkbox" name="terms" ${form.terms ? 'checked' : ''}><span>${linked('terms')}</span></label>
     </form>${errBox()}`;
 }
 
@@ -247,7 +253,7 @@ function viewReview() {
 }
 
 function viewDone() {
-  return `<div style="padding-top:24px">${DSM.CHECK}<h1>${DS.esc(done.length > 1 ? DS.t('okHN', { n: DS.num(done.length) }) : DS.t('okH'))}</h1>
+  return `<div style="padding-top:24px">${DSM.CHECK}<h1>${DS.esc(done.length > 1 ? DS.tn('okHN', done.length) : DS.t('okH'))}</h1>
     <p class="lede">${DS.t('okP')}</p>
     <div class="card done-orders"><ul class="list">${done.map((o) => `<li><span class="avatar sm">${DS.initial(o.maker)}</span><div class="grow"><b>${DS.esc(o.maker)}</b><div class="small">${DS.esc(DS.t('orderId', { id: o.id }))} · ${DS.esc(DS.money(o.total))}${o.pay ? ' · ' + DS.esc(methodLabel(o.pay)) : ''}</div></div><a class="btn sm ${done.length > 1 ? 'line' : ''}" href="/o?t=${encodeURIComponent(o.t)}">${DS.t('open')}</a></li>`).join('')}</ul></div>
     <p class="small" style="margin-top:16px">${DS.t('savedHere')} <a href="/me">${DS.t('myOrders2')}</a></p></div>`;
@@ -269,12 +275,12 @@ function paintBar() {
   document.body.classList.toggle('has-bar', !!show);
   if (!show) return;
   const n = groups().length;
-  DS.$('#barLbl').textContent = step === 'bag' ? DS.t('goodsLbl') : n > 1 ? DS.t('totalN', { n: DS.num(n) }) : DS.t('totalLbl');
+  DS.$('#barLbl').textContent = step === 'bag' ? DS.t('goodsLbl') : n > 1 ? DS.tn('totalN', n) : DS.t('totalLbl');
   const tot = step === 'bag' ? goodsOf(lines) : grand();
   const b = DS.$('#barTotal'); const before = b.textContent; b.textContent = DS.money(tot);
   if (before && before !== b.textContent) DSM.roll(b, true);
   const go = DS.$('#barGo');
-  go.textContent = busy ? DS.t('placing') : step === 'bag' ? DS.t('checkout') : step === 'review' ? (n > 1 ? DS.t('placeN', { n: DS.num(n) }) : DS.t('place')) : DS.t('continue');
+  go.textContent = busy ? DS.t('placing') : step === 'bag' ? DS.t('checkout') : step === 'review' ? (n > 1 ? DS.tn('placeN', n) : DS.t('place')) : DS.t('continue');
   go.disabled = busy || (step === 'bag' && blocked());
 }
 
@@ -330,7 +336,7 @@ function wire() {
   const c = DS.$('#city', app); c && c.addEventListener('change', () => { form.city = c.value; showErr(''); });
   const f = DS.$('#details', app);
   if (f) {
-    const sync = () => { form.name = f.name.value.trim(); form.wa = f.wa.value.trim(); form.note = f.note.value.trim(); form.consent = f.consent.checked; };
+    const sync = () => { form.name = f.name.value.trim(); form.wa = f.wa.value.trim(); form.note = f.note.value.trim(); form.consent = f.consent.checked; form.terms = f.terms.checked; };
     f.addEventListener('input', () => { sync(); if (err) showErr(''); });
     f.addEventListener('change', sync);
     f.addEventListener('submit', (e) => { e.preventDefault(); next(); });
@@ -345,8 +351,9 @@ function validate() {
   if (step === 'pay' && groups().some((x) => !methodOf(x.maker.slug))) return 'ePay';
   if (step === 'details') {
     if (!form.name) return 'eName';
-    if (form.wa.replace(/\D/g, '').length < 9) return 'eNumber';
+    if (!DS.phone(form.wa)) return 'eNumber';
     if (!form.consent) return 'eConsent';
+    if (!form.terms) return 'eTerms';
   }
   return '';
 }
@@ -362,7 +369,7 @@ async function next() {
   busy = true; paintBar();
   const r = await DS.api('/api/checkout', {
     items: lines.map((l) => ({ product: l.id, qty: l.qty })), name: form.name, wa: form.wa, note: form.note,
-    consent: form.consent === true, delivery: form.delivery, city: form.delivery === 'collect' ? null : form.city, src: DS.src(),
+    consent: form.consent === true, terms: form.terms === true, delivery: form.delivery, city: form.delivery === 'collect' ? null : form.city, src: DS.src(),
     pay: Object.fromEntries(groups().map((x) => [x.maker.slug, methodOf(x.maker.slug)])),
   });
   busy = false;
@@ -376,7 +383,7 @@ async function next() {
   }
   const code = r.data && r.data.error;
   const key = ERR[code] || (code === 'busy' ? 'busy' : 'wrong');
-  if (['name', 'number', 'consent'].includes(code)) { go('details'); return showErr(key); }
+  if (['name', 'number', 'consent', 'terms'].includes(code)) { go('details'); return showErr(key); }
   if (['delivery', 'city'].includes(code)) { go('delivery'); return showErr(key); }
   if (code === 'pay') { await load(); go('pay'); return showErr(key); }
   if (['item', 'unavailable', 'stock', 'empty'].includes(code)) { await load(); go('bag'); return showErr(key); }

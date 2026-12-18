@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta name="robots" content="noindex">
 <title>Sell on Dhafra Share</title>
 <link rel="stylesheet" href="/style.css">
@@ -97,6 +98,8 @@ DS.add({
   j_c2: { en: 'Your WhatsApp number is shown only to buyers who order from you or send you a question.', ar: 'رقم واتساب لا يظهر إلا للمشترين الذين يطلبون منك أو يرسلون لك سؤالاً.' },
   j_c3: { en: 'Buyers pay you directly. You can close your shop at any time from your studio.', ar: 'يدفع المشترون لك مباشرة. يمكنك إغلاق متجرك في أي وقت من الاستوديو.' },
   j_agree: { en: 'I agree, and I am the maker or have their permission.', ar: 'أوافق، والمنتجات من صنعي أو لدي إذن بعرضها.' },
+  j_terms: { en: 'I am 18 or over. I have read the [terms of use](/terms), the [privacy notice](/privacy) and the [selling rules](/rules). I hold any licence the law requires for my goods, and I agree that my details are stored outside the UAE, as the privacy notice explains.', ar: 'عمري ١٨ عاماً أو أكثر. اطّلعت على [شروط الاستخدام](/terms) و[سياسة الخصوصية](/privacy) و[قواعد البيع](/rules). لديّ أي ترخيص يتطلبه القانون لمنتجاتي، وأوافق على تخزين بياناتي خارج الدولة كما توضّح سياسة الخصوصية.' },
+  j_errTerms: { en: 'Please tick the second box to confirm your age, any licence, and the policies.', ar: 'يُرجى وضع علامة في المربع الثاني لتأكيد العمر والترخيص والموافقة على السياسات.' },
   j_next: { en: 'Continue', ar: 'متابعة' },
   j_back: { en: 'Back', ar: 'رجوع' },
   j_publish: { en: 'Publish my shop', ar: 'نشر متجري' },
@@ -122,18 +125,14 @@ let claimState = claim ? 'checking' : 'none'; // none | checking | ok | taken | 
 let claimSlug = null;
 let screen = 0; // 0 intro, 1..3 steps, 4 done
 let result = null;
-const F = { name: '', town: '', story: '', wa: '', payLink: '', cash: true, consent: false };
+const F = { name: '', town: '', story: '', wa: '', payLink: '', cash: true, consent: false, terms: false };
+// a translated line with [text](/path) links; links open in a new tab so the form keeps its answers
+const linked = (key) => DS.esc(DS.t(key)).replace(/\[([^\]]+)\]\((\/[a-z]*)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
 const stage = DS.$('#stage');
 const T = DS.t, esc = DS.esc;
 
 function savedStudio() { try { const v = localStorage.getItem('ds-studio'); return v ? v.replace(/^"|"$/g, '') : ''; } catch { return ''; } }
-function normalise(raw) {
-  let d = String(raw || '').replace(/\D/g, '');
-  if (d.startsWith('00')) d = d.slice(2);
-  if (d.startsWith('05') && d.length === 10) d = '971' + d.slice(1);
-  if (d.startsWith('5') && d.length === 9) d = '971' + d;
-  return d.length >= 10 && d.length <= 15 ? d : '';
-}
+const normalise = DS.phone;
 const linkOk = (s) => { s = s.trim(); if (!s) return true; try { return new URL(s).protocol === 'https:'; } catch { return false; } };
 const studioUrl = () => location.origin + '/studio?e=' + encodeURIComponent(result.edit);
 
@@ -173,13 +172,14 @@ function stepHtml(n) {
     <label class="field"><span class="label">${T('j_story')}</span><textarea name="story" maxlength="400" placeholder="${esc(T('j_storyP'))}">${esc(F.story)}</textarea><span class="hint">${T('j_storyH')}</span></label>
     ${navrow(false)}</form>`;
   if (n === 2) return `<form id="f" novalidate>${stepHead(2, 'j_s2')}
-    <label class="field"><span class="label">${T('j_wa')}</span><input type="tel" name="wa" dir="ltr" inputmode="tel" autocomplete="tel" placeholder="05x xxx xxxx" value="${esc(F.wa)}"></label>
+    <label class="field"><span class="label">${T('j_wa')}</span><input type="tel" name="wa" dir="ltr" inputmode="tel" autocomplete="tel" placeholder="05x xxx xxxx" value="${esc(F.wa)}"><span class="hint" id="waShow" dir="ltr">${esc(DS.phoneShow(normalise(F.wa)))}</span></label>
     <label class="field"><span class="label">${T('j_pay')}</span><input type="url" name="payLink" dir="ltr" inputmode="url" placeholder="https://" value="${esc(F.payLink)}"><span class="hint">${T('j_payH')}</span></label>
     <label class="switchrow"><div><b>${T('j_cash')}</b><span>${T('j_cashD')}</span></div><span class="switch"><input type="checkbox" name="cash" ${F.cash ? 'checked' : ''}></span></label>
     ${navrow(false)}</form>`;
   return `<form id="f" novalidate>${stepHead(3, 'j_s3')}
     <ul class="consent-list">${['j_c1', 'j_c2', 'j_c3'].map((k) => `<li>${DS.ICON.tick}<span>${T(k)}</span></li>`).join('')}</ul>
     <label class="check"><input type="checkbox" name="consent" ${F.consent ? 'checked' : ''}><span>${T('j_agree')}</span></label>
+    <label class="check" style="margin-top:12px"><input type="checkbox" name="terms" ${F.terms ? 'checked' : ''}><span>${linked('j_terms')}</span></label>
     <div style="height:14px"></div>
     ${navrow(true)}</form>`;
 }
@@ -214,6 +214,7 @@ function readForm() {
   if (v('payLink')) F.payLink = v('payLink').value.trim();
   if (v('cash')) F.cash = v('cash').checked;
   if (v('consent')) F.consent = v('consent').checked;
+  if (v('terms')) F.terms = v('terms').checked;
 }
 function showErr(key, field) {
   const e = DS.$('#err'); if (!e) return;
@@ -235,6 +236,9 @@ function bind() {
   const b = DS.$('#back'); if (b) b.addEventListener('click', () => go(screen - 1));
   const f = DS.$('#f');
   if (f) f.addEventListener('submit', (e) => { e.preventDefault(); readForm(); next(); });
+  // show the number back as it will be saved, so the maker can check it
+  const ws = DS.$('#waShow');
+  if (ws) f.elements.wa.addEventListener('input', () => { ws.textContent = DS.phoneShow(normalise(f.elements.wa.value)); });
   const c = DS.$('#copy');
   if (c) c.addEventListener('click', async () => {
     try { await navigator.clipboard.writeText(studioUrl()); DS.toast(T('j_copied')); }
@@ -251,8 +255,9 @@ async function next() {
     return go(3);
   }
   if (!F.consent) return showErr('errConsent', 'consent');
+  if (!F.terms) return showErr('j_errTerms', 'terms');
   const btn = DS.$('#nextBtn'); btn.disabled = true; btn.textContent = T('j_saving');
-  const r = await DS.api('/api/join', { ...F, consent: true, claim: claimState === 'ok' ? claim : undefined });
+  const r = await DS.api('/api/join', { ...F, consent: true, terms: true, claim: claimState === 'ok' ? claim : undefined });
   btn.disabled = false; btn.textContent = T('j_publish');
   if (r.ok) {
     result = r.data;
@@ -264,6 +269,7 @@ async function next() {
   if (err === 'number') { screen = 2; render(-1); return showErr('errNumber', 'wa'); }
   if (err === 'link') { screen = 2; render(-1); return showErr('j_errLink', 'payLink'); }
   if (err === 'consent') return showErr('errConsent', 'consent');
+  if (err === 'terms') return showErr('j_errTerms', 'terms');
   if (err === 'taken') { claimState = 'taken'; screen = 0; render(-1); DS.toast(T('j_errTaken')); return; }
   if (err === 'unknown') { claimState = 'missing'; screen = 0; render(-1); DS.toast(T('j_errUnknown')); return; }
   showErr(err === 'busy' ? 'busy' : 'wrong');

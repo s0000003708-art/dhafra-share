@@ -372,8 +372,9 @@ html[dir="rtl"] .meter i { transform-origin: right center; }
   .sheet { left: auto; right: auto; inset-inline-end: 24px; top: 24px; bottom: 24px; width: 440px; max-height: none; border-radius: var(--r-xl); padding: 26px 28px; }
   .sheet .grab { display: none; }
 }
-.toast { position: fixed; z-index: 90; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: var(--ink); color: #fff; padding: 12px 18px; border-radius: 999px; font-size: 15px; display: flex; align-items: center; gap: 10px; box-shadow: var(--shadow-3); white-space: nowrap; }
-.toast a { color: #b9e2cf; font-weight: 600; }
+.toast { position: fixed; z-index: 90; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: var(--ink); color: #fff; padding: 12px 18px; border-radius: 999px; font-size: 15px; display: flex; align-items: center; gap: 10px; box-shadow: var(--shadow-3); white-space: nowrap; pointer-events: none; }
+/* taps pass through the toast to what is under it (S5); only its own link takes a tap */
+.toast a { color: #b9e2cf; font-weight: 600; pointer-events: auto; }
 .skel { background: linear-gradient(90deg, var(--bg-2) 0%, #f7f3ec 50%, var(--bg-2) 100%); background-size: 200% 100%; border-radius: var(--r-m); animation: shimmer 1.4s linear infinite; }
 @keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
 .skel.line { height: 14px; margin: 8px 0; } .skel.title { height: 34px; width: 60%; margin-bottom: 14px; } .skel.square { aspect-ratio: 1; border-radius: var(--r-l); }

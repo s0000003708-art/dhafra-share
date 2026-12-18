@@ -3,9 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
-<title>Your order · Dhafra Share</title>
+<title data-t="ti_order">Your order · Dhafra Share</title>
 <link rel="stylesheet" href="/style.css">
 <style>
   .top { padding-top: 40px; }
@@ -91,6 +92,13 @@ DS.add({
   makerH: { en: 'Your maker', ar: 'المتجر' },
   waBtn: { en: 'WhatsApp', ar: 'واتساب' },
   waText: { en: 'Hello, this is about my Dhafra Share order {id}.', ar: 'مرحباً، بخصوص طلبي {id} في حصة الظفرة.' },
+  waTotal: { en: 'Total: {t}', ar: 'المجموع: {t}' },
+  waEach: { en: 'Each occasion: {t}', ar: 'لكل مناسبة: {t}' },
+  waOcc: { en: 'Occasions: {o}', ar: 'المناسبات: {o}' },
+  waDel: { en: 'Delivery: {d}', ar: 'الاستلام: {d}' },
+  waPay: { en: 'Payment: {p}', ar: 'الدفع: {p}' },
+  waName: { en: 'Name: {n}', ar: 'الاسم: {n}' },
+  waStudio: { en: 'It is also in your studio: {u}', ar: 'الطلب أيضاً في الاستوديو الخاص بك: {u}' },
   payH: { en: 'Payment', ar: 'الدفع' },
   pmLink: { en: 'By the maker’s pay link', ar: 'عبر رابط الدفع الخاص بالمتجر' },
   pmCash: { en: 'Cash on collection or delivery', ar: 'نقداً عند الاستلام أو التوصيل' },
@@ -147,7 +155,7 @@ DS.add({
   revText: { en: 'A few words (optional)', ar: 'بضع كلمات (اختياري)' },
   revSend: { en: 'Post review', ar: 'نشر التقييم' },
   revDone: { en: 'Thanks for your review.', ar: 'شكراً على تقييمك.' },
-  starN: { en: '{n} stars', ar: '{n} نجوم' },
+  starN: { en: { one: '1 star', other: '{n} stars' }, ar: { one: 'نجمة واحدة', two: 'نجمتان', few: '{n} نجوم', other: '{n} نجمة' } },
   promiseH: { en: 'How your share works', ar: 'كيف تعمل حصتك' },
   promise: { en: 'Before each occasion closes, confirm, change or skip it here. Nothing is charged now or later by the app. You pay {m} directly, by their link or in cash.', ar: 'قبل إغلاق كل مناسبة، أكّد أو عدّل أو تخطَّ من هنا. التطبيق لا يخصم شيئاً الآن ولا لاحقاً. تدفع لـ{m} مباشرة عبر رابط الدفع أو نقداً.' },
   sPending: { en: 'Waiting for you', ar: 'بانتظارك' },
@@ -257,9 +265,27 @@ function facts() {
     <div class="fact"><div class="k">${DS.t('deliveryK')}</div><div class="v">${DS.esc(DS.pick(O.deliveryInfo) || '')}${!collect() && city ? ' · ' + DS.esc(DS.pick(city)) : ''}</div></div>
   </div>${O.sentNote && ['sent', 'received'].includes(O.status) ? `<p class="small" style="margin:14px 0 0">${DS.esc(DS.t('sentNote', { r: O.sentNote }))}</p>` : ''}`;
 }
+// the WhatsApp message carries the whole order, so the maker can read it without opening the site.
+// It links to the maker's studio, never to this private page (its link lets anyone act as the buyer).
+function waSummary() {
+  const city = (O.cities || []).find((c) => c.id === O.city);
+  const out = [DS.t('waText', { id: O.id }), ''];
+  O.lines.forEach((l) => out.push(`${DS.num(l.qty)} × ${l.name}${l.unit ? ' (' + l.unit + ')' : ''} · ${DS.money(l.price * l.qty)}`));
+  if (O.type === 'once') out.push(DS.t('waTotal', { t: DS.money(O.total) }));
+  else {
+    const occ = (O.occasions || []).filter((x) => x.status !== 'skipped');
+    out.push(DS.t('waOcc', { o: occ.map((x) => DS.pick(x)).join(', ') }));
+    if (occ[0]) out.push(DS.t('waEach', { t: DS.money(occ[0].total) }));
+  }
+  out.push(DS.t('waDel', { d: (DS.pick(O.deliveryInfo) || '') + (!collect() && city ? (DS.lang() === 'ar' ? '، ' : ', ') + DS.pick(city) : '') }));
+  if (O.type === 'once' && O.pay) out.push(DS.t('waPay', { p: DS.t(PM[O.pay.method] || 'pmArrange') }));
+  if (O.name) out.push(DS.t('waName', { n: O.name }));
+  out.push('', DS.t('waStudio', { u: location.origin + '/studio?tab=orders' }));
+  return out.join('\n');
+}
 function makerCard() {
   const m = O.maker;
-  const wa = m.wa ? DS.waLink(m.wa, DS.t('waText', { id: O.id })) : '';
+  const wa = m.wa ? DS.waLink(m.wa, waSummary()) : '';
   return `<section class="sec"><h2>${DS.t('makerH')}</h2><div class="card"><div class="maker">
     ${DS.avatar(m)}
     <div class="grow"><div class="row" style="gap:6px"><a class="n" href="/m/${encodeURIComponent(m.slug || '')}">${DS.esc(m.name)}</a>${DS.verifiedTag(m)}${DS.testTag(m)}</div><div class="small">${DS.esc(m.town || '')}</div></div>
@@ -345,7 +371,7 @@ function claimSheet(occasion) {
 function onceActions() {
   if (O.status === 'sent') return `<section class="sec"><div class="card"><h3>${DS.esc(DS.t('gotItP', { m: mName() }))}</h3><button class="btn wide lg" type="button" data-act="received" style="margin-top:14px">${DS.t('gotIt')}</button></div></section>`;
   if (O.status === 'received' && !O.reviewed && !forgotten()) return `<section class="sec"><div class="card" id="review"><h3>${DS.t('revH')}</h3><p class="small">${DS.t('revP')}</p>
-    <div class="stars-in" role="radiogroup" aria-label="${DS.esc(DS.t('revH'))}">${[1, 2, 3, 4, 5].map((n) => `<button type="button" role="radio" aria-checked="${stars === n}" aria-label="${DS.esc(DS.t('starN', { n: DS.num(n) }))}" data-star="${n}" class="${n <= stars ? 'on' : ''}">${DS.ICON.star}</button>`).join('')}</div>
+    <div class="stars-in" role="radiogroup" aria-label="${DS.esc(DS.t('revH'))}">${[1, 2, 3, 4, 5].map((n) => `<button type="button" role="radio" aria-checked="${stars === n}" aria-label="${DS.esc(DS.tn('starN', n))}" data-star="${n}" class="${n <= stars ? 'on' : ''}">${DS.ICON.star}</button>`).join('')}</div>
     <label class="field"><span class="label">${DS.t('revText')}</span><textarea id="revText" maxlength="500">${DS.esc(draft)}</textarea></label>
     <button class="btn wide" type="button" data-act="review">${DS.t('revSend')}</button></div></section>`;
   if (O.reviewed) return `<section class="sec"><div class="card sand notice">${DS.ICON.heart}<p class="body" style="margin:0">${DS.t('revDone')}</p></div></section>`;

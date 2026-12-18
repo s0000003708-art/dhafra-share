@@ -3,9 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <title>Dhafra Share</title>
 <link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/policy.css">
 <style>
   .pd { display: grid; grid-template-columns: 1.08fr .92fr; gap: 56px; padding-top: 32px; align-items: start; }
   .gallery .main { aspect-ratio: 1; overflow: hidden; }
@@ -46,14 +47,16 @@ DS.add({
   addBag: { en: 'Add to bag', ar: 'أضف إلى السلة' },
   reserveOcc: { en: 'Reserve for occasions', ar: 'احجز للمناسبات' },
   ask: { en: 'Ask the maker', ar: 'اسأل المتجر' },
+  waAsk: { en: 'Message on WhatsApp', ar: 'راسل عبر واتساب' },
   notify: { en: 'Tell me when it’s back', ar: 'أخبرني عند توفره' },
   qtyL: { en: 'Quantity', ar: 'الكمية' },
   fReady: { en: 'Ready now. Ships on the next weekly run, or collect in Al Dhafra.', ar: 'جاهز الآن. يُشحن مع الدفعة الأسبوعية القادمة، أو استلمه من الظفرة.' },
   fLeft: { en: '{n} in stock.', ar: 'المتوفر {n}.' },
-  fMade: { en: 'Made for you after you order. Ready in about {n} days.', ar: 'يُصنع لك بعد الطلب. جاهز خلال {n} أيام تقريباً.' },
+  fMade: { en: { one: 'Made for you after you order. Ready in about 1 day.', other: 'Made for you after you order. Ready in about {n} days.' }, ar: { one: 'يُصنع لك بعد الطلب. جاهز خلال يوم تقريباً.', two: 'يُصنع لك بعد الطلب. جاهز خلال يومين تقريباً.', few: 'يُصنع لك بعد الطلب. جاهز خلال {n} أيام تقريباً.', other: 'يُصنع لك بعد الطلب. جاهز خلال {n} يوماً تقريباً.' } },
   fSeasonOn: { en: 'In season now: {m}.', ar: 'في موسمه الآن: {m}.' },
   fSeasonOff: { en: 'Seasonal: {m}. Ask to be told when it is back.', ar: 'موسمي: {m}. اطلب إشعارك عند عودته.' },
   fOcc: { en: 'Also offered for Ramadan, Eid and National Day. Reserve your share before the maker’s batch is full.', ar: 'متاح أيضاً لرمضان والعيد واليوم الوطني. احجز حصتك قبل أن يكتمل الإنتاج.' },
+  fOccSome: { en: 'Also offered for {o}. Reserve your share before the maker’s batch is full.', ar: 'متاح أيضاً لـ{o}. احجز حصتك قبل أن يكتمل الإنتاج.' },
   fPay: { en: 'You pay the maker directly, by their pay link or in cash. The app never holds money.', ar: 'تدفع للمتجر مباشرة، عبر رابط الدفع أو نقداً. التطبيق لا يحتفظ بالمال.' },
   about: { en: 'About this product', ar: 'عن المنتج' },
   reviews: { en: 'Reviews', ar: 'التقييمات' },
@@ -71,6 +74,9 @@ DS.add({
   notifyOk: { en: 'Done. The maker will let you know.', ar: 'تم. سيخبرك المتجر.' },
   openChat: { en: 'Open chat', ar: 'فتح المحادثة' },
   byShop: { en: 'By {n}', ar: 'من متجر {n}' },
+  allergensH: { en: 'Ingredients and allergens', ar: 'المكوّنات ومسبّبات الحساسية' },
+  allergensNote: { en: 'As written by the maker. Ask the maker if unsure.', ar: 'كما كتبها المتجر. عند الشك، يُسأل المتجر.' },
+  reportP: { en: 'Report this product', ar: 'الإبلاغ عن هذا المنتج' },
 });
 DS.nav('shop'); DS.initLang(); DS.footer(); DSM.arrive();
 const id = location.pathname.split('/')[2];
@@ -79,9 +85,12 @@ let P = null, qty = 1, photo = 0;
 function facts() {
   const a = P.avail, out = [];
   if (P.mode === 'ready') out.push([DS.ICON.box, DS.t('fReady') + (a.left != null ? ' ' + DS.t('fLeft', { n: DS.num(a.left) }) : '')]);
-  if (P.mode === 'made') out.push([DS.ICON.calendar, DS.t('fMade', { n: DS.num(P.lead || 7) })]);
+  if (P.mode === 'made') out.push([DS.ICON.calendar, DS.tn('fMade', P.lead || 7)]);
   if (P.mode === 'season') out.push([DS.ICON.calendar, DS.t(a.buy ? 'fSeasonOn' : 'fSeasonOff', { m: DS.months(P.months) })]);
-  if (P.standing) out.push([DS.ICON.heart, DS.t('fOcc')]);
+  // a seasonal product names only the occasions inside its season
+  const fitOcc = (P.occasions || []).filter((o) => o.open && !(P.offSeason || []).includes(o.id));
+  if (P.standing && !(P.offSeason || []).length) out.push([DS.ICON.heart, DS.t('fOcc')]);
+  else if (P.standing && fitOcc.length) out.push([DS.ICON.heart, DS.t('fOccSome', { o: fitOcc.map((o) => DS.pick(o)).join(DS.lang() === 'ar' ? '، ' : ', ') })]);
   out.push([DS.ICON.truck, Object.values(P.delivery).map((d) => `${DS.pick(d)}: ${d.fee + d.handling ? DS.money(d.fee + d.handling) : DS.pick({ en: 'free', ar: 'مجاناً' })}`).join(' · ')]);
   out.push([DS.ICON.seal, DS.t('fPay')]);
   return out.map(([i, s]) => `<div class="fact">${i}<span>${DS.esc(s)}</span></div>`).join('');
@@ -109,14 +118,16 @@ function render() {
         : `<button class="btn lg wide" id="notify" type="button">${DS.t('notify')}</button>`}
         ${P.standing ? `<a class="btn lg wide ${a.buy ? 'line' : 'soft'}" href="/reserve?maker=${encodeURIComponent(m.slug)}">${DS.ICON.calendar}${DS.t('reserveOcc')}</a>` : ''}
         <button class="btn ghost wide" id="ask" type="button">${DS.ICON.chat}${DS.t('ask')}</button>
+        ${m.hasWa ? `<a class="btn ghost wide" id="wa" href="/wa/p/${encodeURIComponent(P.id)}${DS.lang() === 'ar' ? '?lang=ar' : ''}" target="_blank" rel="noopener">${DS.ICON.wa}${DS.t('waAsk')}</a>` : ''}
       </div>
       <div class="facts">${facts()}</div>
       <a class="makerlink" href="/m/${encodeURIComponent(m.slug)}">${DS.avatar(m)}<div class="grow"><div class="row" style="gap:6px"><b>${DS.esc(m.name)}</b>${DS.verifiedTag(m)}${DS.testTag(m)}</div><div class="small">${DS.esc(m.town || '')}</div></div><span class="small">${DS.t('visit')}</span></a>
     </div>
   </div>
-  ${P.desc ? `<section class="section tight narrow" style="padding-inline:0" data-reveal><h2>${DS.t('about')}</h2><p class="desc">${DS.esc(P.desc)}</p></section>` : ''}
+  ${P.desc || P.allergens ? `<section class="section tight narrow" style="padding-inline:0" data-reveal><h2>${DS.t('about')}</h2>${P.desc ? `<p class="desc">${DS.esc(P.desc)}</p>` : ''}${P.allergens ? `<div class="allergens"><b>${DS.t('allergensH')}</b><span dir="auto">${DS.esc(P.allergens)}</span><div class="tiny">${DS.t('allergensNote')}</div></div>` : ''}</section>` : ''}
   <section class="section tight" data-reveal><h2>${DS.t('reviews')}</h2>${P.reviews.length ? P.reviews.map((r) => `<div class="rev">${DS.stars(r.stars)} <b>${DS.esc(r.name)}</b> <span class="tiny">${DS.esc(DS.ago(r.at))}</span>${r.text ? `<p style="margin:6px 0 0">${DS.esc(r.text)}</p>` : ''}</div>`).join('') : `<p class="small">${DS.t('noReviews')}</p>`}</section>
-  ${P.more.length ? `<section class="section tight"><h2>${DS.esc(DS.t('more', { n: m.name }))}</h2><div class="grid products">${P.more.map((x) => DS.productCard(x, { reveal: true })).join('')}</div></section>` : ''}`;
+  ${P.more.length ? `<section class="section tight"><h2>${DS.esc(DS.t('more', { n: m.name }))}</h2><div class="grid products">${P.more.map((x) => DS.productCard(x, { reveal: true })).join('')}</div></section>` : ''}
+  <p class="reportline"><a href="/report?maker=${encodeURIComponent(m.slug)}&amp;product=${encodeURIComponent(P.id)}">${DS.t('reportP')}</a></p>`;
   bind();
   DSM.reveal();
 }

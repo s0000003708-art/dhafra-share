@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta name="robots" content="noindex">
-<title>Reserve your share · Dhafra Share</title>
+<title data-t="ti_reserve">Reserve your share · Dhafra Share</title>
 <link rel="stylesheet" href="/style.css">
 <style>
   body.has-bar { padding-bottom: 96px; }
@@ -68,6 +69,9 @@ DS.add({
   shipsOn: { en: 'Arrives by {d}', ar: 'يصل قبل {d}' },
   leftOf: { en: '{p}: {n} left', ar: '{p}: متبقٍ {n}' },
   notEnough: { en: 'Not enough left for your amounts', ar: 'المتبقي لا يكفي للكميات التي اخترتها' },
+  notSeason: { en: 'Not in season for this occasion', ar: 'ليس في موسمه لهذه المناسبة' },
+  offOcc: { en: 'Not in season for open occasions', ar: 'ليس في موسمه للمناسبات المفتوحة' },
+  eSeason: { en: 'One product is not in season for an occasion you chose. Please check again.', ar: 'أحد المنتجات ليس في موسمه لمناسبة اخترتها. راجع اختيارك من فضلك.' },
   noOcc: { en: 'No occasions are open right now. Check back soon.', ar: 'لا توجد مناسبات مفتوحة الآن. عُد قريباً.' },
   dH: { en: 'How should it reach you?', ar: 'كيف تصلك حصتك؟' },
   dP: { en: 'Prices are per occasion. Delivery and handling are pilot estimates.', ar: 'الأسعار لكل مناسبة. رسوم التوصيل والتجهيز تقديرية خلال التجربة.' },
@@ -78,6 +82,8 @@ DS.add({
   yH: { en: 'Your details', ar: 'بياناتك' },
   yP: { en: '{m} uses these to arrange each delivery on WhatsApp.', ar: 'تُستخدم لدى {m} لترتيب كل توصيل عبر واتساب.' },
   consent: { en: 'I agree that the maker will see my name and WhatsApp number to arrange this order.', ar: 'أوافق على أن يرى المتجر اسمي ورقم واتساب لترتيب هذا الطلب.' },
+  terms: { en: 'I am 18 or over, and I agree to the [terms of use](/terms) and the [privacy notice](/privacy), including storage of my details outside the UAE.', ar: 'عمري ١٨ عاماً أو أكثر، وأوافق على [شروط الاستخدام](/terms) و[سياسة الخصوصية](/privacy)، ومنها تخزين بياناتي خارج الدولة.' },
+  eTerms: { en: 'Please tick the second box to confirm your age and agree to the terms.', ar: 'يُرجى وضع علامة في المربع الثاني لتأكيد العمر والموافقة على الشروط.' },
   sumH: { en: 'Your share', ar: 'حصتك' },
   eachTime: { en: 'Each time', ar: 'في كل مرة' },
   delivery: { en: 'Delivery', ar: 'التوصيل' },
@@ -103,7 +109,7 @@ DS.add({
   less: { en: 'Fewer', ar: 'أقل' },
   more: { en: 'More', ar: 'أكثر' },
   eName: { en: 'Please add your name.', ar: 'أضف اسمك من فضلك.' },
-  eNumber: { en: 'Please check the WhatsApp number.', ar: 'تحقق من رقم واتساب.' },
+  eNumber: { en: 'Please check the WhatsApp number. For a number outside the UAE, start with + and the country code.', ar: 'تحقق من رقم واتساب. للرقم من خارج الإمارات، ابدأ بـ + ورمز الدولة.' },
   eConsent: { en: 'Please tick the box so the maker can reach you.', ar: 'ضع علامة في المربع ليتمكن المتجر من التواصل معك.' },
   eDelivery: { en: 'Please choose how it should reach you.', ar: 'اختر طريقة الاستلام من فضلك.' },
   eCity: { en: 'Please choose your city.', ar: 'اختر مدينتك من فضلك.' },
@@ -114,13 +120,15 @@ DS.add({
 });
 DS.nav(); DS.initLang(); DS.footer(); DSM.arrive();
 
-const ERR = { name: 'eName', number: 'eNumber', consent: 'eConsent', city: 'eCity', item: 'eItem', occasions: 'eOccasions', full: 'eFull', closed: 'eClosed' };
+// a translated line with [text](/path) links; links open in a new tab so the form keeps its answers
+const linked = (key) => DS.esc(DS.t(key)).replace(/\[([^\]]+)\]\((\/[a-z]*)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+const ERR = { name: 'eName', number: 'eNumber', consent: 'eConsent', terms: 'eTerms', city: 'eCity', item: 'eItem', occasions: 'eOccasions', full: 'eFull', closed: 'eClosed', season: 'eSeason' };
 const ORDER = ['pick', 'when', 'delivery', 'details', 'done'];
 const SLUG = DS.qs('maker') || '';
 const app = DS.$('#app'), bar = DS.$('#bar');
 let M = null, P = [], OCC = [], CFG = null, step = 'pick', err = '', busy = false, result = null;
 const saved = DS.me.get();
-const form = { qty: {}, occ: [], delivery: null, city: '', name: saved.name || '', wa: saved.wa || '', consent: false };
+const form = { qty: {}, occ: [], delivery: null, city: '', name: saved.name || '', wa: saved.wa || '', consent: false, terms: false };
 
 const tName = (key, name, vars) => DS.esc(DS.t(key, { ...(vars || {}), m: '\u0001' })).replace('\u0001', `<bdi>${DS.esc(name)}</bdi>`);
 const chosen = () => P.filter((p) => (form.qty[p.id] || 0) > 0);
@@ -128,6 +136,10 @@ const goods = () => chosen().reduce((s, p) => s + p.price * form.qty[p.id], 0);
 const fee = () => { const d = form.delivery && CFG.delivery[form.delivery]; return d ? d.fee + d.handling : 0; };
 const maxLeft = (p) => Math.max(0, ...OCC.map((o) => (p.left || {})[o.id] || 0));
 const fits = (o) => chosen().every((p) => form.qty[p.id] <= ((p.left || {})[o.id] || 0));
+// a seasonal product is offered only for occasions that ship in its months (the server checks too)
+const offFor = (p, o) => (p.offSeason || []).includes(o.id);
+const seasonMiss = (o) => chosen().some((p) => offFor(p, o));
+const allOff = (p) => OCC.length > 0 && OCC.every((o) => offFor(p, o));
 
 function steps(n) { return `<div class="steps" aria-hidden="true">${[1, 2, 3, 4].map((i) => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</div><p class="eyebrow">${DS.t('s' + n)}</p>`; }
 const backBtn = () => `<button class="textbtn back" type="button" data-back>${DS.ICON.back}${DS.t('back')}</button>`;
@@ -144,7 +156,7 @@ function viewPick() {
     <div class="card"><ul class="list">${P.map((p) => {
       const mx = Math.min(99, maxLeft(p)); const q = form.qty[p.id] || 0;
       return `<li data-pid="${DS.esc(p.id)}"><a class="thumb" href="/p/${encodeURIComponent(p.id)}" tabindex="-1" aria-hidden="true">${DS.media(p.photo, p.kind, '')}</a>
-        <div class="grow"><a class="pname" href="/p/${encodeURIComponent(p.id)}">${DS.esc(p.name)}</a><div class="small">${DS.esc(DS.money(p.price))}${p.unit ? ' · ' + DS.esc(p.unit) : ''}</div>${mx ? '' : `<span class="pill red" style="margin-top:6px">${DS.t('full')}</span>`}</div>
+        <div class="grow"><a class="pname" href="/p/${encodeURIComponent(p.id)}">${DS.esc(p.name)}</a><div class="small">${DS.esc(DS.money(p.price))}${p.unit ? ' · ' + DS.esc(p.unit) : ''}</div>${mx ? '' : allOff(p) ? `<span class="pill" style="margin-top:6px">${DS.t('offOcc')}</span>` : `<span class="pill red" style="margin-top:6px">${DS.t('full')}</span>`}</div>
         ${mx ? `<div class="qty"><button type="button" data-dec aria-label="${DS.esc(DS.t('less'))}" ${q <= 0 ? 'disabled' : ''}>−</button><output>${DS.num(q)}</output><button type="button" data-inc aria-label="${DS.esc(DS.t('more'))}" ${q >= mx ? 'disabled' : ''}>+</button></div>` : ''}</li>`;
     }).join('')}</ul></div>${errBox()}`;
 }
@@ -159,7 +171,7 @@ function viewWhen() {
       return `<button class="option" type="button" data-occ="${DS.esc(o.id)}" aria-pressed="${form.occ.includes(o.id)}" ${ok ? '' : 'disabled'}>
         <span class="t">${DS.esc(DS.pick(o))}</span><span class="r"><span class="tick">${DS.ICON.tick}</span></span>
         <div class="d">${DS.esc(DS.t('closesOn', { d: DS.date(o.closes) }))} · ${DS.esc(DS.t('shipsOn', { d: DS.date(o.ships) }))}</div>
-        <span class="left ${ok ? '' : 'no'}">${DS.esc(ok ? left : DS.t('notEnough'))}</span></button>`;
+        <span class="left ${ok ? '' : 'no'}">${DS.esc(ok ? left : DS.t(seasonMiss(o) ? 'notSeason' : 'notEnough'))}</span></button>`;
     }).join('')}</div>${errBox()}`;
 }
 
@@ -176,7 +188,8 @@ function viewDetails() {
   const city = CFG.cities.find((c) => c.id === form.city);
   return `${backBtn()}${steps(4)}<h2>${DS.t('yH')}</h2><p class="small" style="margin-bottom:20px">${DS.esc(DS.t('yP', { m: M.name }))}</p>
     <form id="details" novalidate>${DS.contactFields(form)}
-      <label class="check"><input type="checkbox" name="consent" ${form.consent ? 'checked' : ''}><span>${DS.t('consent')}</span></label></form>
+      <label class="check"><input type="checkbox" name="consent" ${form.consent ? 'checked' : ''}><span>${DS.t('consent')}</span></label>
+      <label class="check" style="margin-top:12px"><input type="checkbox" name="terms" ${form.terms ? 'checked' : ''}><span>${linked('terms')}</span></label></form>
     <section class="card" style="margin-top:28px"><div class="row between"><h3>${DS.t('sumH')}</h3><button class="textbtn" type="button" data-goto="pick">${DS.t('edit')}</button></div>
       <p class="small" style="margin:4px 0 0">${DS.t('occs')}: ${OCC.filter((o) => form.occ.includes(o.id)).map((o) => DS.esc(DS.pick(o))).join(' · ')}</p>
       <p class="small">${DS.esc(DS.pick(d))}${form.delivery !== 'collect' && city ? ' · ' + DS.esc(DS.pick(city)) : ''}</p>
@@ -257,7 +270,7 @@ function wire() {
   const c = DS.$('#city', app); c && c.addEventListener('change', () => { form.city = c.value; showErr(''); });
   const f = DS.$('#details', app);
   if (f) {
-    const sync = () => { form.name = f.name.value.trim(); form.wa = f.wa.value.trim(); form.consent = f.consent.checked; };
+    const sync = () => { form.name = f.name.value.trim(); form.wa = f.wa.value.trim(); form.consent = f.consent.checked; form.terms = f.terms.checked; };
     f.addEventListener('input', () => { sync(); if (err) showErr(''); });
     f.addEventListener('change', sync);
     f.addEventListener('submit', (e) => { e.preventDefault(); next(); });
@@ -268,7 +281,7 @@ function validate() {
   if (step === 'pick' && !chosen().length) return 'eItem';
   if (step === 'when' && !form.occ.length) return 'eOccasions';
   if (step === 'delivery') { if (!form.delivery) return 'eDelivery'; if (form.delivery !== 'collect' && !form.city) return 'eCity'; }
-  if (step === 'details') { if (!form.name) return 'eName'; if (form.wa.replace(/\D/g, '').length < 9) return 'eNumber'; if (!form.consent) return 'eConsent'; }
+  if (step === 'details') { if (!form.name) return 'eName'; if (!DS.phone(form.wa)) return 'eNumber'; if (!form.consent) return 'eConsent'; if (!form.terms) return 'eTerms'; }
   return '';
 }
 async function next() {
@@ -278,7 +291,7 @@ async function next() {
   busy = true; paintBar();
   const r = await DS.api('/api/reserve', {
     maker: SLUG, lines: chosen().map((p) => ({ product: p.id, qty: form.qty[p.id] })), occasions: form.occ,
-    delivery: form.delivery, city: form.delivery === 'collect' ? null : form.city, name: form.name, wa: form.wa, consent: form.consent === true, src: DS.src(),
+    delivery: form.delivery, city: form.delivery === 'collect' ? null : form.city, name: form.name, wa: form.wa, consent: form.consent === true, terms: form.terms === true, src: DS.src(),
   });
   busy = false;
   if (r.ok) {
@@ -289,7 +302,7 @@ async function next() {
   }
   const code = r.data && r.data.error;
   const key = ERR[code] || (code === 'busy' ? 'busy' : 'wrong');
-  if (code === 'full') { await loadProducts(); form.occ = form.occ.filter((id) => OCC.some((o) => o.id === id) && fits(OCC.find((o) => o.id === id))); go('when'); return showErr(key); }
+  if (code === 'full' || code === 'season') { await loadProducts(); form.occ = form.occ.filter((id) => OCC.some((o) => o.id === id) && fits(OCC.find((o) => o.id === id))); go('when'); return showErr(key); }
   if (code === 'item') { go('pick'); return showErr(key); }
   if (code === 'occasions') { await loadProducts(); go('when'); return showErr(key); }
   if (code === 'city') { go('delivery'); return showErr(key); }

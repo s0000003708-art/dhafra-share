@@ -24,17 +24,18 @@
     readyNow: { en: 'Ready now', ar: 'جاهز الآن' },
     leftN: { en: '{n} left', ar: 'متبقٍ {n}' },
     madeToOrder: { en: 'Made to order', ar: 'يُصنع حسب الطلب' },
-    readyIn: { en: 'Ready in {n} days', ar: 'جاهز خلال {n} أيام' },
+    readyIn: { en: { one: 'Ready in 1 day', other: 'Ready in {n} days' }, ar: { one: 'جاهز خلال يوم', two: 'جاهز خلال يومين', few: 'جاهز خلال {n} أيام', other: 'جاهز خلال {n} يوماً' } },
     inSeason: { en: 'In season', ar: 'في موسمه' },
     outSeason: { en: 'Back in {m}', ar: 'يعود في {m}' },
     soldOut: { en: 'Sold out', ar: 'نفدت الكمية' },
     paused: { en: 'Paused', ar: 'متوقف' },
     forOccasions: { en: 'Occasions', ar: 'للمناسبات' },
     per: { en: 'per {u}', ar: 'لكل {u}' },
-    reviewsN: { en: '{n} reviews', ar: '{n} تقييمات' },
+    reviewsN: { en: { one: '1 review', other: '{n} reviews' }, ar: { zero: 'لا تقييمات', one: 'تقييم واحد', two: 'تقييمان', few: '{n} تقييمات', other: '{n} تقييماً' } },
     reviewN1: { en: '1 review', ar: 'تقييم واحد' },
     footNote: { en: 'Dhafra Share is a pilot for the Tatweer Hackathon, Track 2: Community. Makers marked “Test” are samples. The app never holds money.', ar: 'حصة الظفرة تجربة لهاكاثون تطوير، المسار الثاني: المجتمع. المتاجر المعلّمة «تجربة» نماذج. التطبيق لا يحتفظ بالمال أبداً.' },
     footCount: { en: 'The live count', ar: 'العدّاد المباشر' },
+    footPolicies: { en: 'Policies', ar: 'السياسات' },
     justNow: { en: 'just now', ar: 'الآن' },
     minAgo: { en: '{n} min ago', ar: 'قبل {n} د' },
     hAgo: { en: '{n} h ago', ar: 'قبل {n} س' },
@@ -48,13 +49,30 @@
     kd_craft: { en: 'Crafts', ar: 'حِرف' },
     kd_honey: { en: 'Honey & dairy', ar: 'عسل وألبان' },
     kd_other: { en: 'Other goods', ar: 'منتجات أخرى' },
+    // page titles (<title data-t="...">); shop, product, join, studio, report and policy pages set their own
+    ti_home: { en: 'Dhafra Share · Made in Al Dhafra', ar: 'حصة الظفرة · صُنع في الظفرة' },
+    ti_about: { en: 'Dhafra Share · How it works', ar: 'حصة الظفرة · كيف يعمل' },
+    ti_bag: { en: 'Your bag · Dhafra Share', ar: 'سلتك · حصة الظفرة' },
+    ti_card: { en: 'Dhafra Share · Stall card', ar: 'حصة الظفرة · بطاقة الكشك' },
+    ti_count: { en: 'Dhafra Share · The live count', ar: 'حصة الظفرة · العدّاد المباشر' },
+    ti_me: { en: 'My orders · Dhafra Share', ar: 'طلباتي · حصة الظفرة' },
+    ti_ops: { en: 'Dhafra Share · Operator', ar: 'حصة الظفرة · المشغّل' },
+    ti_order: { en: 'Your order · Dhafra Share', ar: 'طلبك · حصة الظفرة' },
+    ti_reserve: { en: 'Reserve your share · Dhafra Share', ar: 'احجز حصتك · حصة الظفرة' },
+    ti_thread: { en: 'Your question · Dhafra Share', ar: 'سؤالك · حصة الظفرة' },
+    ti_404: { en: 'Dhafra Share · Page not found', ar: 'حصة الظفرة · الصفحة غير موجودة' },
   };
   const lang = () => (document.documentElement.lang === 'ar' ? 'ar' : 'en');
   const add = (dict) => Object.assign(STR, dict);
-  const t = (key, vars) => {
-    const s = STR[key] ? STR[key][lang()] || STR[key].en : key;
-    return vars ? s.replace(/\{(\w+)\}/g, (_, k) => (vars[k] == null ? '' : vars[k])) : s;
-  };
+  // A string may hold plural forms: { one, two, few, many, other, zero } chosen by Intl.PluralRules.
+  // Arabic: 0 zero, 1 one, 2 two, 3-10 few, 11-99 many, 100+ other. A missing form falls back to "other".
+  const rules = {};
+  const form = (n) => { const l = lang(); try { return (rules[l] = rules[l] || new Intl.PluralRules(l)).select(Number(n) || 0); } catch { return Number(n) === 1 ? 'one' : 'other'; } };
+  const fill = (s, vars) => (vars ? String(s).replace(/\{(\w+)\}/g, (_, k) => (vars[k] == null ? '' : vars[k])) : s);
+  const raw = (key) => (STR[key] ? STR[key][lang()] || STR[key].en : key);
+  const t = (key, vars) => { const s = raw(key); return fill(s && typeof s === 'object' ? s.other : s, vars); };
+  // t with a count: picks the plural form for n and fills {n} with the formatted number
+  const tn = (key, n, vars) => { const s = raw(key); const f = s && typeof s === 'object' ? (s[form(n)] ?? s.other) : s; return fill(f, { n: num(n), ...(vars || {}) }); };
   const pick = (o) => (o && typeof o === 'object' ? o[lang()] || o.en : o);
   function applyText(root) {
     (root || document).querySelectorAll('[data-t]').forEach((el) => { el.textContent = t(el.dataset.t); });
@@ -129,6 +147,22 @@
   const $$ = (sel, root) => [...(root || document).querySelectorAll(sel)];
   const qs = (k) => new URLSearchParams(location.search).get(k);
   const initial = (name) => esc(String(name || '?').trim().charAt(0).toUpperCase());
+  // Arabic-Indic and Persian digits to 0-9 (mirrors server.js asciiDigits)
+  const digits = (v) => String(v == null ? '' : v).replace(/[\u0660-\u0669]/g, (c) => String(c.charCodeAt(0) - 0x660)).replace(/[\u06f0-\u06f9]/g, (c) => String(c.charCodeAt(0) - 0x6f0));
+  // a WhatsApp number as 971501234567, or '' (mirrors server.js normaliseNumber)
+  function phone(raw) {
+    const s = digits(raw).trim();
+    const intl = /^(\+|00)/.test(s);
+    let d = s.replace(/\D/g, '');
+    if (d.startsWith('00')) d = d.slice(2);
+    if (d.startsWith('9710')) d = '971' + d.slice(4);
+    if (d.startsWith('05') && d.length === 10 && !intl) d = '971' + d.slice(1);
+    else if (d.startsWith('5') && d.length === 9 && !intl) d = '971' + d;
+    if (d.startsWith('971') || !intl) return /^9715\d{8}$/.test(d) ? d : '';
+    return d.length >= 10 && d.length <= 15 ? d : '';
+  }
+  // shown back to the person so they can check it: +971 50 123 4567
+  const phoneShow = (d) => (/^9715\d{8}$/.test(d) ? `+971 ${d.slice(3, 5)} ${d.slice(5, 8)} ${d.slice(8)}` : d ? '+' + d : '');
   const waLink = (number, text) => `https://wa.me/${encodeURIComponent(number || '')}${text ? '?text=' + encodeURIComponent(text) : ''}`;
 
   async function api(path, body, method) {
@@ -205,7 +239,7 @@
   function footer() {
     const f = document.createElement('footer');
     f.className = 'site';
-    f.innerHTML = `<div class="in"><span data-t="footNote">${t('footNote')}</span><span><a href="/count" data-t="footCount">${t('footCount')}</a> · <a href="/about" data-t="howItWorks">${t('howItWorks')}</a> · <a href="/join" data-t="sell">${t('sell')}</a></span></div>`;
+    f.innerHTML = `<div class="in"><span data-t="footNote">${t('footNote')}</span><span><a href="/count" data-t="footCount">${t('footCount')}</a> · <a href="/about" data-t="howItWorks">${t('howItWorks')}</a> · <a href="/join" data-t="sell">${t('sell')}</a> · <a href="/policies" data-t="footPolicies">${t('footPolicies')}</a></span></div>`;
     document.body.appendChild(f);
   }
 
@@ -237,7 +271,7 @@
       if (a.reason === 'season') return { text: t('outSeason', { m: monthName((a.months || p.months || [1]).slice().sort((x, y) => x - y)[0]) }), cls: '' };
       return { text: t('paused'), cls: '' };
     }
-    if (p.mode === 'made') return { text: t('readyIn', { n: num(a.lead || p.lead || 7) }), cls: 'amber' };
+    if (p.mode === 'made') return { text: tn('readyIn', a.lead || p.lead || 7), cls: 'amber' };
     if (p.mode === 'season') return { text: t('inSeason'), cls: 'green' };
     if (a.left != null && a.left <= 5) return { text: t('leftN', { n: num(a.left) }), cls: 'amber' };
     return { text: t('readyNow'), cls: 'green' };
@@ -316,7 +350,7 @@
     yourName: { en: 'Your name', ar: 'اسمك' },
     yourWa: { en: 'WhatsApp number', ar: 'رقم واتساب' },
     errName: { en: 'Please add your name.', ar: 'أضف اسمك من فضلك.' },
-    errNumber: { en: 'Please check the WhatsApp number.', ar: 'تحقق من رقم واتساب.' },
+    errNumber: { en: 'Please check the WhatsApp number. For a number outside the UAE, start with + and the country code.', ar: 'تحقق من رقم واتساب. للرقم من خارج الإمارات، ابدأ بـ + ورمز الدولة.' },
     errConsent: { en: 'Please tick the box to agree.', ar: 'ضع علامة للموافقة من فضلك.' },
     errText: { en: 'Please write a message.', ar: 'اكتب رسالة من فضلك.' },
   });
@@ -326,7 +360,7 @@
   const me = { get: () => LS.get('ds-me', {}), set: (v) => LS.set('ds-me', { ...me.get(), ...v }) };
 
   window.DS = {
-    t, add, pick, lang, setLang, initLang, applyText, ICON, num, money, date, monthName, months, ago, esc, $, $$, qs, initial, waLink,
+    t, tn, add, pick, lang, setLang, initLang, applyText, ICON, num, money, date, monthName, months, ago, esc, $, $$, qs, initial, waLink, digits, phone, phoneShow,
     api, errText, LS, bag, mine, me, vid, src, track, nav, navPlain, footer, imgUrl, art, media, avatar, verifiedTag, testTag,
     availLabel, productCard, makerCard, shopCard, cover, accent, kindName, stars, skeletonGrid, toast, sheet, contactFields,
   };

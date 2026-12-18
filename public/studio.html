@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
 <title>My studio · Dhafra Share</title>
@@ -155,7 +156,9 @@ DS.add({
   s_tab_settings: { en: 'Shop settings', ar: 'إعدادات المتجر' },
   // states
   s_badH: { en: 'This studio link is not valid', ar: 'رابط الاستوديو هذا غير صالح' },
-  s_badP: { en: 'Check that you opened the full private link you saved when you set up your shop. If you have not set up a shop yet, you can start now.', ar: 'يجب فتح الرابط الخاص كاملاً كما حُفظ عند إنشاء متجرك. إن لم يكن لديك متجر بعد، يمكنك البدء الآن.' },
+  s_badP: { en: 'Check that you opened the full private link you saved when you set up your shop. Lost it? Ask the Dhafra Share team at the stall or through Report a problem. If you have no shop yet, you can start now.', ar: 'يجب فتح الرابط الخاص كاملاً كما حُفظ عند إنشاء متجرك. فقدته؟ اسأل فريق حصة الظفرة في الكشك أو عبر «الإبلاغ عن مشكلة». إن لم يكن لديك متجر بعد، يمكنك البدء الآن.' },
+  s_askTeam: { en: 'Report a problem', ar: 'الإبلاغ عن مشكلة' },
+  s_badLink: { en: 'That link did not work, so we opened the studio saved on this device.', ar: 'لم يعمل ذلك الرابط، لذا فتحنا الاستوديو المحفوظ على هذا الجهاز.' },
   s_noKeyH: { en: 'Open your studio from your private link', ar: 'يُفتح الاستوديو من رابطك الخاص' },
   s_noKeyP: { en: 'Your studio opens from the private link you saved when you set up your shop. On this device we do not have it yet.', ar: 'يُفتح الاستوديو من الرابط الخاص المحفوظ عند إنشاء متجرك. هذا الجهاز لا يحتفظ به بعد.' },
   s_setup: { en: 'Set up a shop', ar: 'إنشاء متجر' },
@@ -168,26 +171,26 @@ DS.add({
   s_actNow: { en: 'To do now', ar: 'مهام الآن' },
   s_allDone: { en: 'You are all caught up.', ar: 'لا توجد مهام الآن.' },
   s_allDoneP: { en: 'New orders, messages and low stock will show up here.', ar: 'ستظهر هنا الطلبات الجديدة والرسائل والمخزون القليل.' },
-  s_tNew: { en: '{n} new orders to accept', ar: '{n} طلبات جديدة بانتظار قبولك' },
+  s_tNew: { en: { one: '1 new order to accept', other: '{n} new orders to accept' }, ar: { one: 'طلب جديد بانتظار قبولك', two: 'طلبان جديدان بانتظار قبولك', few: '{n} طلبات جديدة بانتظار قبولك', other: '{n} طلباً جديداً بانتظار قبولك' } },
   s_tNew1: { en: '1 new order to accept', ar: 'طلب جديد بانتظار قبولك' },
   s_tNewD: { en: 'Accept or decline so the buyer knows.', ar: 'القبول أو الاعتذار، ليعرف المشتري.' },
-  s_tSend: { en: '{n} orders to send', ar: '{n} طلبات بانتظار الإرسال' },
+  s_tSend: { en: { one: '1 order to send', other: '{n} orders to send' }, ar: { one: 'طلب واحد بانتظار الإرسال', two: 'طلبان بانتظار الإرسال', few: '{n} طلبات بانتظار الإرسال', other: '{n} طلباً بانتظار الإرسال' } },
   s_tSend1: { en: '1 order to send', ar: 'طلب واحد بانتظار الإرسال' },
   s_tSendD: { en: 'Confirm payments and mark them sent as you go.', ar: 'تأكيد الدفع والإرسال أولاً بأول.' },
-  s_tClaim: { en: '{n} buyers say they paid', ar: '{n} مشترين أفادوا بالدفع' },
+  s_tClaim: { en: { one: '1 buyer says they paid', other: '{n} buyers say they paid' }, ar: { one: 'مشترٍ واحد أفاد بالدفع', two: 'مشتريان أفادا بالدفع', few: '{n} مشترين أفادوا بالدفع', other: '{n} مشترياً أفادوا بالدفع' } },
   s_tClaim1: { en: '1 buyer says they paid', ar: 'مشترٍ واحد أفاد بالدفع' },
   s_tClaimD: { en: 'Check the money arrived, then confirm.', ar: 'التحقق من وصول المبلغ، ثم التأكيد.' },
-  s_tMsg: { en: '{n} unread messages', ar: '{n} رسائل غير مقروءة' },
+  s_tMsg: { en: { one: '1 unread message', other: '{n} unread messages' }, ar: { one: 'رسالة واحدة غير مقروءة', two: 'رسالتان غير مقروءتين', few: '{n} رسائل غير مقروءة', other: '{n} رسالة غير مقروءة' } },
   s_tMsg1: { en: '1 unread message', ar: 'رسالة واحدة غير مقروءة' },
   s_tMsgD: { en: 'Buyers are waiting for your reply.', ar: 'المشترون بانتظار ردّك.' },
   s_tLow: { en: '{p}: {n} left', ar: '{p}: متبقٍ {n}' },
   s_tOut: { en: '{p} is sold out', ar: 'نفدت كمية {p}' },
   s_tLowD: { en: 'Update the stock or switch it to made to order.', ar: 'تحديث المخزون أو التحويل إلى «حسب الطلب».' },
-  s_tOcc: { en: '{o} closes in {n} days', ar: 'يُغلق حجز {o} خلال {n} أيام' },
+  s_tOcc: { en: { one: '{o} closes in 1 day', other: '{o} closes in {n} days' }, ar: { one: 'يُغلق حجز {o} خلال يوم', two: 'يُغلق حجز {o} خلال يومين', few: 'يُغلق حجز {o} خلال {n} أيام', other: 'يُغلق حجز {o} خلال {n} يوماً' } },
   s_tOcc0: { en: '{o} closes today', ar: 'يُغلق حجز {o} اليوم' },
   s_tOccD: { en: '{r} reserved, {c} confirmed so far.', ar: 'محجوز {r}، ومؤكد {c} حتى الآن.' },
   s_week: { en: 'Last 7 days', ar: 'آخر ٧ أيام' },
-  s_weekViews: { en: '{n} views of your shop and products', ar: '{n} مشاهدة لمتجرك ومنتجاتك' },
+  s_weekViews: { en: { one: '1 view of your shop and products', other: '{n} views of your shop and products' }, ar: { zero: 'لا مشاهدات لمتجرك ومنتجاتك بعد', one: 'مشاهدة واحدة لمتجرك ومنتجاتك', two: 'مشاهدتان لمتجرك ومنتجاتك', few: '{n} مشاهدات لمتجرك ومنتجاتك', other: '{n} مشاهدة لمتجرك ومنتجاتك' } },
   s_seeIns: { en: 'See insights', ar: 'عرض الإحصاءات' },
   s_nextOcc: { en: 'Next occasion', ar: 'المناسبة القادمة' },
   s_occLine: { en: 'Orders close {d} · ships by {s}', ar: 'يُغلق الحجز {d} · يُشحن قبل {s}' },
@@ -221,9 +224,9 @@ DS.add({
   s_src_link: { en: 'Links you or others shared', ar: 'روابط مشتركة منك أو من غيرك' },
   s_src_market: { en: 'Dhafra Share marketplace', ar: 'سوق حصة الظفرة' },
   s_top: { en: 'Your products, most viewed first', ar: 'منتجاتك، الأكثر مشاهدة أولاً' },
-  s_nViews: { en: '{n} views', ar: '{n} مشاهدة' },
+  s_nViews: { en: { one: '1 view', other: '{n} views' }, ar: { zero: 'لا مشاهدات', one: 'مشاهدة واحدة', two: 'مشاهدتان', few: '{n} مشاهدات', other: '{n} مشاهدة' } },
   s_nView1: { en: '1 view', ar: 'مشاهدة واحدة' },
-  s_nOrders: { en: '{n} orders', ar: '{n} طلبات' },
+  s_nOrders: { en: { one: '1 order', other: '{n} orders' }, ar: { zero: 'لا طلبات', one: 'طلب واحد', two: 'طلبان', few: '{n} طلبات', many: '{n} طلباً', other: '{n} طلب' } },
   s_nOrder1: { en: '1 order', ar: 'طلب واحد' },
   s_repeat: { en: 'Customers who came back', ar: 'عملاء عادوا للشراء' },
   s_repeatP: { en: '{r} of your {c} customers ordered more than once.', ar: '{r} من أصل {c} عملاء طلبوا أكثر من مرة.' },
@@ -237,7 +240,7 @@ DS.add({
   // products
   s_addProduct: { en: 'Add product', ar: 'إضافة منتج' },
   s_editProduct: { en: 'Edit product', ar: 'تعديل المنتج' },
-  s_pCount: { en: '{n} of {m} products', ar: '{n} من {m} منتجاً' },
+  s_pCount: { en: '{n} of {m} products', ar: 'المنتجات: {n} من {m}' },
   s_m_ready: { en: 'Ready now', ar: 'جاهز الآن' },
   s_m_made: { en: 'Made to order', ar: 'حسب الطلب' },
   s_m_season: { en: 'Seasonal', ar: 'موسمي' },
@@ -262,6 +265,10 @@ DS.add({
   s_unit: { en: 'Per', ar: 'لكل' },
   s_unitP: { en: '1 kg box, jar, piece', ar: 'علبة ١ كغ، برطمان، قطعة' },
   s_desc: { en: 'Description', ar: 'الوصف' },
+  s_allergens: { en: 'Ingredients and allergens', ar: 'المكوّنات ومسبّبات الحساسية' },
+  s_allergensP: { en: 'Dates, ghee, flour, sesame. Contains milk and wheat.', ar: 'تمر، سمن، طحين، سمسم. يحتوي على الحليب والقمح.' },
+  s_allergensH: { en: 'Optional, up to 300 characters. Name every ingredient, and say clearly if it has nuts, sesame, milk, eggs or wheat.', ar: 'اختياري، حتى ٣٠٠ حرف. يُذكر كل مكوّن، ويُوضَّح إن كان فيه مكسرات أو سمسم أو حليب أو بيض أو قمح.' },
+  s_errHidden: { en: 'The pilot team hid this after a report. Use the Report form to ask about it.', ar: 'أخفى فريق التجربة هذا بعد بلاغ. للاستفسار، يُستخدم نموذج الإبلاغ.' },
   s_availQ: { en: 'How is it available?', ar: 'كيف يتوفر؟' },
   s_stockQ: { en: 'How many do you have?', ar: 'كم لديك منه؟' },
   s_leadQ: { en: 'Days to make it', ar: 'أيام التجهيز' },
@@ -281,7 +288,8 @@ DS.add({
   s_delYes: { en: 'Delete', ar: 'حذف' },
   s_deleted: { en: 'Product deleted', ar: 'حُذف المنتج' },
   s_errPName: { en: 'Please add a product name.', ar: 'اسم المنتج مطلوب.' },
-  s_errPrice: { en: 'Please enter a price from 1 to 20,000.', ar: 'يجب أن يكون السعر من ١ إلى ٢٠٬٠٠٠.' },
+  s_errPrice: { en: 'Please enter a price from 1 to 20,000.', ar: 'يجب أن يكون السعر من 1 إلى 20,000.' },
+  s_errPriceWhole: { en: 'Please use whole dirhams, for example 12 or 13.', ar: 'استخدم دراهم كاملة، مثل 12 أو 13.' },
   s_errMonths: { en: 'Pick at least one month.', ar: 'يجب اختيار شهر واحد على الأقل.' },
   s_errMax: { en: 'You have reached the product limit.', ar: 'تم الوصول إلى الحد الأقصى للمنتجات.' },
   s_errStock: { en: 'Please enter a stock number.', ar: 'رقم المخزون مطلوب.' },
@@ -382,7 +390,7 @@ DS.add({
   s_fEmpty: { en: 'No followers yet. Buyers can follow your shop, or ask to be told when a product is back.', ar: 'لا متابعين بعد. يمكن للمشترين متابعة متجرك أو طلب إبلاغهم عند عودة منتج.' },
   s_reviews: { en: 'Reviews', ar: 'التقييمات' },
   s_rEmpty: { en: 'No reviews yet. Buyers can review after they confirm an order arrived.', ar: 'لا تقييمات بعد. يقيّم المشترون بعد تأكيد وصول الطلب.' },
-  s_avg: { en: '{a} average from {n} reviews', ar: 'متوسط {a} من {n} تقييمات' },
+  s_avg: { en: { one: '{a} from 1 review', other: '{a} average from {n} reviews' }, ar: { one: '{a} من تقييم واحد', two: 'متوسط {a} من تقييمين', few: 'متوسط {a} من {n} تقييمات', other: 'متوسط {a} من {n} تقييماً' } },
   s_avg1: { en: '{a} from 1 review', ar: '{a} من تقييم واحد' },
   // settings
   s_profile: { en: 'Your shop page', ar: 'صفحة متجرك' },
@@ -436,11 +444,11 @@ const U = (v) => '<bdi>' + esc(v) + '</bdi>';
 const TABS = ['today', 'insights', 'products', 'orders', 'messages', 'people', 'settings'];
 const MODES = ['ready', 'made', 'season'];
 const GROUP = { new: ['new'], send: ['accepted', 'paid'], done: ['sent', 'received', 'declined', 'cancelled'] };
-const E = (() => {
-  const q = DS.qs('e');
-  if (q) { try { localStorage.setItem('ds-studio', q); } catch {} return q; }
-  try { const v = localStorage.getItem('ds-studio'); return v ? v.replace(/^"|"$/g, '') : ''; } catch { return ''; }
-})();
+// The key from a link is saved on this device only after the server accepts it.
+// A wrong or cut-off link never replaces or removes a saved key that works.
+const savedKey = () => { try { const v = localStorage.getItem('ds-studio'); return v ? v.replace(/^"|"$/g, '') : ''; } catch { return ''; } };
+const linkKey = DS.qs('e') || '';
+let E = linkKey || savedKey();
 let D = null;
 let tab = TABS.includes(DS.qs('tab')) ? DS.qs('tab') : 'today';
 let oView = DS.qs('view') === 'occasions' ? 'occasions' : 'once';
@@ -449,7 +457,8 @@ const seen = new Set();
 const head = DS.$('#head'), tabsEl = DS.$('#tabs'), panel = DS.$('#panel');
 
 // ---------- helpers ----------
-const plural = (n, one, many, vars) => (n === 1 ? T(one, vars) : T(many, { n: num(n), ...(vars || {}) }));
+// plural forms come from DS.tn (Intl.PluralRules, so Arabic gets one, two, 3-10 and 11+); "one" is kept for old call sites
+const plural = (n, one, many, vars) => DS.tn(many, n, vars);
 const todayIso = () => new Date(Date.now() + 4 * 3600e3).toISOString().slice(0, 10);
 const daysTo = (iso) => Math.round((Date.parse(iso + 'T00:00:00Z') - Date.parse(todayIso() + 'T00:00:00Z')) / 864e5);
 const cityName = (id) => { if (!id || id === 'none') return T('s_noCity'); const c = D.config.cities.find((x) => x.id === id); return c ? DS.pick(c) : id; };
@@ -483,7 +492,7 @@ function todo() {
   D.make.filter((x) => x.open && x.products.length && daysTo(x.closes) <= 14).forEach((x) => {
     const r = x.products.reduce((s, p) => s + p.reserved, 0), c = x.products.reduce((s, p) => s + p.confirmed, 0);
     const n = daysTo(x.closes);
-    items.push({ ic: 'calendar', cls: 'amber', title: n <= 0 ? T('s_tOcc0', { o: DS.pick(x) }) : T('s_tOcc', { o: DS.pick(x), n: num(n) }), d: T('s_tOccD', { r: num(r), c: num(c) }), go: ['orders', 'occasions'] });
+    items.push({ ic: 'calendar', cls: 'amber', title: n <= 0 ? T('s_tOcc0', { o: DS.pick(x) }) : DS.tn('s_tOcc', n, { o: DS.pick(x) }), d: T('s_tOccD', { r: num(r), c: num(c) }), go: ['orders', 'occasions'] });
   });
   if (send) items.push({ ic: 'truck', title: plural(send, 's_tSend1', 's_tSend'), d: T('s_tSendD'), go: ['orders', 'send'] });
   // buyers who say they paid come first: money is what a maker checks most
@@ -508,7 +517,9 @@ async function act(body, opt) {
   }
   return r;
 }
-const ERR = { name: 'errName', number: 'errNumber', link: 's_errLink', pname: 's_errPName', price: 's_errPrice', months: 's_errMonths', max: 's_errMax', stock: 's_errStock', state: 's_errState', text: 'errText' };
+// kinds of goods that are food (same list as the server): these show "Ingredients and allergens"
+const FOOD = ['dates', 'sweets', 'spices', 'honey'];
+const ERR = { hidden: 's_errHidden', name: 'errName', number: 'errNumber', link: 's_errLink', pname: 's_errPName', price: 's_errPrice', priceWhole: 's_errPriceWhole', months: 's_errMonths', max: 's_errMax', stock: 's_errStock', state: 's_errState', text: 'errText' };
 const errOf = (r) => DS.errText(r, ERR);
 
 // ---------- frame ----------
@@ -573,7 +584,7 @@ function today() {
     ${items.length ? items.map((it) => `<button class="todo" type="button" data-go="${it.go[0]}" data-sub="${esc(it.go[1] || '')}"><span class="ic ${it.cls || ''}">${I[it.ic]}</span><span><b>${esc(it.title)}</b><span class="small">${esc(it.d)}</span></span><span class="chev">${I.next}</span></button>`).join('')
       : `<div class="card flat" style="text-align:center;padding:28px 20px"><h3>${T('s_allDone')}</h3><p class="small" style="margin:0">${T('s_allDoneP')}</p></div>`}
     <div class="sec"><h2>${T('s_week')}</h2></div>
-    <button class="todo" type="button" data-go="insights"><span class="ic">${I.eye}</span><span><b>${esc(T('s_weekViews', { n: num(week) }))}</b><span class="small">${T('s_seeIns')}</span></span><span class="chev">${I.next}</span></button>
+    <button class="todo" type="button" data-go="insights"><span class="ic">${I.eye}</span><span><b>${esc(DS.tn('s_weekViews', week))}</b><span class="small">${T('s_seeIns')}</span></span><span class="chev">${I.next}</span></button>
     ${occ ? `<div class="sec"></div>${occ}` : ''}
     <div class="sec"></div>
     <div class="quick">
@@ -585,23 +596,6 @@ function today() {
 function afterToday() {
   DS.$$('[data-go]', panel).forEach((b) => b.addEventListener('click', () => setTab(b.dataset.go, b.dataset.sub || null)));
   const s = DS.$('#share', panel); s && s.addEventListener('click', shareShop);
-  const saveCover = async (id) => {
-    const m = D.maker;
-    const r = await act({ action: 'profile', name: m.name, town: m.town, story: m.story, wa: m.wa, payLink: m.payLink, cash: m.cash, photo: m.photo || null, cover: id, accent: m.accent || null }, { toast: T('s_saved') });
-    if (r.ok) { const z = DS.$('#coverz', panel); z.innerHTML = coverBox(D.maker); DSM.swap(z); bindCover(); }
-  };
-  const bindCover = () => {
-    const inp = DS.$('#pcover', panel);
-    inp && inp.addEventListener('change', async (e) => {
-      const file = e.target.files[0]; if (!file) return;
-      const lbl = DS.$('#cvl span', panel); if (lbl) lbl.textContent = T('s_uploading');
-      const id = await upload(file).catch(() => null);
-      if (!id) { if (lbl) lbl.textContent = T('s_coverAdd'); DS.toast(esc(T('s_upErr'))); return; }
-      saveCover(id);
-    });
-    const rm = DS.$('#cvrm', panel); rm && rm.addEventListener('click', () => saveCover(null));
-  };
-  bindCover();
   const ro = DS.$('#reopen', panel); ro && ro.addEventListener('click', () => act({ action: 'reopen' }, { toast: T('s_openedT') }));
 }
 async function shareShop() {
@@ -729,13 +723,14 @@ function productSheet(p) {
     <div class="field"><span class="label">${T('s_photos')}</span><div class="ph" id="ph"></div><span class="hint">${esc(T('s_photosH', { n: num(C.maxPhotos) }))}</span></div>
     <label class="field"><span class="label">${T('s_pname')}</span><input type="text" name="name" maxlength="60" value="${esc(p ? p.name : '')}"></label>
     <label class="field"><span class="label">${T('s_kind')}</span><select name="kind">${C.kinds.map((k) => `<option value="${esc(k.id)}" ${p && p.kind === k.id ? 'selected' : ''}>${esc(DS.pick(k))}</option>`).join('')}</select></label>
-    <div class="fields"><label class="field"><span class="label">${T('s_price')}</span><input type="number" name="price" min="1" max="20000" inputmode="numeric" dir="ltr" value="${p ? esc(p.price) : ''}"></label>
+    <div class="fields"><label class="field"><span class="label">${T('s_price')}</span><input type="text" name="price" inputmode="numeric" autocomplete="off" dir="ltr" value="${p ? esc(p.price) : ''}"></label>
       <label class="field"><span class="label">${T('s_unit')}</span><input type="text" name="unit" maxlength="30" placeholder="${esc(T('s_unitP'))}" value="${esc(p ? p.unit : '')}"></label></div>
     <label class="field"><span class="label">${T('s_desc')}</span><textarea name="desc" maxlength="800">${esc(p ? p.desc : '')}</textarea></label>
+    <label class="field ${FOOD.includes(p ? p.kind : C.kinds[0].id) ? '' : 'hidden'}" id="algf"><span class="label">${T('s_allergens')}</span><textarea name="allergens" maxlength="300" rows="2" placeholder="${esc(T('s_allergensP'))}">${esc(p ? p.allergens || '' : '')}</textarea><span class="hint">${T('s_allergensH')}</span></label>
     <div class="field"><span class="label">${T('s_availQ')}</span><div class="seg full" id="mseg">${MODES.map((m) => `<button type="button" data-mode="${m}" aria-pressed="${s.mode === m}">${T('s_m_' + m)}</button>`).join('')}</div><span class="hint" id="mhint"></span></div>
     <div id="mfields"></div>
     <label class="switchrow"><span><b>${T('s_standing')}</b><span class="small">${T('s_standingD')}</span></span><span class="switch"><input type="checkbox" name="standing" ${s.standing ? 'checked' : ''}></span></label>
-    <label class="field ${s.standing ? '' : 'hidden'}" id="capf"><span class="label">${T('s_cap')}</span><input type="number" name="cap" min="1" max="999" inputmode="numeric" dir="ltr" value="${esc(s.cap)}"><span class="hint">${T('s_capH')}</span></label>
+    <label class="field ${s.standing ? '' : 'hidden'}" id="capf"><span class="label">${T('s_cap')}</span><input type="text" name="cap" inputmode="numeric" autocomplete="off" dir="ltr" value="${esc(s.cap)}"><span class="hint">${T('s_capH')}</span></label>
     <p class="error hidden" id="perr" role="alert"></p>
     <button class="btn lg wide" type="submit" id="psave" style="margin-top:6px">${T('s_save')}</button>
     ${isNew ? '' : `<div id="delz" style="text-align:center;margin-top:18px"><button type="button" class="textbtn warn" id="del">${T('s_delete')}</button></div>`}
@@ -746,16 +741,16 @@ function productSheet(p) {
   const showErr = (msg) => { perr.textContent = msg; perr.classList.remove('hidden'); DSM.nudge(perr); };
   const readMode = () => {
     const st = f.elements.stock, ld = f.elements.lead;
-    if (st) s.stock = parseInt(st.value, 10) || 0;
-    if (ld) s.lead = parseInt(ld.value, 10) || 7;
+    if (st) s.stock = parseInt(DS.digits(st.value), 10) || 0;
+    if (ld) s.lead = parseInt(DS.digits(ld.value), 10) || 7;
   };
   function renderMode() {
     el.querySelector('#mhint').textContent = T('s_mx_' + s.mode);
     let h = '';
-    if (s.mode === 'ready') h = `<label class="field"><span class="label">${T('s_stockQ')}</span><input type="number" name="stock" min="0" max="9999" inputmode="numeric" dir="ltr" value="${esc(s.stock)}"></label>`;
-    if (s.mode === 'made') h = `<label class="field"><span class="label">${T('s_leadQ')}</span><input type="number" name="lead" min="1" max="60" inputmode="numeric" dir="ltr" value="${esc(s.lead)}"><span class="hint">${T('s_leadH')}</span></label>`;
+    if (s.mode === 'ready') h = `<label class="field"><span class="label">${T('s_stockQ')}</span><input type="text" name="stock" inputmode="numeric" autocomplete="off" dir="ltr" value="${esc(s.stock)}"></label>`;
+    if (s.mode === 'made') h = `<label class="field"><span class="label">${T('s_leadQ')}</span><input type="text" name="lead" inputmode="numeric" autocomplete="off" dir="ltr" value="${esc(s.lead)}"><span class="hint">${T('s_leadH')}</span></label>`;
     if (s.mode === 'season') h = `<div class="field"><span class="label">${T('s_monthsQ')}</span><div class="monthsg" id="mg">${Array.from({ length: 12 }, (_, i) => i + 1).map((m) => `<button type="button" class="chip" data-m="${m}" aria-pressed="${s.months.includes(m)}">${esc(DS.date('2027-' + String(m).padStart(2, '0') + '-15', { month: 'short' }))}</button>`).join('')}</div></div>
-      <label class="field"><span class="label">${T('s_seasonStock')}</span><input type="number" name="stock" min="0" max="9999" inputmode="numeric" dir="ltr" value="${esc(s.stock)}"><span class="hint">${T('s_seasonStockH')}</span></label>`;
+      <label class="field"><span class="label">${T('s_seasonStock')}</span><input type="text" name="stock" inputmode="numeric" autocomplete="off" dir="ltr" value="${esc(s.stock)}"><span class="hint">${T('s_seasonStockH')}</span></label>`;
     const mf = el.querySelector('#mfields'); mf.innerHTML = h;
     mf.querySelectorAll('[data-m]').forEach((b) => b.addEventListener('click', () => {
       const m = Number(b.dataset.m); s.months = s.months.includes(m) ? s.months.filter((x) => x !== m) : [...s.months, m];
@@ -786,6 +781,7 @@ function productSheet(p) {
   }
   renderPhotos();
 
+  f.elements.kind.addEventListener('change', () => el.querySelector('#algf').classList.toggle('hidden', !FOOD.includes(f.elements.kind.value)));
   f.elements.standing.addEventListener('change', () => { s.standing = f.elements.standing.checked; el.querySelector('#capf').classList.toggle('hidden', !s.standing); });
   f.addEventListener('submit', async (e) => {
     e.preventDefault(); readMode();
@@ -794,7 +790,7 @@ function productSheet(p) {
     const btn = el.querySelector('#psave'); btn.disabled = true;
     const r = await act({
       action: 'product', id: p ? p.id : undefined, name: f.elements.name.value, kind: f.elements.kind.value, price: f.elements.price.value,
-      unit: f.elements.unit.value, desc: f.elements.desc.value, photos: s.photos, mode: s.mode, stock: s.stock, lead: s.lead, months: s.months,
+      unit: f.elements.unit.value, desc: f.elements.desc.value, allergens: FOOD.includes(f.elements.kind.value) ? f.elements.allergens.value : '', photos: s.photos, mode: s.mode, stock: s.stock, lead: s.lead, months: s.months,
       standing: s.standing, cap: f.elements.cap.value, active: p ? p.active : true,
     }, { toast: T('s_saved'), swap: p ? `[data-pid="${CSS.escape(p.id)}"]` : '.card:last-child .prow:first-child' });
     btn.disabled = false;
@@ -986,7 +982,7 @@ function people() {
   return `<div class="sec"><h2>${T('s_followers')} <span class="small num">${num(f.length)}</span></h2></div>
     <div class="note" style="margin-bottom:12px">${I.chat}<span>${T('s_followNote')}</span></div>
     <div class="card">${f.length ? `<ul class="list">${f.map((x) => `<li>${DS.avatar({ name: x.name }, 'sm')}<div class="grow"><b style="font-weight:620">${esc(x.name)}</b><div class="small">${esc(x.product ? T('s_waitsFor', { p: iso(x.product) }) : T('s_since', { d: DS.date(new Date(x.at).toISOString()) }))}</div></div>${waBtn(x.wa, x.product ? 'back' : 'follow', { b: x.name, p: x.product || '' })}</li>`).join('')}</ul>` : `<div class="empty">${I.heart}<p>${T('s_fEmpty')}</p></div>`}</div>
-    <div class="sec"><h2>${T('s_reviews')}</h2>${rating.count ? `<p class="small">${DS.stars(rating.avg)} ${esc(rating.count === 1 ? T('s_avg1', { a: num(rating.avg) }) : T('s_avg', { a: num(rating.avg), n: num(rating.count) }))}</p>` : ''}</div>
+    <div class="sec"><h2>${T('s_reviews')}</h2>${rating.count ? `<p class="small">${DS.stars(rating.avg)} ${esc(DS.tn('s_avg', rating.count, { a: num(rating.avg) }))}</p>` : ''}</div>
     <div class="card">${D.reviews.length ? D.reviews.map((r) => `<div class="rev"><div class="row between"><span class="stars-l">${DS.stars(r.stars)}</span><span class="tiny">${esc(DS.date(new Date(r.at).toISOString(), { day: 'numeric', month: 'short', year: 'numeric' }))}</span></div>
       ${r.text ? `<p class="body" style="margin:6px 0 4px">${esc(r.text)}</p>` : ''}<div class="small">${esc(r.name)}${r.product ? ' · ' + esc(r.product) : ''}</div></div>`).join('') : `<div class="empty">${I.star}<p>${T('s_rEmpty')}</p></div>`}</div>`;
 }
@@ -1044,6 +1040,23 @@ function afterSettings() {
     const r = await act({ action: 'profile', name: m.name, town: m.town, story: m.story, wa: m.wa, payLink: m.payLink, cash: m.cash, photo: id, cover: m.cover || null, accent: m.accent || null }, { toast: T('s_saved') });
     if (r.ok) DSM.pop(DS.$('.avatar.pick', panel));
   });
+  const saveCover = async (id) => {
+    const m = D.maker;
+    const r = await act({ action: 'profile', name: m.name, town: m.town, story: m.story, wa: m.wa, payLink: m.payLink, cash: m.cash, photo: m.photo || null, cover: id, accent: m.accent || null }, { toast: T('s_saved') });
+    if (r.ok) { const z = DS.$('#coverz', panel); z.innerHTML = coverBox(D.maker); DSM.swap(z); bindCover(); }
+  };
+  const bindCover = () => {
+    const inp = DS.$('#pcover', panel);
+    inp && inp.addEventListener('change', async (e) => {
+      const file = e.target.files[0]; if (!file) return;
+      const lbl = DS.$('#cvl span', panel); if (lbl) lbl.textContent = T('s_uploading');
+      const id = await upload(file).catch(() => null);
+      if (!id) { if (lbl) lbl.textContent = T('s_coverAdd'); DS.toast(esc(T('s_upErr'))); return; }
+      saveCover(id);
+    });
+    const rm = DS.$('#cvrm', panel); rm && rm.addEventListener('click', () => saveCover(null));
+  };
+  bindCover();
   const ro = DS.$('#reopen', panel); ro && ro.addEventListener('click', () => act({ action: 'reopen' }, { toast: T('s_openedT'), swap: '#shopstate' }));
   const cs = DS.$('#closeShop', panel);
   cs && cs.addEventListener('click', () => {
@@ -1064,15 +1077,23 @@ function state(icon, h, p, actions) {
   const svg = panel.querySelector('.bigstate .ic svg'); svg && svg.classList.add('ic');
 }
 function bad() {
-  if (!DS.qs('e')) { try { localStorage.removeItem('ds-studio'); } catch {} }
+  // a bad link with a different key saved on this device: open the saved studio instead
+  const saved = savedKey();
+  if (E === linkKey && saved && saved !== E) {
+    E = saved;
+    try { const u = new URL(location.href); u.searchParams.delete('e'); history.replaceState(null, '', u.pathname + u.search); } catch {}
+    DS.toast(esc(T('s_badLink')), 6000);
+    return load();
+  }
   D = null;
-  state('x', T('s_badH'), T('s_badP'), `<a class="btn lg" href="/join">${T('s_setup')}</a>`);
+  state('x', T('s_badH'), T('s_badP'), `<div class="row wrap-ok" style="justify-content:center;gap:10px"><a class="btn lg line" href="/report">${T('s_askTeam')}</a><a class="btn lg" href="/join">${T('s_setup')}</a></div>`);
 }
 async function load(quiet) {
   if (!E) { state('user', T('s_noKeyH'), T('s_noKeyP'), `<a class="btn lg" href="/join">${T('s_setup')}</a>`); return; }
   if (!quiet && !D) panel.innerHTML = `<div class="skel title" style="margin-top:8px"></div><div class="kpis"><div class="skel" style="height:96px"></div><div class="skel" style="height:96px"></div><div class="skel" style="height:96px"></div></div><div class="skel" style="height:180px;margin-top:14px"></div>`;
   const r = await DS.api('/api/studio?e=' + encodeURIComponent(E));
   if (r.status === 403) return bad();
+  if (r.ok && E && E !== savedKey()) { try { localStorage.setItem('ds-studio', E); } catch {} }
   if (!r.ok) { if (!D) state('x', T('s_err'), '', `<button class="btn lg" type="button" onclick="load()">${T('s_retry')}</button>`); return; }
   const first = !D;
   const changed = first || JSON.stringify(r.data) !== JSON.stringify(D);

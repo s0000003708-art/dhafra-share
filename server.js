@@ -19,13 +19,16 @@ const PAGES = {
   '/': 'index.html', '/bag': 'bag.html', '/o': 'order.html', '/q': 'thread.html', '/me': 'me.html',
   '/reserve': 'reserve.html', '/join': 'join.html', '/studio': 'studio.html', '/card': 'card.html',
   '/ops': 'ops.html', '/count': 'count.html', '/about': 'about.html',
+  '/policies': 'policies.html', '/terms': 'terms.html', '/privacy': 'privacy.html', '/rules': 'rules.html', '/refunds': 'refunds.html', '/report': 'report.html',
 };
-const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg', '.png': 'image/png', '.ico': 'image/x-icon' };
+const TYPES = { '.txt': 'text/plain; charset=utf-8', '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg', '.png': 'image/png', '.ico': 'image/x-icon' };
 
 // ---------- small helpers ----------
+// Arabic-Indic (٠-٩) and Persian (۰-۹) digits become 0-9, so a number or price typed on an Arabic keyboard works
+const asciiDigits = (v) => String(v == null ? '' : v).replace(/[\u0660-\u0669]/g, (c) => String(c.charCodeAt(0) - 0x660)).replace(/[\u06f0-\u06f9]/g, (c) => String(c.charCodeAt(0) - 0x6f0));
 const token = (n) => crypto.randomBytes(n).toString('base64url');
 const clean = (v, max) => String(v == null ? '' : v).replace(/[\u0000-\u0009\u000b-\u001f<>]/g, ' ').trim().slice(0, max);
-const int = (v, lo, hi) => { const n = parseInt(v, 10); return Number.isFinite(n) && n >= lo && n <= hi ? n : null; };
+const int = (v, lo, hi) => { const n = parseInt(asciiDigits(v), 10); return Number.isFinite(n) && n >= lo && n <= hi ? n : null; };
 const uaeNow = () => new Date(Date.now() + 4 * 3600e3);
 const today = () => uaeNow().toISOString().slice(0, 10);
 const thisMonth = () => uaeNow().getUTCMonth() + 1;
@@ -34,13 +37,23 @@ const occById = (id) => config.occasions.find((o) => o.id === id);
 const ok = (body, code = 200) => ({ code, body });
 const fail = (error, code = 400) => ({ noSave: true, value: { code, body: { error } } });
 const nextId = (db, key, prefix, width = 3) => { db.seq[key] = (db.seq[key] || 0) + 1; return prefix + String(db.seq[key]).padStart(width, '0'); };
-const slugify = (s) => String(s || '').toLowerCase().normalize('NFKD').replace(/[^\w\s-]/g, '').trim().replace(/[\s_-]+/g, '-').slice(0, 28);
+// Arabic letters are spelled in Latin letters so an Arabic shop name still gets a readable link (تمور الظفرة -> tmwr-alzfra)
+const AR_LATIN = { 'ا': 'a', 'أ': 'a', 'إ': 'i', 'آ': 'a', 'ٱ': 'a', 'ب': 'b', 'ت': 't', 'ث': 'th', 'ج': 'j', 'ح': 'h', 'خ': 'kh', 'د': 'd', 'ذ': 'dh', 'ر': 'r', 'ز': 'z', 'س': 's', 'ش': 'sh', 'ص': 's', 'ض': 'd', 'ط': 't', 'ظ': 'z', 'ع': 'a', 'غ': 'gh', 'ف': 'f', 'ق': 'q', 'ك': 'k', 'ل': 'l', 'م': 'm', 'ن': 'n', 'ه': 'h', 'ة': 'a', 'و': 'w', 'ي': 'y', 'ى': 'a', 'ئ': 'y', 'ؤ': 'w', 'ء': '', 'پ': 'p', 'چ': 'ch', 'گ': 'g', 'ڤ': 'v', 'ی': 'y', 'ک': 'k' };
+const latin = (s) => asciiDigits(s).replace(/[\u064b-\u065f\u0670\u0640]/g, '').replace(/[\u0600-\u06ff]/g, (c) => (c in AR_LATIN ? AR_LATIN[c] : ' '));
+const slugify = (s) => latin(String(s || '')).toLowerCase().normalize('NFKD').replace(/[^\w\s-]/g, '').trim().replace(/[\s_-]+/g, '-').replace(/^-|-$/g, '').slice(0, 28).replace(/-$/, '');
 
+// A WhatsApp number as digits with the country code (971501234567), or '' if it cannot be one.
+// Without + or 00 it must be a UAE mobile (05x, 5x, 9715x). "+971 0 5x" drops the extra 0.
+// Another country needs + or 00 and its code. Mirrored in public/ui.js (DS.phone).
 function normaliseNumber(raw) {
-  let d = String(raw || '').replace(/\D/g, '');
+  const s = asciiDigits(raw).trim();
+  const intl = /^(\+|00)/.test(s);
+  let d = s.replace(/\D/g, '');
   if (d.startsWith('00')) d = d.slice(2);
-  if (d.startsWith('05') && d.length === 10) d = '971' + d.slice(1);
-  if (d.startsWith('5') && d.length === 9) d = '971' + d;
+  if (d.startsWith('9710')) d = '971' + d.slice(4);
+  if (d.startsWith('05') && d.length === 10 && !intl) d = '971' + d.slice(1);
+  else if (d.startsWith('5') && d.length === 9 && !intl) d = '971' + d;
+  if (d.startsWith('971') || !intl) return /^9715\d{8}$/.test(d) ? d : '';
   return d.length >= 10 && d.length <= 15 ? d : '';
 }
 function cleanLink(raw) {
@@ -51,11 +64,14 @@ function cleanLink(raw) {
 
 function send(res, code, body, type, extra) {
   const isJson = typeof body !== 'string' && !Buffer.isBuffer(body);
-  res.writeHead(code, {
+  const headers = {
     'Content-Type': type || (isJson ? 'application/json; charset=utf-8' : 'text/plain; charset=utf-8'),
     'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'X-Robots-Tag': 'noindex', 'Referrer-Policy': 'no-referrer',
     ...(extra || {}),
-  });
+  };
+  // extra may switch a header off with null (public pages drop noindex)
+  Object.keys(headers).forEach((k) => { if (headers[k] == null) delete headers[k]; });
+  res.writeHead(code, headers);
   res.end(isJson ? JSON.stringify(body) : body);
 }
 function readBody(req, limit = 40000) {
@@ -68,7 +84,8 @@ function readBody(req, limit = 40000) {
 }
 
 // ---------- products and availability ----------
-const live = (m) => m && m.claimed && !m.deleted;
+// a shop the operator hid after a report is not public anywhere until the operator shows it again
+const live = (m) => m && m.claimed && !m.deleted && !m.hidden;
 const makerOf = (db, id) => db.makers.find((m) => m.id === id);
 const productsOf = (db, m) => db.products.filter((p) => p.maker === m.id && !p.deleted);
 const inSeason = (p) => p.mode !== 'season' || (p.months || []).includes(thisMonth());
@@ -116,7 +133,11 @@ function reservedFor(db, productId, occId, exceptOrderId) {
   }
   return n;
 }
-const leftFor = (db, p, occId, except) => Math.max(0, (p.cap || 0) - reservedFor(db, p.id, occId, except));
+// a seasonal product can be reserved only for occasions that ship in one of its months
+const shipMonth = (occ) => Number(String(occ.ships).slice(5, 7));
+const fitsSeason = (p, occ) => p.mode !== 'season' || (p.months || []).includes(shipMonth(occ));
+const offSeason = (p) => config.occasions.filter((o) => !fitsSeason(p, o)).map((o) => o.id);
+const leftFor = (db, p, occId, except) => { const occ = occById(occId); return occ && !fitsSeason(p, occ) ? 0 : Math.max(0, (p.cap || 0) - reservedFor(db, p.id, occId, except)); };
 
 function snapshot(p, qty) {
   return { product: p.id, name: p.name, unit: p.unit, kind: p.kind, price: p.price, photo: (p.photos || [])[0] || null, qty };
@@ -134,7 +155,7 @@ function makerCard(db, m) {
   const ps = productsOf(db, m).filter((p) => p.active);
   return {
     slug: m.slug, name: m.name, town: m.town, story: m.story, photo: m.photo || null, cover: m.cover || null, accent: m.accent || null, verified: !!m.verified, test: !!m.test, open: !m.off,
-    since: m.created, products: ps.length, followers: db.follows.filter((f) => f.maker === m.id && f.active).length,
+    since: m.created, hasWa: !!m.wa, products: ps.length, followers: db.follows.filter((f) => f.maker === m.id && f.active).length,
     rating: ratingOf(db, (r) => r.maker === m.id), kinds: [...new Set(ps.map((p) => p.kind))],
   };
 }
@@ -151,8 +172,9 @@ function productCard(db, p, m) {
 
 function productFull(db, p, m) {
   return {
-    ...productCard(db, p, m), desc: p.desc || '', photos: p.photos || [],
+    ...productCard(db, p, m), desc: p.desc || '', allergens: p.allergens || '', photos: p.photos || [],
     left: p.standing ? Object.fromEntries(config.occasions.map((o) => [o.id, leftFor(db, p, o.id)])) : null,
+    offSeason: p.standing ? offSeason(p) : [],
     reviews: db.reviews.filter((r) => (r.products || []).includes(p.id)).slice(-12).reverse().map(reviewView),
     more: productsOf(db, m).filter((x) => x.active && x.id !== p.id).slice(0, 4).map((x) => productCard(db, x, m)),
     makerFull: makerCard(db, m),
@@ -245,8 +267,8 @@ function studioView(db, stats, m) {
     products: ps.filter((p) => p.standing).map((p) => ({ id: p.id, name: p.name, unit: p.unit, cap: p.cap, reserved: reservedFor(db, p.id, x.id), confirmed: db.orders.filter((o) => o.type === 'standing' && !o.cancelled && o.occasions.includes(x.id) && statusFor(o, x.id) === 'confirmed').reduce((s, o) => s + linesFor(o, x.id).filter((l) => l.product === p.id).reduce((a, l) => a + l.qty, 0), 0) })),
   }));
   return {
-    maker: { id: m.id, code: m.code, slug: m.slug, name: m.name, town: m.town, story: m.story, wa: m.wa, payLink: m.payLink, cash: !!m.cash, photo: m.photo || null, cover: m.cover || null, accent: m.accent || null, verified: !!m.verified, test: !!m.test, off: !!m.off, created: m.created },
-    products: ps.map((p) => ({ ...p, avail: availability(p, m), left: p.standing ? Object.fromEntries(config.occasions.map((o) => [o.id, leftFor(db, p, o.id)])) : null })),
+    maker: { id: m.id, code: m.code, slug: m.slug, name: m.name, town: m.town, story: m.story, wa: m.wa, payLink: m.payLink, cash: !!m.cash, photo: m.photo || null, cover: m.cover || null, accent: m.accent || null, verified: !!m.verified, test: !!m.test, off: !!m.off, hidden: !!m.hidden, created: m.created },
+    products: ps.map((p) => ({ ...p, avail: availability(p, m), left: p.standing ? Object.fromEntries(config.occasions.map((o) => [o.id, leftFor(db, p, o.id)])) : null, offSeason: p.standing ? offSeason(p) : [] })),
     orders, make,
     threads: db.threads.filter((t) => t.maker === m.id).sort((a, b) => (b.msgs.at(-1) || {}).at - (a.msgs.at(-1) || {}).at).map((t) => ({ ...threadView(t, 'm'), wa: t.wa })),
     followers: db.follows.filter((f) => f.maker === m.id && f.active).map((f) => ({ name: f.name, wa: f.wa, at: f.at, product: f.productName || null })),
@@ -257,6 +279,10 @@ function studioView(db, stats, m) {
 }
 
 // ---------- validation for maker profile and products ----------
+// kinds of goods that are food: these may carry an "Ingredients and allergens" line
+const FOOD = ['dates', 'sweets', 'spices', 'honey'];
+// reasons a visitor can give when reporting a shop or product (fixed list; see /rules)
+const REPORT_REASONS = ['prohibited', 'unsafe', 'misleading', 'counterfeit', 'photo', 'order', 'scam', 'privacy', 'other'];
 function profileFrom(b) {
   const name = clean(b.name, 60);
   const wa = normaliseNumber(b.wa);
@@ -268,7 +294,10 @@ function profileFrom(b) {
 }
 function productFrom(b) {
   const name = clean(b.name, 60);
-  const price = int(b.price, 1, 20000);
+  // whole dirhams only: "12.5" is refused with a clear message, never cut silently
+  const priceRaw = asciiDigits(b.price).replace(/[,\u066c\s]/g, '').replace(/\u066b/g, '.');
+  if (/^\d+\.\d*[1-9]\d*$/.test(priceRaw)) return { error: 'priceWhole' };
+  const price = int(priceRaw.replace(/\.0*$/, ''), 1, 20000);
   const kind = config.kinds.some((k) => k.id === b.kind) ? b.kind : 'other';
   const mode = ['ready', 'made', 'season'].includes(b.mode) ? b.mode : 'ready';
   if (!name) return { error: 'pname' };
@@ -277,7 +306,7 @@ function productFrom(b) {
   if (mode === 'season' && !months.length) return { error: 'months' };
   const photos = Array.isArray(b.photos) ? b.photos.filter((x) => /^[\w-]{6,40}$/.test(x)).slice(0, config.maxPhotos) : [];
   return {
-    name, kind, mode, price, photos, months,
+    name, kind, mode, price, photos, months, allergens: FOOD.includes(kind) ? clean(b.allergens, 300) : '',
     unit: clean(b.unit, 30), desc: clean(b.desc, 800),
     stock: int(b.stock, 0, 9999) ?? 0, lead: int(b.lead, 1, 60) ?? 7,
     standing: !!b.standing, cap: b.standing ? (int(b.cap, 1, 999) ?? 10) : 0, active: b.active !== false,
@@ -385,14 +414,21 @@ async function api(req, res, url) {
       if (!name) return fail('name');
       if (!wa) return fail('number');
       if (b.consent !== true) return fail('consent');
+      if (b.terms !== true) return fail('terms');
       if (!delivery) return fail('delivery');
       if (delivery !== 'collect' && !city) return fail('city');
-      const groups = {};
+      // the same product on two lines counts as one line: stock is checked against the total
+      const want = new Map();
       for (const it of (Array.isArray(b.items) ? b.items : []).slice(0, 40)) {
         const p = db.products.find((x) => x.id === it.product && !x.deleted);
         const m = p && makerOf(db, p.maker);
         const qty = int(it.qty, 1, 99);
         if (!p || !live(m) || !qty) return fail('item');
+        want.set(p, (want.get(p) || 0) + qty);
+      }
+      const groups = {};
+      for (const [p, qty] of want) {
+        const m = makerOf(db, p.maker);
         const a = availability(p, m);
         if (!a.buy) return fail('unavailable');
         if (a.max && qty > a.max) return fail('stock');
@@ -412,14 +448,16 @@ async function api(req, res, url) {
       const made = [];
       for (const [mid, list] of Object.entries(groups)) {
         const m = makerOf(db, mid);
-        list.forEach(({ p, qty }) => { if (p.mode !== 'made' && p.stock > 0) p.stock -= qty; });
+        // only products with a stock count lose stock; the order remembers what it took so a cancel gives back exactly that
+        const taken = {};
+        list.forEach(({ p, qty }) => { if (p.mode !== 'made' && p.stock > 0) { const n = Math.min(qty, p.stock); p.stock -= n; taken[p.id] = n; } });
         const lead = Math.max(0, ...list.map(({ p }) => (p.mode === 'made' ? p.lead || 7 : 1)));
         const o = {
           id: nextId(db, 'order', 'R', 4), t: token(12), maker: mid, type: 'once',
           lines: list.map(({ p, qty }) => snapshot(p, qty)), delivery, city: delivery === 'collect' ? 'al-dhafra' : city,
-          name, wa, note: clean(b.note, 300), consentAt: Date.now(), created: Date.now(), src: ['qr', 'link', 'market'].includes(b.src) ? b.src : 'market',
+          name, wa, note: clean(b.note, 300), consentAt: Date.now(), termsAt: Date.now(), created: Date.now(), src: ['qr', 'link', 'market'].includes(b.src) ? b.src : 'market',
           status: 'new', history: [{ s: 'new', at: Date.now() }], ready: new Date(Date.now() + lead * 864e5).toISOString().slice(0, 10),
-          pay: { method: methods[mid], state: 'due', ref: '', claimedAt: null, confirmedAt: null },
+          pay: { method: methods[mid], state: 'due', ref: '', claimedAt: null, confirmedAt: null }, taken,
         };
         const th = { id: nextId(db, 'thread', 'H', 4), t: token(12), maker: mid, order: o.id, name, wa, created: Date.now(), msgs: [], mUnread: 0, cUnread: 0 };
         if (o.note) { th.msgs.push({ from: 'c', text: o.note, at: Date.now() }); th.mUnread = 1; }
@@ -444,6 +482,7 @@ async function api(req, res, url) {
       if (!name) return fail('name');
       if (!wa) return fail('number');
       if (b.consent !== true) return fail('consent');
+      if (b.terms !== true) return fail('terms');
       if (!delivery || (delivery !== 'collect' && !city)) return fail('city');
       const lines = [];
       for (const l of (Array.isArray(b.lines) ? b.lines : []).slice(0, 10)) {
@@ -457,11 +496,12 @@ async function api(req, res, url) {
       if (!occs.length) return fail('occasions');
       for (const id of occs) for (const l of lines) {
         const p = db.products.find((x) => x.id === l.product);
+        if (!fitsSeason(p, occById(id))) return fail('season');
         if (l.qty > leftFor(db, p, id)) return fail('full');
       }
       const o = {
         id: nextId(db, 'order', 'R', 4), t: token(12), maker: m.id, type: 'standing', lines, occasions: occs, cycles: {},
-        delivery, city: delivery === 'collect' ? 'al-dhafra' : city, name, wa, consentAt: Date.now(), created: Date.now(), src: ['qr', 'link', 'market'].includes(b.src) ? b.src : 'market',
+        delivery, city: delivery === 'collect' ? 'al-dhafra' : city, name, wa, consentAt: Date.now(), termsAt: Date.now(), created: Date.now(), src: ['qr', 'link', 'market'].includes(b.src) ? b.src : 'market',
       };
       const th = { id: nextId(db, 'thread', 'H', 4), t: token(12), maker: m.id, order: o.id, name, wa, created: Date.now(), msgs: [], mUnread: 0, cUnread: 0 };
       o.thread = th.id;
@@ -542,7 +582,7 @@ async function api(req, res, url) {
             const p = db.products.find((x) => x.id === l.product && x.maker === m.id && x.standing && !x.deleted);
             const qty = int(l.qty, 0, 99);
             if (!p || qty === null) return fail('item');
-            if (qty) { if (qty > leftFor(db, p, occ.id, o.id)) return fail('full'); lines.push(snapshot(p, qty)); }
+            if (qty) { if (!fitsSeason(p, occ)) return fail('season'); if (qty > leftFor(db, p, occ.id, o.id)) return fail('full'); lines.push(snapshot(p, qty)); }
           }
           if (!lines.length) return fail('item');
           c.lines = lines; c.status = 'confirmed';
@@ -627,6 +667,8 @@ async function api(req, res, url) {
       const pf = profileFrom(b);
       if (pf.error) return fail(pf.error);
       if (b.consent !== true) return fail('consent');
+      // terms, privacy and selling rules; 18 or over; holds any licence the law requires for the goods
+      if (b.terms !== true) return fail('terms');
       let m;
       if (b.claim) {
         m = db.makers.find((x) => x.code === b.claim && x.printed && !x.deleted);
@@ -637,9 +679,11 @@ async function api(req, res, url) {
         db.makers.push(m);
       }
       m.id = m.id || nextId(db, 'maker', 'M', 3);
-      let slug = slugify(pf.name) || 'maker';
-      if (db.makers.some((x) => x.slug === slug && x !== m)) slug = slug + '-' + token(2).toLowerCase().replace(/[^a-z0-9]/g, 'x');
-      Object.assign(m, pf, { slug, edit: token(14), claimed: true, off: false, created: Date.now(), consentAt: Date.now() });
+      // a new link only: a shop that already has a slug keeps it. Names with no usable letters use the shop code.
+      const base = slugify(pf.name) || String(m.code || 'shop').toLowerCase();
+      let slug = base;
+      for (let i = 0; db.makers.some((x) => x.slug === slug && x !== m); i++) slug = base + '-' + (i < 5 ? token(2) : token(4)).toLowerCase().replace(/[^a-z0-9]/g, 'x');
+      Object.assign(m, pf, { slug, edit: token(14), claimed: true, off: false, created: Date.now(), consentAt: Date.now(), termsAt: Date.now() });
       return ok({ slug: m.slug, edit: m.edit, code: m.code });
     });
     return reply(r);
@@ -681,7 +725,8 @@ async function api(req, res, url) {
       if (!m) return fail('forbidden', 403);
       const a = b.action;
       if (a === 'profile') {
-        const pf = profileFrom(b); if (pf.error) return fail(pf.error);
+        // the number already saved is kept as it is (a number saved under older rules stays valid)
+        const pf = profileFrom(String(b.wa || '').replace(/\D/g, '') === m.wa ? { ...b, wa: '+' + m.wa } : b); if (pf.error) return fail(pf.error);
         Object.assign(m, pf);
       } else if (a === 'product') {
         const pf = productFrom(b); if (pf.error) return fail(pf.error);
@@ -693,11 +738,13 @@ async function api(req, res, url) {
           db.products.push(p);
         }
         Object.assign(p, pf, { updated: Date.now() });
+        if (p.hidden) p.active = false; // hidden by the operator after a report
       } else if (a === 'product.delete') {
         const p = db.products.find((x) => x.id === b.id && x.maker === m.id); if (!p) return fail('unknown', 404);
         p.deleted = true; p.active = false;
       } else if (a === 'product.toggle') {
         const p = db.products.find((x) => x.id === b.id && x.maker === m.id && !x.deleted); if (!p) return fail('unknown', 404);
+        if (p.hidden) return fail('hidden');
         p.active = !p.active;
       } else if (a === 'stock') {
         const p = db.products.find((x) => x.id === b.id && x.maker === m.id && !x.deleted); if (!p) return fail('unknown', 404);
@@ -728,7 +775,7 @@ async function api(req, res, url) {
         const occ = occById(b.occasion); if (!occ || !o.occasions.includes(occ.id)) return fail('occasion');
         const c = (o.cycles[occ.id] = o.cycles[occ.id] || {});
         if (b.field === 'paid') { if (statusFor(o, occ.id) !== 'confirmed') return fail('state'); c.paid = !!b.value; c.paidAt = c.paid ? Date.now() : null; }
-        else if (b.field === 'sent') { if (!c.paid && !m.cash) return fail('state'); c.sent = !!b.value; }
+        else if (b.field === 'sent') { if (statusFor(o, occ.id) !== 'confirmed' || (!c.paid && !m.cash)) return fail('state'); c.sent = !!b.value; }
         else return fail('field');
       } else if (a === 'reply') {
         const th = db.threads.find((x) => x.id === b.thread && x.maker === m.id); if (!th) return fail('unknown', 404);
@@ -737,7 +784,7 @@ async function api(req, res, url) {
       } else if (a === 'read') {
         const th = db.threads.find((x) => x.id === b.thread && x.maker === m.id); if (th) th.mUnread = 0;
       } else if (a === 'close') m.off = true;
-      else if (a === 'reopen') m.off = false;
+      else if (a === 'reopen') { if (m.hidden) return fail('hidden'); m.off = false; }
       else return fail('action');
       return ok({ done: true });
     });
@@ -745,6 +792,28 @@ async function api(req, res, url) {
     const [db, stats] = await Promise.all([store.load('db'), store.load('stats')]);
     const m = db.makers.find((x) => x.edit === e);
     return send(res, 200, studioView(db, stats, m));
+  }
+
+  // --- report a shop or product (anyone; reviewed by the operator in /ops) ---
+  if (route === 'POST /api/report') {
+    const b = await readBody(req, 4000);
+    const r = await store.tx('db', (db) => {
+      db.reports = db.reports || [];
+      // a report is about one shop (and maybe one of its products), or general (privacy requests, questions)
+      const m = b.maker ? db.makers.find((x) => x.slug === b.maker && live(x)) : null;
+      if (b.maker && !m) return fail('unknown', 404);
+      const p = m && b.product ? db.products.find((x) => x.id === b.product && x.maker === m.id && !x.deleted) : null;
+      if (b.product && !p) return fail('unknown', 404);
+      if (!REPORT_REASONS.includes(b.reason)) return fail('reason');
+      const note = clean(b.note, 300);
+      if (!m && !note) return fail('note');
+      // a light brake on floods: at most 20 open reports per shop, 50 general ones
+      if (db.reports.filter((x) => x.maker === (m ? m.id : null) && !x.done).length >= (m ? 20 : 50)) return fail('full', 429);
+      db.reports.push({ id: nextId(db, 'report', 'X', 4), maker: m ? m.id : null, product: p ? p.id : null, reason: b.reason, note, contact: clean(b.contact, 80), at: Date.now(), done: false });
+      if (db.reports.length > 500) db.reports.splice(0, db.reports.length - 500);
+      return ok({ done: true });
+    });
+    return reply(r);
   }
 
   // --- operator ---
@@ -759,7 +828,13 @@ async function api(req, res, url) {
       return send(res, 200, {
         occasion: occasionView(occ), occasions: config.occasions.map(occasionView), cities: config.cities, delivery: config.delivery,
         week: once.map((o) => box(o, o.lines)), boxes: standing.map((o) => box(o, linesFor(o, occ.id))),
-        makers: db.makers.filter((m) => !m.deleted).map((m) => ({ code: m.code, slug: m.slug || null, name: m.name || '', town: m.town || '', claimed: !!m.claimed, verified: !!m.verified, test: !!m.test, self: !!m.self, off: !!m.off, products: m.claimed ? productsOf(db, m).length : 0, orders: db.orders.filter((o) => o.maker === m.id).length })),
+        makers: db.makers.filter((m) => !m.deleted).map((m) => ({ code: m.code, slug: m.slug || null, name: m.name || '', town: m.town || '', claimed: !!m.claimed, verified: !!m.verified, test: !!m.test, self: !!m.self, off: !!m.off, hidden: !!m.hidden, products: m.claimed ? productsOf(db, m).length : 0, orders: db.orders.filter((o) => o.maker === m.id).length })),
+        reports: (db.reports || []).slice().reverse().map((x) => {
+          const m = x.maker ? makerOf(db, x.maker) : null; const p = x.product ? db.products.find((y) => y.id === x.product) : null;
+          return { id: x.id, reason: x.reason, note: x.note, contact: x.contact, at: x.at, done: !!x.done,
+            maker: m ? { code: m.code, slug: m.slug, name: m.name || '', hidden: !!m.hidden, off: !!m.off } : null,
+            product: p ? { id: p.id, name: p.name, hidden: !!p.hidden } : null };
+        }),
       });
     }
     const b = await readBody(req);
@@ -769,9 +844,22 @@ async function api(req, res, url) {
         for (let i = 0; i < n; i++) { const m = { id: nextId(db, 'maker', 'M', 3), code: nextId(db, 'card', 'S', 2), printed: true, claimed: false, verified: false, test: false }; db.makers.push(m); made.push(m.code); }
         return ok({ made });
       }
+      // reports: mark handled, and hide or show the reported shop or product
+      if (b.action === 'report.done') {
+        const x = (db.reports || []).find((y) => y.id === b.id); if (!x) return fail('unknown', 404);
+        x.done = !!b.value; x.doneAt = x.done ? Date.now() : null;
+        return ok({ done: true });
+      }
+      if (b.action === 'hide.product') {
+        const p = db.products.find((x) => x.id === b.id && !x.deleted); if (!p) return fail('unknown', 404);
+        if (b.value) { if (!p.hidden) p.wasActive = !!p.active; p.hidden = true; p.active = false; }
+        else if (p.hidden) { p.hidden = false; p.active = p.wasActive !== false; delete p.wasActive; }
+        return ok({ done: true });
+      }
       const m = db.makers.find((x) => x.code === b.code && !x.deleted);
       if (!m) return fail('unknown', 404);
       if (b.action === 'verify') m.verified = !!b.value;
+      else if (b.action === 'hide') m.hidden = !!b.value;
       else if (b.action === 'test') m.test = !!b.value;
       else return fail('action');
       return ok({ done: true });
@@ -821,12 +909,101 @@ async function api(req, res, url) {
 
 function setStatus(db, o, s) {
   // stock goes back when an order of ready goods is declined or cancelled
+  // only what the order took: a seasonal or made-to-order product with no stock count stays open
   if ((s === 'declined' || s === 'cancelled') && !['declined', 'cancelled'].includes(o.status)) {
-    o.lines.forEach((l) => { const p = db.products.find((x) => x.id === l.product); if (p && p.mode !== 'made') p.stock = (p.stock || 0) + l.qty; });
+    // orders saved before "taken" existed: only ready goods had a stock count
+    const back = o.taken || Object.fromEntries(o.lines.filter((l) => { const p = db.products.find((x) => x.id === l.product); return p && p.mode === 'ready'; }).map((l) => [l.product, l.qty]));
+    Object.entries(back).forEach(([id, n]) => { const p = db.products.find((x) => x.id === id); if (p && n > 0) p.stock = (p.stock || 0) + n; });
   }
   o.status = s;
   o.history = o.history || [];
   o.history.push({ s, at: Date.now() });
+}
+
+// ---------- public pages: share previews, titles and indexing ----------
+// Pages search engines may index. Private pages (studio, ops, orders, bag, join, report and the rest) keep noindex.
+const INDEXABLE = new Set(['/', '/about', '/policies', '/terms', '/privacy', '/rules', '/refunds']);
+const htmlEsc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const originOf = (req) => (process.env.PUBLIC_ORIGIN || `${String(req.headers['x-forwarded-proto'] || 'http').split(',')[0]}://${req.headers.host || 'localhost'}`).replace(/\/$/, '');
+const cut = (s, n) => { const t = String(s || '').replace(/\s+/g, ' ').trim(); return t.length > n ? t.slice(0, n - 1).replace(/\s+\S*$/, '') + '…' : t; };
+const PAGE_TXT = {
+  brand: { en: 'Dhafra Share', ar: 'حصة الظفرة' },
+  shopDesc: { en: 'Home-made goods from {town}. Order all year, or reserve your share for Ramadan, Eid and National Day.', ar: 'منتجات منزلية من {town}. اطلب طوال العام، أو احجز حصتك لرمضان والعيد واليوم الوطني.' },
+  byFrom: { en: 'By {m}, {town}.', ar: 'من {m}، {town}.' },
+  by: { en: 'By {m}.', ar: 'من {m}.' },
+  aed: { en: 'AED {n}', ar: '{n} درهم' },
+  ready: { en: 'Ready now', ar: 'جاهز الآن' },
+  made: { en: 'Made to order', ar: 'يُصنع حسب الطلب' },
+  season: { en: 'In its season', ar: 'في موسمه' },
+  dhafra: { en: 'Al Dhafra', ar: 'الظفرة' },
+};
+const ptx = (k, l, v) => String(PAGE_TXT[k][l]).replace(/\{(\w+)\}/g, (_, x) => (v && v[x] != null ? v[x] : ''));
+// what a shared /m/<slug> or /p/<id> link shows in WhatsApp and other apps (every maker-typed value is escaped)
+async function pageMeta(req, url) {
+  const l = url.searchParams.get('lang') === 'ar' ? 'ar' : 'en';
+  const origin = originOf(req);
+  const db = await store.load('db');
+  let title, desc, image, robots = true;
+  const shop = /^\/m\/([\w-]+)$/.exec(url.pathname);
+  const prod = /^\/p\/([\w-]+)$/.exec(url.pathname);
+  if (shop) {
+    const m = db.makers.find((x) => x.slug === shop[1] && live(x));
+    if (!m) return { robots: false };
+    const first = productsOf(db, m).find((p) => p.active && (p.photos || []).length);
+    title = `${m.name} · ${ptx('brand', l)}`;
+    desc = cut(m.story, 200) || ptx('shopDesc', l, { town: m.town || ptx('dhafra', l) });
+    image = m.cover || (first && first.photos[0]) || null;
+  } else if (prod) {
+    const p = db.products.find((x) => x.id === prod[1] && !x.deleted && x.active);
+    const m = p && makerOf(db, p.maker);
+    if (!p || !live(m)) return { robots: false };
+    title = `${p.name} · ${m.name} · ${ptx('brand', l)}`;
+    const mode = p.mode === 'made' ? ptx('made', l) : p.mode === 'season' ? ptx('season', l) : ptx('ready', l);
+    desc = cut([ptx('aed', l, { n: p.price }) + (p.unit ? ' · ' + p.unit : '') + ' · ' + mode + '.', m.town ? ptx('byFrom', l, { m: m.name, town: m.town }) : ptx('by', l, { m: m.name }), p.desc || ''].join(' '), 220);
+    image = (p.photos || [])[0] || m.cover || null;
+  } else return null;
+  return {
+    robots, title, desc, url: origin + url.pathname, locale: l === 'ar' ? 'ar_AE' : 'en_AE', alt: l === 'ar' ? 'en_AE' : 'ar_AE',
+    image: image ? `${origin}/img/${encodeURIComponent(image)}` : `${origin}/og.png`, big: true,
+  };
+}
+function injectMeta(html, meta) {
+  const tags = [
+    `<title>${htmlEsc(meta.title)}</title>`,
+    `<meta name="description" content="${htmlEsc(meta.desc)}">`,
+    `<link rel="canonical" href="${htmlEsc(meta.url)}">`,
+    `<meta property="og:type" content="website">`,
+    `<meta property="og:site_name" content="Dhafra Share">`,
+    `<meta property="og:title" content="${htmlEsc(meta.title)}">`,
+    `<meta property="og:description" content="${htmlEsc(meta.desc)}">`,
+    `<meta property="og:image" content="${htmlEsc(meta.image)}">`,
+    `<meta property="og:url" content="${htmlEsc(meta.url)}">`,
+    `<meta property="og:locale" content="${meta.locale}">`,
+    `<meta property="og:locale:alternate" content="${meta.alt}">`,
+    `<meta name="twitter:card" content="summary_large_image">`,
+    `<meta name="twitter:title" content="${htmlEsc(meta.title)}">`,
+    `<meta name="twitter:description" content="${htmlEsc(meta.desc)}">`,
+    `<meta name="twitter:image" content="${htmlEsc(meta.image)}">`,
+  ].join('\n');
+  return html.replace(/<title>[^<]*<\/title>/, () => tags);
+}
+// "Message on WhatsApp" from a shop or product page: the server opens wa.me, so the maker's number
+// never sits in a public page or API reply. The message is prewritten in the buyer's language.
+const WA_TXT = {
+  shop: { en: 'Hello {m}, I found your shop on Dhafra Share and have a question. {u}', ar: 'مرحباً {m}، وجدت متجرك في حصة الظفرة ولدي سؤال. {u}' },
+  product: { en: 'Hello {m}, I have a question about {p} on Dhafra Share. {u}', ar: 'مرحباً {m}، لدي سؤال عن {p} في حصة الظفرة. {u}' },
+};
+async function waRedirect(req, res, url) {
+  const w = /^\/wa\/(m|p)\/([\w-]+)$/.exec(url.pathname);
+  const l = url.searchParams.get('lang') === 'ar' ? 'ar' : 'en';
+  const db = await store.load('db');
+  let m, p, page;
+  if (w[1] === 'm') { m = db.makers.find((x) => x.slug === w[2] && live(x)); page = m && `/m/${m.slug}`; }
+  else { p = db.products.find((x) => x.id === w[2] && !x.deleted && x.active); m = p && makerOf(db, p.maker); page = p && `/p/${p.id}`; }
+  if (!m || !live(m) || !m.wa) { res.writeHead(302, { Location: page || '/', 'Cache-Control': 'no-store' }); return res.end(); }
+  const text = (p ? WA_TXT.product : WA_TXT.shop)[l].replace('{m}', m.name).replace('{p}', p ? p.name : '').replace('{u}', originOf(req) + page + (l === 'ar' ? '?lang=ar' : ''));
+  res.writeHead(302, { Location: `https://wa.me/${m.wa}?text=${encodeURIComponent(text)}`, 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex', 'Referrer-Policy': 'no-referrer' });
+  return res.end();
 }
 
 async function handler(req, res) {
@@ -846,13 +1023,23 @@ async function handler(req, res) {
       const to = !m ? '/' : m.claimed ? `/m/${m.slug}?src=qr` : `/join?claim=${encodeURIComponent(m.code)}`;
       res.writeHead(302, { Location: to, 'Cache-Control': 'no-store' }); return res.end();
     }
+    if (/^\/wa\/(m|p)\/[\w-]+$/.test(url.pathname)) return await waRedirect(req, res, url);
+    if (url.pathname === '/favicon.ico') return send(res, 200, fs.readFileSync(path.join(PUBLIC, 'favicon.svg')), TYPES['.svg'], { 'Cache-Control': 'public, max-age=86400', 'X-Robots-Tag': null });
     let name = PAGES[url.pathname];
     if (!name && /^\/m\/[\w-]+$/.test(url.pathname)) name = 'maker.html';
     if (!name && /^\/p\/[\w-]+$/.test(url.pathname)) name = 'product.html';
     if (!name) name = url.pathname.slice(1);
     const file = path.join(PUBLIC, path.normalize(name));
     if (!file.startsWith(PUBLIC) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) return send(res, 404, fs.readFileSync(path.join(PUBLIC, '404.html')), TYPES['.html']);
-    send(res, 200, fs.readFileSync(file), TYPES[path.extname(file)] || 'application/octet-stream');
+    if (name === 'maker.html' || name === 'product.html') {
+      const meta = await pageMeta(req, url);
+      let html = fs.readFileSync(file, 'utf8');
+      if (meta && meta.title) html = injectMeta(html, meta);
+      else html = html.replace('</title>', '</title>\n<meta name="robots" content="noindex">');
+      return send(res, 200, html, TYPES['.html'], meta && meta.robots ? { 'X-Robots-Tag': null } : null);
+    }
+    const open = INDEXABLE.has(url.pathname) || ['robots.txt', 'og.png', 'favicon.svg'].includes(name);
+    send(res, 200, fs.readFileSync(file), TYPES[path.extname(file)] || 'application/octet-stream', open ? { 'X-Robots-Tag': null } : null);
   } catch (err) {
     if (err.code === 'conflict') return send(res, 409, { error: 'busy' });
     console.error(err);
@@ -863,4 +1050,4 @@ const server = http.createServer(handler);
 
 if (require.main === module) server.listen(PORT, () => console.log(`Dhafra Share on http://localhost:${PORT}`));
 // The host expects the server as the default export; helpers ride along for tests and scripts.
-module.exports = Object.assign(server, { handler, server, normaliseNumber, availability, totalOf, goodsOf });
+module.exports = Object.assign(server, { handler, server, normaliseNumber, asciiDigits, slugify, availability, totalOf, goodsOf });
