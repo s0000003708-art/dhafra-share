@@ -40,6 +40,7 @@
     minAgo: { en: '{n} min ago', ar: 'قبل {n} د' },
     hAgo: { en: '{n} h ago', ar: 'قبل {n} س' },
     photoComing: { en: 'Photo coming', ar: 'الصورة قريباً' },
+    stockN: { en: 'Photo for illustration', ar: 'صورة للتوضيح' },
     fromTown: { en: 'From {town}', ar: 'من {town}' },
     sample: { en: 'Sample', ar: 'نموذج' },
     kd_dates: { en: 'Dates', ar: 'تمور' },
@@ -248,7 +249,20 @@
   // no photo yet: say so plainly. The line icon is kept only for small thumbnails (see .thumb .art in style.css).
   const kindName = (kind) => t('kd_' + (ICON[kind] && STR['kd_' + kind] ? kind : 'other'));
   const art = (kind) => `<div class="art k-${esc(kind || 'other')}" role="img" aria-label="${esc(kindName(kind) + ', ' + t('photoComing'))}">${ICON[kind] || ICON.other}<span class="art-k">${esc(kindName(kind))}</span><span class="art-n">${ICON.camera}${esc(t('photoComing'))}</span></div>`;
-  const media = (photo, kind, alt) => (photo ? `<img src="${imgUrl(photo)}" alt="${esc(alt || '')}" loading="lazy" decoding="async">` : art(kind));
+  // no photo of its own: a free stock photo for the kind, always labelled as an illustration.
+  // The picture is chosen by a word in the name, else by the kind, so two listings rarely share one.
+  const STOCK = { dates: 1, bukhoor: 1, craft: 1, spices: 2, sweets: 1, honey: 2, other: 1 };
+  const HINT = [[/rutab|fresh|رطب/i, 'dates-2'], [/paste|syrup|dibs|معجون|دبس/i, 'dates-3'], [/oud|chip|عود/i, 'bukhoor-2'], [/mabkhara|burner|مبخر/i, 'craft-2']];
+  function stockUrl(kind, seed) {
+    const k = STOCK[kind] ? kind : 'other';
+    const hit = HINT.find(([re, f]) => re.test(seed || '') && f.startsWith(k));
+    if (hit) return '/photos/kinds/' + hit[1] + '.jpg';
+    let h = 0; for (const c of String(seed || '')) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+    const i = h % STOCK[k];
+    return '/photos/kinds/' + k + (i ? '-' + (i + 1) : '') + '.jpg';
+  }
+  const stock = (kind, seed) => `<div class="stock"><img src="${stockUrl(kind, seed)}" alt="${esc(kindName(kind) + ', ' + t('stockN'))}" loading="lazy" decoding="async"><span class="stock-n">${esc(t('stockN'))}</span></div>`;
+  const media = (photo, kind, alt) => (photo ? `<img src="${imgUrl(photo)}" alt="${esc(alt || '')}" loading="lazy" decoding="async">` : stock(kind, alt));
   const avatar = (m, cls) => `<span class="avatar ${cls || ''}">${m.photo ? `<img src="${imgUrl(m.photo)}" alt="" loading="lazy">` : initial(m.name)}</span>`;
   const verifiedTag = (m) => (m.verified ? `<span class="verified" title="${esc(t('verified'))}">${ICON.seal}</span>` : '');
   const testTag = (m) => (m.test ? ` <span class="pill">${t('test')}</span>` : '');
@@ -300,6 +314,8 @@
     const rule = '<span class="rule" aria-hidden="true"></span>';
     if (m.cover) return `<div class="cover ${cls || ''}"><img src="${imgUrl(m.cover)}" alt="" decoding="async">${rule}</div>`;
     if (photo) return `<div class="cover from-product ${cls || ''}"><img src="${imgUrl(photo)}" alt="" decoding="async" aria-hidden="true"><span class="peek"><img src="${imgUrl(photo)}" alt="" loading="lazy" decoding="async"></span>${rule}</div>`;
+    const k = (m.kinds || [])[0] || ((m.products || [])[0] || {}).kind;
+    if (k) return `<div class="cover stocked ${cls || ''}"><img src="${stockUrl(k, m.name)}" alt="" decoding="async"><span class="stock-n">${esc(t('stockN'))}</span>${rule}</div>`;
     return `<div class="cover plain ${cls || ''}"><span class="place" aria-hidden="true">${esc(m.town || '')}</span>${rule}</div>`;
   }
   // a shop on the home shelf: cover strip, avatar, name, town
@@ -361,7 +377,7 @@
 
   window.DS = {
     t, tn, add, pick, lang, setLang, initLang, applyText, ICON, num, money, date, monthName, months, ago, esc, $, $$, qs, initial, waLink, digits, phone, phoneShow,
-    api, errText, LS, bag, mine, me, vid, src, track, nav, navPlain, footer, imgUrl, art, media, avatar, verifiedTag, testTag,
+    api, errText, LS, bag, mine, me, vid, src, track, nav, navPlain, footer, imgUrl, art, media, stockUrl, avatar, verifiedTag, testTag,
     availLabel, productCard, makerCard, shopCard, cover, accent, kindName, stars, skeletonGrid, toast, sheet, contactFields,
   };
 })();

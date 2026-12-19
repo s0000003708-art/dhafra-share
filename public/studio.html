@@ -462,7 +462,7 @@ const plural = (n, one, many, vars) => DS.tn(many, n, vars);
 const todayIso = () => new Date(Date.now() + 4 * 3600e3).toISOString().slice(0, 10);
 const daysTo = (iso) => Math.round((Date.parse(iso + 'T00:00:00Z') - Date.parse(todayIso() + 'T00:00:00Z')) / 864e5);
 const cityName = (id) => { if (!id || id === 'none') return T('s_noCity'); const c = D.config.cities.find((x) => x.id === id); return c ? DS.pick(c) : id; };
-const thumb = (photo, kind) => `<span class="thumb">${DS.media(photo, kind, '')}</span>`;
+const thumb = (photo, kind) => `<span class="thumb">${photo ? DS.media(photo, kind, '') : DS.art(kind)}</span>`;
 const studioUrl = () => location.origin + '/studio?e=' + encodeURIComponent(E);
 const shopUrl = () => location.origin + '/m/' + encodeURIComponent(D.maker.slug);
 const WA = {
