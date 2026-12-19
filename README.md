@@ -33,3 +33,9 @@ npm test          # full API journey
 ```
 
 Plain Node `http` server, no framework. Data is two JSON documents (local `data/`, or private Vercel Blob when `BLOB_READ_WRITE_TOKEN` is set) with optimistic writes. English and Arabic (right to left) throughout. See `DESIGN.md` for the full brief and motion contract.
+
+## Submission documents
+
+- [Pitch deck (8 slides, PDF)](docs/pitch-deck.pdf)
+- [Submission notes](docs/submission-notes.md): what exists and how ours differs, sustainability, AI tools used, testing
+- [Partnership outreach log](docs/partnership-outreach.md): who was contacted and the reply status
