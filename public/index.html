@@ -6,23 +6,8 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <title data-t="ti_home">Dhafra Share · Made in Al Dhafra</title>
 <link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/story.css">
 <style>
-  /* 1. hero: words on one side, one real product photo from a real shop on the other */
-  .hero { display: grid; grid-template-columns: 1.05fr .95fr; gap: 56px; align-items: center; padding-block: 56px 64px; }
-  .hero.solo { grid-template-columns: minmax(0, 760px); }
-  .hero .lede { margin: 20px 0 30px; }
-  .hero .ctas { display: flex; gap: 22px; align-items: center; flex-wrap: wrap; }
-  .hero .ctas .textbtn { font-size: 16px; }
-  .towns { margin-top: 34px; padding-top: 18px; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); }
-  .towns b { color: var(--ink-2); font-weight: 600; }
-  .shot { margin: 0; color: inherit; display: block; }
-  .shot:hover { text-decoration: none; }
-  .shot .ph { aspect-ratio: 4 / 5; border-radius: var(--r-m); overflow: hidden; background: var(--bg-2); }
-  .shot .ph img { width: 100%; height: 100%; object-fit: cover; transition: transform 900ms var(--ease-out); }
-  .shot:hover .ph img { transform: scale(1.025); }
-  .shot figcaption { display: flex; justify-content: space-between; gap: 14px; margin-top: 12px; font-size: 14px; color: var(--muted); }
-  .shot figcaption b { color: var(--ink); font-weight: 600; }
-
   /* 2. the year ahead: occasions and seasonal goods by month */
   .year { background: var(--surface); border-radius: var(--r-l); box-shadow: inset 0 0 0 1px var(--line); padding: 34px 34px 28px; }
   .year .top { display: flex; justify-content: space-between; align-items: end; gap: 20px; flex-wrap: wrap; margin-bottom: 24px; }
@@ -66,8 +51,6 @@
     .shops { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
   @media (max-width: 760px) {
-    .hero { grid-template-columns: 1fr; gap: 30px; padding-block: 30px 44px; }
-    .shot .ph { aspect-ratio: 5 / 4; }
     .year { padding: 24px 18px 20px; }
     .months { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .mo { min-height: 96px; }
@@ -76,7 +59,6 @@
     .mo:nth-child(-n+3) { border-top: 0; }
   }
   @media (max-width: 560px) {
-    .hero .display { font-size: 36px; }
     .shops { grid-template-columns: 1fr; }
     .filters .row { flex-wrap: wrap; } .search { flex: 1 1 100%; }
     .head { flex-direction: column; align-items: flex-start; gap: 4px; }
@@ -85,19 +67,47 @@
 </head>
 <body>
 <main>
-  <section class="hero wrap" id="hero">
-    <div>
-      <p class="kicker" data-t="ey">Al Dhafra, Abu Dhabi</p>
-      <h1 class="display" data-t="h">Dates, bukhoor and home kitchens of Al Dhafra.</h1>
-      <p class="lede" data-t="lede">A shop window for the families and home businesses of the western region: Liwa, Ghayathi, Madinat Zayed, Al Mirfa. Buy what is ready now, ask for something made to order, or reserve your share for Ramadan and Eid.</p>
-      <div class="ctas">
-        <a class="btn lg" href="#catalog" data-t="cta1">Browse the shelf</a>
-        <a class="textbtn" href="/join" data-t="cta2">Sell from home</a>
-      </div>
-      <p class="towns hidden" id="towns"></p>
+  <section class="story" id="story">
+    <div class="stage">
+      <article class="sc" data-bg="#efe6d6" data-wc="#dfd0b6" data-tone="light" style="--img:url(/photos/palms.jpg)">
+        <span class="w" aria-hidden="true" data-t="w0">Al Dhafra</span>
+        <div class="cap">
+          <p class="kicker" data-t="ey">Al Dhafra, Abu Dhabi</p>
+          <h1 class="display" data-t="h" data-split>Dates, bukhoor and home kitchens of Al Dhafra.</h1>
+          <p class="lede" data-t="lede"></p>
+          <div class="ctas">
+            <a class="btn lg" href="#catalog" data-t="cta1">Browse the shelf</a>
+            <a class="textbtn" href="/join" data-t="cta2">Sell from home</a>
+          </div>
+          <p class="towns hidden" id="towns"></p>
+        </div>
+      </article>
+      <article class="sc" data-bg="#2a1a10" data-wc="#ead9bb" data-tone="dark" style="--img:url(/photos/dates.jpg)">
+        <span class="w" aria-hidden="true" data-t="s1w"></span>
+        <div class="cap"><p class="idx">01 / 04</p><h2 data-t="s1h"></h2><p data-t="s1p"></p></div>
+        <button class="go" type="button" data-kind="dates" data-t="s1c"></button>
+      </article>
+      <article class="sc" data-bg="#171514" data-wc="#c9a25a" data-tone="dark" style="--img:url(/photos/bukhoor.jpg)">
+        <span class="w" aria-hidden="true" data-t="s2w"></span>
+        <div class="cap"><p class="idx">02 / 04</p><h2 data-t="s2h"></h2><p data-t="s2p"></p></div>
+        <button class="go" type="button" data-kind="bukhoor" data-t="s2c"></button>
+      </article>
+      <article class="sc" data-bg="#7b2f1a" data-wc="#f4cfa8" data-tone="dark" style="--img:url(/photos/kitchen.jpg)">
+        <span class="w" aria-hidden="true" data-t="s3w"></span>
+        <div class="cap"><p class="idx">03 / 04</p><h2 data-t="s3h"></h2><p data-t="s3p"></p></div>
+        <button class="go" type="button" data-kind="sweets" data-t="s3c"></button>
+      </article>
+      <article class="sc" data-bg="#173f35" data-wc="#e7b85a" data-tone="dark" style="--img:url(/photos/crafts.jpg)">
+        <span class="w" aria-hidden="true" data-t="s4w"></span>
+        <div class="cap"><p class="idx">04 / 04</p><h2 data-t="s4h"></h2><p data-t="s4p"></p></div>
+        <button class="go" type="button" data-kind="craft" data-t="s4c"></button>
+      </article>
+      <span class="hint" data-t="hint">Scroll</span>
+      <div class="prog" aria-hidden="true"><i></i></div>
+      <p class="credit"><span data-t="credit">Photos for illustration:</span> <a href="https://unsplash.com" rel="noopener">Unsplash</a></p>
     </div>
-    <div id="shot" class="hidden"></div>
   </section>
+  <div class="ribbon" aria-hidden="true"><div class="track" id="ribbon"></div></div>
 
   <section class="section wrap hidden" id="yearSec">
     <div class="year">
@@ -129,6 +139,8 @@
 </main>
 <script src="/ui.js"></script>
 <script src="/motion.js"></script>
+<script src="/band.js" defer></script>
+<script src="/story.js" defer></script>
 <script>
 DS.add({
   ey: { en: 'Al Dhafra, Abu Dhabi', ar: 'الظفرة، أبوظبي' },
@@ -136,6 +148,18 @@ DS.add({
   lede: { en: 'A shop window for the families and home businesses of the western region: Liwa, Ghayathi, Madinat Zayed, Al Mirfa. Buy what is ready now, ask for something made to order, or reserve your share for Ramadan and Eid.', ar: 'واجهة للأسر المنتجة والمشاريع المنزلية في المنطقة الغربية: ليوا وغياثي ومدينة زايد والمرفأ. اشترِ الجاهز الآن، أو اطلب ما يُصنع حسب الطلب، أو احجز حصتك لرمضان والعيد.' },
   cta1: { en: 'Browse the shelf', ar: 'تصفّح المنتجات' },
   cta2: { en: 'Sell from home', ar: 'بِع من بيتك' },
+  w0: { en: 'Al Dhafra', ar: 'الظفرة' },
+  hint: { en: 'Scroll', ar: 'مرّر' },
+  credit: { en: 'Photos for illustration:', ar: 'صور للتوضيح:' },
+  s1w: { en: 'Dates', ar: 'تمور' }, s1h: { en: 'Dates from the farm', ar: 'تمور من المزرعة' },
+  s1p: { en: 'Khalas, Dabbas, Lulu. Bought straight from the family that grew them.', ar: 'خلاص ودباس ولولو. تشتريها مباشرة من الأسرة التي زرعتها.' }, s1c: { en: 'See the dates', ar: 'شاهد التمور' },
+  s2w: { en: 'Bukhoor', ar: 'بخور' }, s2h: { en: 'Bukhoor and oud', ar: 'بخور وعود' },
+  s2p: { en: 'Blends mixed at home in small batches. Every house has its own.', ar: 'خلطات تُحضَّر في البيت بكميات صغيرة، ولكل بيت خلطته.' }, s2c: { en: 'See the bukhoor', ar: 'شاهد البخور' },
+  s3w: { en: 'Kitchens', ar: 'مطابخ' }, s3h: { en: 'Home kitchens', ar: 'مطابخ البيوت' },
+  s3p: { en: 'Luqaimat, spices and sweets, cooked to order for your table or your occasion.', ar: 'لقيمات وبهارات وحلويات، تُطهى حسب الطلب لمائدتك أو مناسبتك.' }, s3c: { en: 'See the sweets', ar: 'شاهد الحلويات' },
+  s4w: { en: 'Crafts', ar: 'حِرف' }, s4h: { en: 'Sadu, khoos and handwork', ar: 'سدو وخوص وأشغال يدوية' },
+  s4p: { en: 'Woven, stitched and made by hand in the western region.', ar: 'منسوجة ومخيطة ومصنوعة باليد في المنطقة الغربية.' }, s4c: { en: 'See the crafts', ar: 'شاهد الحِرف' },
+  rib: { en: 'Liwa|Ghayathi|Madinat Zayed|Al Mirfa|Al Sila|Delma|Ruwais', ar: 'ليوا|غياثي|مدينة زايد|المرفأ|السلع|دلما|الرويس' },
   townsL: { en: 'Shops open now in', ar: 'متاجر مفتوحة الآن في' },
   shotBy: { en: '{m}, {town}', ar: '{m}، {town}' },
   yEy: { en: 'The year ahead', ar: 'العام القادم' },
@@ -169,19 +193,23 @@ let D = null, mode = 'all', kind = null, query = '';
 const MODES = [['all', 'all'], ['ready', 'fReady'], ['made', 'fMade'], ['season', 'fSeason'], ['standing', 'fOcc']];
 const firstPhoto = (slug) => { const p = D.products.find((x) => x.maker.slug === slug && x.photo); return p ? p.photo : null; };
 
-// hero: one real photo from a real (non-test) shop; no photo, no picture
+// hero: the towns line, and the ribbon of place names
 function renderHero() {
-  const p = D.products.find((x) => x.photo && !x.maker.test);
-  const shot = DS.$('#shot');
-  DS.$('#hero').classList.toggle('solo', !p);
-  shot.classList.toggle('hidden', !p);
-  if (p) shot.innerHTML = `<a class="shot" href="/p/${encodeURIComponent(p.id)}"><figure style="margin:0"><div class="ph"><img src="${DS.imgUrl(p.photo)}" alt="${DS.esc(p.name)}" decoding="async"></div>
-    <figcaption><span><b>${DS.esc(p.name)}</b> · ${DS.esc(DS.t('shotBy', { m: p.maker.name, town: p.maker.town || '' }))}</span><span class="num">${DS.esc(DS.money(p.price))}</span></figcaption></figure></a>`;
   const towns = [...new Set(D.makers.filter((m) => !m.test && m.town).map((m) => m.town))];
   const tl = DS.$('#towns');
   tl.classList.toggle('hidden', !towns.length);
   tl.innerHTML = `${DS.t('townsL')} <b>${towns.map(DS.esc).join(' · ')}</b>`;
 }
+function renderRibbon() {
+  const one = DS.t('rib').split('|').map((x) => `<span>${DS.esc(x)}</span>`).join('');
+  DS.$('#ribbon').innerHTML = one.repeat(6);
+}
+// a scene's button filters the shelf to that kind, when the shelf has any
+DS.$$('#story .go').forEach((b) => b.addEventListener('click', () => {
+  const k = b.dataset.kind;
+  if (D && D.products.some((p) => p.kind === k)) { kind = k; mode = 'all'; renderModes(); renderKinds(); renderGrid(true); }
+  DS.$('#catalog').scrollIntoView({ behavior: DSM.can() ? 'smooth' : 'auto' });
+}));
 
 // the year ahead, starting this month
 function renderYear() {
@@ -240,7 +268,8 @@ function renderAll() { renderHero(); renderYear(); renderShops(); renderModes();
 
 let qt;
 DS.$('#q').addEventListener('input', (e) => { clearTimeout(qt); qt = setTimeout(() => { query = e.target.value.trim().toLowerCase(); renderGrid(); }, 140); });
-document.addEventListener('lang', () => { if (D) renderAll(); });
+document.addEventListener('lang', () => { renderRibbon(); if (D) renderAll(); });
+renderRibbon();
 
 DS.$('#sIcon').outerHTML = DS.ICON.search;
 DS.$('#grid').innerHTML = DS.skeletonGrid(4);

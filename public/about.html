@@ -6,6 +6,7 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <title data-t="ti_about">Dhafra Share · How it works</title>
 <link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/story.css">
 <style>
   .hero { text-align: center; padding-block: 72px 32px; }
   .hero .lede { margin: 18px auto 0; }
@@ -66,6 +67,12 @@
     <h1 class="display" data-t="h">One visit. A customer for the whole year.</h1>
     <p class="lede" data-t="lede">Dhafra Share keeps the link between a visitor and the maker they met at the festival, long after the stalls come down.</p>
     <div class="flow" id="flow"></div>
+  </section>
+
+  <section class="band" style="--img:url(/photos/coffee.jpg);--bg:#2a1a10;--wc:#c9a25a">
+    <span class="w" aria-hidden="true" data-t="b1w"></span>
+    <div class="arch" aria-hidden="true"><div class="bezel"></div><div class="ph"><i></i></div></div>
+    <p class="line" data-t="b1l"></p>
   </section>
 
   <section class="stage wrap" data-reveal>
@@ -147,6 +154,12 @@
     </div>
   </section>
 
+  <section class="band" style="--img:url(/photos/dunes.jpg);--bg:#173f35;--wc:#e7b85a">
+    <span class="w" aria-hidden="true" data-t="b2w"></span>
+    <div class="arch" aria-hidden="true"><div class="bezel"></div><div class="ph"><i></i></div></div>
+    <p class="line" data-t="b2l"></p>
+  </section>
+
   <section class="stage wrap end" data-reveal>
     <p class="eyebrow"><span class="num-ey">6</span><span data-t="s6ey">Pilot status</span></p>
     <h2 data-t="s6h">A working pilot, built for Al Dhafra.</h2>
@@ -159,8 +172,11 @@
 </main>
 <script src="/ui.js"></script>
 <script src="/motion.js"></script>
+<script src="/band.js" defer></script>
 <script>
 DS.add({
+  b1w: { en: 'Liwa', ar: 'ليوا' }, b1l: { en: 'It starts with one visit to a stall in Liwa.', ar: 'تبدأ بزيارة واحدة إلى كشك في ليوا.' },
+  b2w: { en: 'All year', ar: 'طوال العام' }, b2l: { en: 'And it carries on all year, from your phone.', ar: 'وتستمر طوال العام، من هاتفك.' },
   ey: { en: 'How it works', ar: 'كيف يعمل' },
   h: { en: 'One visit. A customer for the whole year.', ar: 'زيارة واحدة. وزبون طوال العام.' },
   lede: { en: 'Dhafra Share keeps the link between a visitor and the maker they met at the festival, long after the stalls come down.', ar: 'حصة الظفرة تحفظ الصلة التي تبدأ عند كشك في المهرجان، حتى بعد أن تُطوى الأكشاك.' },
