@@ -36,6 +36,7 @@ Plain Node `http` server, no framework. Data is two JSON documents (local `data/
 
 ## Submission documents
 
+- [Demo video (2 min 47 s, MP4)](docs/demo-video.mp4): screen recording of the real app with test data
 - [Pitch deck (8 slides, PDF)](docs/pitch-deck.pdf)
-- [Submission notes](docs/submission-notes.md): what exists and how ours differs, sustainability, AI tools used, testing
+- [Submission notes](docs/submission-notes.md): what exists and how ours differs, sustainability, **AI tools used**, testing
 - [Partnership outreach log](docs/partnership-outreach.md): who was contacted and the reply status
